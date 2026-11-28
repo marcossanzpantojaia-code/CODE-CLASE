@@ -40,11 +40,9 @@ test.describe("/crear", () => {
     expect(text).toContain("## 3. Reglas de convivencia");
     expect(text).not.toMatch(/\{\{|<!--/);
     expect(text).not.toContain("Letras:");
-    const resumen = await page.locator("[data-resumen] li").allTextContents();
-    for (const row of resumen.filter((r) => !r.endsWith("Ninguna"))) {
-      const title = row.replace(/^(Fondos|Transiciones de página|Transiciones de objetos|Letras)/, "");
-      expect(text).toContain(title);
-    }
+    // El título de cada pieza elegida (segunda columna del resumen) está en el prompt.
+    const titles = await page.locator("[data-resumen] li > span:last-child").allTextContents();
+    for (const title of titles.filter((t) => t !== "Ninguna")) expect(text).toContain(title);
   });
 
   test("las opciones de una pieza y el color de marca llegan al prompt y a las demos", async ({
@@ -63,12 +61,23 @@ test.describe("/crear", () => {
     await hex.blur();
     await expect(prompt).toContainText("#123456");
 
-    // Color de marca: a todas las piezas que lo tengan.
-    const marca = page.getByRole("complementary").getByLabel("Color de tu marca", { exact: true });
-    await marca.fill("#a1b2c3");
-    await marca.blur();
-    await page.getByRole("button", { name: "Aplicar a todas las piezas" }).click();
+    // Color de marca con un botón: se aplica al momento a todas las piezas que lo tengan.
+    const aside = page.getByRole("complementary");
+    await aside.getByRole("button", { name: "Rosa", exact: true }).click();
+    await expect(aside.getByRole("button", { name: "Rosa", exact: true })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     await expect(page.locator("[data-marca]")).toContainText("Aplicado a");
+    expect(((await prompt.textContent()) ?? "").split("#d6487e").length - 1).toBeGreaterThanOrEqual(3);
+    // Y cualquier otro color con el campo «Otro color».
+    const otro = aside.getByLabel("Otro color", { exact: true });
+    await otro.fill("#a1b2c3");
+    await otro.blur();
+    await expect(aside.getByRole("button", { name: "Rosa", exact: true })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
     const text = (await prompt.textContent()) ?? "";
     expect(text.split("#a1b2c3").length - 1).toBeGreaterThanOrEqual(3);
 
@@ -85,8 +94,10 @@ test.describe("/crear", () => {
     const messages = watchConsole(page);
     await page.goto("/crear");
     await page.getByLabel("Nombre del negocio (opcional)").fill("Café Norte");
+    await page.getByRole("button", { name: "Ver la vista previa de tu web en grande" }).click();
     await page.locator("[data-ver-montada]").click();
     await expect(page).toHaveURL(/\/crear\/vista\?/);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByRole("navigation", { name: "Web de ejemplo" })).toContainText("Café Norte");
     // Fondo, titular, capa de transición y sección del objeto.
     await expect(page.locator("iframe[data-capa]")).toHaveCount(4);
@@ -119,6 +130,45 @@ test.describe("/crear", () => {
     await expect
       .poll(() => page.evaluate(() => document.fonts.check('700 40px "Libre Franklin"')))
       .toBe(true);
+    expect(messages).toEqual([]);
+  });
+
+  test("la vista previa en vivo se ve en el constructor y cambia al elegir un color", async ({
+    page,
+    isMobile,
+  }) => {
+    const messages = watchConsole(page);
+    await page.goto("/crear");
+    // La miniatura carga la web montada dentro de la app (marco, sin enlace de volver).
+    const isPreview = (url: string) => url.includes("/crear/vista?") && url.includes("marco=1");
+    await expect.poll(() => page.frames().filter((f) => isPreview(f.url())).length).toBe(1);
+    const thumb = page.frames().find((f) => isPreview(f.url()))!;
+    await expect(thumb.getByRole("navigation", { name: "Web de ejemplo" })).toBeVisible();
+    await expect(thumb.getByRole("link", { name: "Volver al constructor" })).toHaveCount(0);
+    // Un color con un botón: la miniatura lo recibe al momento, sin recargarse.
+    await page.getByRole("complementary").getByRole("button", { name: "Turquesa", exact: true }).click();
+    await expect.poll(() => thumb.evaluate(() => location.search)).toContain("1d8f8a");
+    await page.getByLabel("Nombre del negocio (opcional)").fill("Café Norte");
+    await expect(thumb.getByRole("navigation", { name: "Web de ejemplo" })).toContainText("Café Norte");
+
+    // A pantalla completa, dentro de la app: en móvil desde la barra de abajo.
+    if (isMobile) await page.getByRole("button", { name: "Vista previa", exact: true }).click();
+    else await page.getByRole("button", { name: "Ver la vista previa de tu web en grande" }).click();
+    const dialog = page.getByRole("dialog", { name: "Vista previa de tu web" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('iframe[data-vista-previa="grande"]')).toBeVisible();
+    // Los colores también están dentro de la vista previa, con el elegido marcado.
+    await expect(dialog.getByRole("button", { name: "Turquesa", exact: true })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await dialog.getByRole("button", { name: "Azul", exact: true }).click();
+    await expect.poll(() => thumb.evaluate(() => location.search)).toContain("2f5bd8");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(
+      page.getByRole("complementary").getByRole("button", { name: "Azul", exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
     expect(messages).toEqual([]);
   });
 

@@ -17,6 +17,8 @@ type Selection = {
   o?: string;
   l?: string;
   tp?: string;
+  /** Dentro del constructor (miniatura y pantalla completa): sin el enlace de volver. */
+  marco: boolean;
   n: string;
   v: Record<string, Record<string, ParamValue>>;
 };
@@ -35,6 +37,7 @@ function parseSelection(search: string): Selection {
     o: qs.get("o") ?? undefined,
     l: qs.get("l") ?? undefined,
     tp: qs.get("tp") ?? undefined,
+    marco: qs.get("marco") === "1",
     n: qs.get("n") || "Tu negocio",
     v,
   };
@@ -73,11 +76,18 @@ function Layer({
   );
 }
 
+/** Cambios de la selección que manda el constructor cuando la web va dentro de su vista previa. */
+const SELECTION_EVENT = "kp:seleccion";
+function subscribeSelection(onChange: () => void) {
+  window.addEventListener(SELECTION_EVENT, onChange);
+  return () => window.removeEventListener(SELECTION_EVENT, onChange);
+}
+
 /** La web montada: las piezas elegidas en el constructor, juntas en una misma página de ejemplo. */
 export function WebAssembly({ items }: { items: GalleryItem[] }) {
   // La selección viene en la dirección; en el servidor no hay dirección (null) y se pinta al hidratar.
   const search = useSyncExternalStore(
-    () => () => {},
+    subscribeSelection,
     () => window.location.search,
     () => null,
   );
@@ -88,6 +98,23 @@ export function WebAssembly({ items }: { items: GalleryItem[] }) {
 
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
+      // Vista previa en vivo: el constructor (misma web, página madre) manda la selección nueva.
+      if (
+        e.data?.type === SELECTION_EVENT &&
+        typeof e.data.search === "string" &&
+        e.origin === window.location.origin &&
+        e.source === window.parent
+      ) {
+        if (`?${e.data.search}` !== window.location.search) {
+          window.history.replaceState(
+            window.history.state,
+            "",
+            `${window.location.pathname}?${e.data.search}`,
+          );
+          window.dispatchEvent(new Event(SELECTION_EVENT));
+        }
+        return;
+      }
       if (e.data && e.data.type === "kp:covered" && pending.current) {
         pending.current();
         pending.current = null;
@@ -254,12 +281,14 @@ export function WebAssembly({ items }: { items: GalleryItem[] }) {
             ».
           </p>
         ) : null}
-        <Link
-          href="/crear"
-          className="w-fit rounded-control text-text underline underline-offset-4 outline-none kp-focus:outline-(length:--focus-w) kp-focus:outline-offset-2 kp-focus:outline-accent kp-focus:outline-solid"
-        >
-          Volver al constructor
-        </Link>
+        {sel.marco ? null : (
+          <Link
+            href="/crear"
+            className="w-fit rounded-control text-text underline underline-offset-4 outline-none kp-focus:outline-(length:--focus-w) kp-focus:outline-offset-2 kp-focus:outline-accent kp-focus:outline-solid"
+          >
+            Volver al constructor
+          </Link>
+        )}
       </footer>
     </div>
   );

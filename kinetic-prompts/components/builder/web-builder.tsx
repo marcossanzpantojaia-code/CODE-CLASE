@@ -1,7 +1,6 @@
 "use client";
 
-import { Contrast, Eye, Palette } from "lucide-react";
-import Link from "next/link";
+import { Contrast, Eye } from "lucide-react";
 import { useState } from "react";
 
 import { ParamControl } from "@/components/catalog/param-control";
@@ -14,11 +13,15 @@ import { CopyButton } from "@/components/ui/copy-button";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { APARTADOS } from "@/lib/apartados";
+import { DEFAULT_BRAND } from "@/lib/brand-colors";
 import { BUILD_ORDER, composeWebPrompt, headlineContrast, paramDefaults } from "@/lib/compose";
 import { type ParamValue, STACKS, type StackId } from "@/lib/prompt-render";
 
+import { BrandSwatches } from "./brand-swatches";
+import { PreviewThumbnail } from "./live-preview";
 import { PieceOption } from "./piece-option";
 import { PiecePreview } from "./piece-preview";
+import { PreviewDialog } from "./preview-dialog";
 
 const NONE = "ninguna";
 
@@ -36,8 +39,9 @@ export function WebBuilder({ items }: { items: GalleryItem[] }) {
   const [values, setValues] = useState<Record<string, Record<string, ParamValue>>>(() =>
     Object.fromEntries(items.map((i) => [i.slug, paramDefaults(i.params)])),
   );
-  const [brand, setBrand] = useState("#ff6b3d"); // kp-permitir-hex: valor inicial del selector, contenido del usuario
+  const [brand, setBrand] = useState<string>(DEFAULT_BRAND);
   const [brandApplied, setBrandApplied] = useState<string[]>([]);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   const setValue = (slug: string, id: string, value: ParamValue) =>
     setValues((v) => ({ ...v, [slug]: { ...v[slug], [id]: value } }));
@@ -64,15 +68,29 @@ export function WebBuilder({ items }: { items: GalleryItem[] }) {
     .filter((i): i is GalleryItem => Boolean(i))
     .sort((a, b) => BUILD_ORDER.indexOf(a.category) - BUILD_ORDER.indexOf(b.category));
 
-  /** Pone el color de marca en el color principal de cada pieza elegida que lo tenga. */
-  function applyBrand() {
+  /**
+   * Color de marca con un botón: se aplica al momento al color principal (brandParam) de cada pieza
+   * elegida, y la vista previa lo enseña en vivo. Después se puede retocar en las opciones de cada pieza.
+   */
+  function pickBrand(hex: string) {
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
     const targets = chosen.filter((item) => item.brandParam);
+    setBrand(hex);
     setValues((v) => {
       const next = { ...v };
-      for (const item of targets) next[item.slug] = { ...next[item.slug], [item.brandParam!]: brand };
+      for (const item of targets) next[item.slug] = { ...next[item.slug], [item.brandParam!]: hex };
       return next;
     });
     setBrandApplied(targets.map((t) => t.title));
+  }
+
+  /** Elegir una pieza; si ya hay color de marca, la pieza nueva también lo toma. */
+  function choose(stepId: string, item?: GalleryItem) {
+    setChoice((c) => ({ ...c, [stepId]: item ? item.slug : NONE }));
+    if (item?.brandParam && brandApplied.length) {
+      setValue(item.slug, item.brandParam, brand);
+      setBrandApplied((list) => (list.includes(item.title) ? list : [...list, item.title]));
+    }
   }
 
   // ¿Se lee el titular sobre el fondo? (color de Letras frente al color base de Fondos)
@@ -83,8 +101,8 @@ export function WebBuilder({ items }: { items: GalleryItem[] }) {
       ? headlineContrast(values[fondoItem.slug]?.base, values[letrasItem.slug]?.color)
       : null;
 
-  // Enlace a la web montada (/crear/vista) con lo elegido, las opciones y el nombre.
-  const assemblyHref = (() => {
+  // La web montada (/crear/vista) con lo elegido, las opciones y el nombre, como query string.
+  const assemblySearch = (() => {
     const key = { fondos: "f", transiciones: "t", objetos: "o", texto: "l", tipografia: "tp" } as Record<
       string,
       string
@@ -93,8 +111,11 @@ export function WebBuilder({ items }: { items: GalleryItem[] }) {
     for (const item of chosen) if (key[item.category]) qs.set(key[item.category]!, item.slug);
     if (name.trim()) qs.set("n", name.trim());
     qs.set("v", JSON.stringify(Object.fromEntries(chosen.map((i) => [i.slug, values[i.slug] ?? {}]))));
-    return `/crear/vista?${qs.toString()}`;
+    return qs.toString();
   })();
+  const assemblyHref = `/crear/vista?${assemblySearch}`;
+  // Dentro de la app (miniatura y pantalla completa) la web va en un marco, sin el enlace de volver.
+  const previewSearch = `${assemblySearch}&marco=1`;
 
   const prompt = composeWebPrompt({
     stack,
@@ -108,6 +129,18 @@ export function WebBuilder({ items }: { items: GalleryItem[] }) {
       values: values[i.slug] ?? paramDefaults(i.params),
     })),
   });
+
+  // En la barra de móvil, más corto para que quepa junto a «Vista previa».
+  const copyCompact = (
+    <CopyButton
+      source={prompt}
+      size="lg"
+      label="Copiar prompt"
+      what="Prompt de tu web"
+      className="w-full"
+      disabled={chosen.length === 0}
+    />
+  );
 
   const copy = (
     <CopyButton
@@ -149,7 +182,7 @@ export function WebBuilder({ items }: { items: GalleryItem[] }) {
                     name={step.id}
                     value={item.slug}
                     checked={choice[step.id] === item.slug}
-                    onSelect={() => setChoice((c) => ({ ...c, [step.id]: item.slug }))}
+                    onSelect={() => choose(step.id, item)}
                     title={item.title}
                     meta={`Nivel ${item.levelLabel.toLowerCase()} · ${item.tech.slice(0, 2).join(" · ")}`}
                     poster={item.poster}
@@ -159,7 +192,7 @@ export function WebBuilder({ items }: { items: GalleryItem[] }) {
                 name={step.id}
                 value={NONE}
                 checked={choice[step.id] === NONE}
-                onSelect={() => setChoice((c) => ({ ...c, [step.id]: NONE }))}
+                onSelect={() => choose(step.id)}
                 title="Ninguna"
                 meta="Sin pieza de este apartado"
               />
@@ -248,10 +281,30 @@ export function WebBuilder({ items }: { items: GalleryItem[] }) {
         aria-labelledby="tu-web"
         className="flex flex-col gap-6 self-start rounded-panel border border-border bg-surface p-6 lg:sticky lg:top-24"
       >
+        <h2 id="tu-web" className="text-28">
+          Tu web
+        </h2>
+        {/* Vista previa en vivo: la web montada, reducida. La tarjeta entera es el botón de verla en grande. */}
+        <div
+          className="relative overflow-hidden rounded-card border border-border bg-surface-2"
+          data-miniatura
+        >
+          <PreviewThumbnail search={previewSearch} />
+          <button
+            type="button"
+            onClick={() => setPreviewOpen(true)}
+            className="group absolute inset-0 flex items-end justify-end p-3 outline-none kp-focus:outline-(length:--focus-w) kp-focus:-outline-offset-2 kp-focus:outline-accent kp-focus:outline-solid"
+            aria-label="Ver la vista previa de tu web en grande"
+          >
+            <span className="inline-flex items-center gap-2 rounded-control border border-border bg-bg/80 px-3 py-2 text-14 font-medium text-text backdrop-blur-header kp-hover:border-border-strong">
+              <Icon icon={Eye} />
+              Ver en grande
+            </span>
+          </button>
+        </div>
+        {copy}
         <div className="flex flex-col gap-2">
-          <h2 id="tu-web" className="text-28">
-            Tu web
-          </h2>
+          <h3 className="font-sans text-16 font-semibold tracking-normal">Piezas</h3>
           <ol className="flex flex-col gap-1 text-14" data-resumen>
             {steps.map((s) => {
               const item = items.find((i) => i.slug === choice[s.id]);
@@ -281,14 +334,13 @@ export function WebBuilder({ items }: { items: GalleryItem[] }) {
           />
         </div>
         <div className="flex flex-col gap-3">
-          <ColorPicker label="Color de tu marca" value={brand} onValueChange={setBrand} />
-          <Button variant="secundario" icon={Palette} onClick={applyBrand} disabled={chosen.length === 0}>
-            Aplicar a todas las piezas
-          </Button>
+          <h3 className="font-sans text-16 font-semibold tracking-normal">Color de tu marca</h3>
+          <BrandSwatches value={brandApplied.length ? brand : ""} onPick={pickBrand} />
+          <ColorPicker label="Otro color" value={brand} onValueChange={pickBrand} />
           <p className="text-12 text-text-muted" aria-live="polite" data-marca>
             {brandApplied.length
               ? `Aplicado a ${brandApplied.join(", ")}.`
-              : "Pone tu color en el color principal de cada pieza. Después puedes retocarlo en sus opciones."}
+              : "Un clic y tu color va al color principal de cada pieza. Después puedes retocarlo en sus opciones."}
           </p>
         </div>
         <div className="flex flex-col gap-2">
@@ -301,12 +353,6 @@ export function WebBuilder({ items }: { items: GalleryItem[] }) {
             ))}
           </div>
         </div>
-        {copy}
-        <Button asChild variant="secundario" icon={Eye}>
-          <Link href={assemblyHref} data-ver-montada>
-            Ver mi web montada
-          </Link>
-        </Button>
         <p className="text-12 text-text-muted">
           {chosen.length} {chosen.length === 1 ? "pieza" : "piezas"} con sus reglas para convivir: capas, una
           sola transición de página, un solo fondo y movimiento reducido para todo.
@@ -324,10 +370,23 @@ export function WebBuilder({ items }: { items: GalleryItem[] }) {
         </details>
       </aside>
 
-      {/* En móvil, el botón de copiar siempre a mano. */}
-      <div className="sticky bottom-0 z-20 -mx-4 border-t border-border bg-bg px-4 py-3 lg:hidden">
-        {copy}
+      {/* En móvil, la vista previa y el botón de copiar siempre a mano. */}
+      <div className="sticky bottom-0 z-20 -mx-4 grid grid-cols-2 gap-2 border-t border-border bg-bg px-4 py-3 lg:hidden">
+        <Button variant="secundario" size="lg" icon={Eye} onClick={() => setPreviewOpen(true)}>
+          Vista previa
+        </Button>
+        {copyCompact}
       </div>
+
+      <PreviewDialog
+        open={previewOpen}
+        onOpenChange={setPreviewOpen}
+        search={previewSearch}
+        fullHref={assemblyHref}
+        brand={brandApplied.length ? brand : ""}
+        onPickBrand={pickBrand}
+        copy={copy}
+      />
     </div>
   );
 }
