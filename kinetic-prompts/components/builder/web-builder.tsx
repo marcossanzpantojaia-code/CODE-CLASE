@@ -85,7 +85,10 @@ export function WebBuilder({ items }: { items: GalleryItem[] }) {
 
   // Enlace a la web montada (/crear/vista) con lo elegido, las opciones y el nombre.
   const assemblyHref = (() => {
-    const key = { fondos: "f", transiciones: "t", objetos: "o", texto: "l" } as Record<string, string>;
+    const key = { fondos: "f", transiciones: "t", objetos: "o", texto: "l", tipografia: "tp" } as Record<
+      string,
+      string
+    >;
     const qs = new URLSearchParams();
     for (const item of chosen) if (key[item.category]) qs.set(key[item.category]!, item.slug);
     if (name.trim()) qs.set("n", name.trim());

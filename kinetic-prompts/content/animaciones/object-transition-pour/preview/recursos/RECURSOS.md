@@ -20,4 +20,4 @@ Script: `scripts/preparar-recursos.mjs` (AIIMG-001: fondo liso, matting por llav
 
 ## Nota para la vista previa publicada
 
-Los artefactos privados no sirven archivos sueltos a un iframe con `sandbox` (origen opaco, sin la sesión). En la copia de la vista previa, las tres imágenes van dentro del HTML de la demo como `data:` URI. En la app no hace falta: `public/contenido/` es público y el test `en el panel, cada demo carga todas sus imágenes` lo comprueba.
+Los artefactos privados no sirven archivos sueltos a un iframe con `sandbox` (origen opaco, sin la sesión). En la copia de la vista previa, las tres imágenes van dentro del HTML de la demo como `data:` URI. En la app no hace falta: `public/contenido/` es público y el test `en el panel, cada demo carga todas sus imágenes y fuentes` lo comprueba.

@@ -85,7 +85,7 @@ test.describe("/animaciones", () => {
     }
   });
 
-  test("en el panel, cada demo carga todas sus imágenes", async ({ page }) => {
+  test("en el panel, cada demo carga todas sus imágenes y fuentes", async ({ page }) => {
     await page.goto("/animaciones");
     for (const item of published) {
       await page.getByRole("button", { name: new RegExp(`^${item.title}, nivel`) }).click();
@@ -99,6 +99,18 @@ test.describe("/animaciones", () => {
         [...document.images].filter((img) => !img.complete || img.naturalWidth === 0).map((img) => img.src),
       );
       expect(broken, `${item.slug}: imágenes sin cargar`).toEqual([]);
+      // Las fuentes se piden con CORS y el iframe tiene sandbox (origen opaco): sin la cabecera
+      // Access-Control-Allow-Origin de /contenido/ (next.config.ts) no cargarían.
+      const fonts = await demo.evaluate(async () => {
+        await document.fonts.ready;
+        const all = [...document.fonts];
+        return {
+          errors: all.filter((f) => f.status === "error").map((f) => f.family),
+          loaded: all.filter((f) => f.status === "loaded").map((f) => f.family),
+        };
+      });
+      expect(fonts.errors, `${item.slug}: fuentes sin cargar`).toEqual([]);
+      if (item.slug === "typography-pairs") expect(fonts.loaded).toContain("Libre Franklin");
       await page.keyboard.press("Escape");
       await expect(dialog).toBeHidden();
     }

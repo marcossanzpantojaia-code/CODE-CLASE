@@ -110,6 +110,15 @@ test.describe("/crear", () => {
     // La transición tapa la página, avisa y se cambia de página.
     await page.getByRole("button", { name: "Proyectos" }).click();
     await expect(page.locator('[data-pagina="proyectos"]')).toBeVisible({ timeout: 3000 });
+    // La pareja de Tipografía (la primera, ya elegida) se aplica a los titulares de la página.
+    // (el titular y el nombre de la navegación, que usa la utilidad font-display).
+    for (const title of [page.locator('[data-pagina="proyectos"] h1'), page.locator("nav span").first()])
+      await expect
+        .poll(() => title.evaluate((el) => getComputedStyle(el).fontFamily))
+        .toMatch(/^"?Libre Franklin/);
+    await expect
+      .poll(() => page.evaluate(() => document.fonts.check('700 40px "Libre Franklin"')))
+      .toBe(true);
     expect(messages).toEqual([]);
   });
 

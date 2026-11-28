@@ -16,8 +16,9 @@ export type BuilderPiece = {
 
 export type Brief = { name?: string; sector?: string };
 
-/** Orden de montaje: lo que no depende de la navegación primero, la transición de página al final. */
+/** Orden de montaje: la tipografía (la base de todo) primero, la transición de página al final. */
 export const BUILD_ORDER = [
+  "tipografia",
   "fondos",
   "texto",
   "heros",

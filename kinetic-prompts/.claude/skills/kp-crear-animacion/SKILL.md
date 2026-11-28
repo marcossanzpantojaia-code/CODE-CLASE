@@ -63,10 +63,16 @@ content/animaciones/<slug>/
   transparente y sin declarar `color-scheme` (el iframe de la app lo empareja para que se vea a través):
   - Fondos: solo el fondo, a pantalla completa.
   - Letras: solo el titular, sin márgenes propios, pegado abajo; el texto llega en `?texto=` y se anima
-    una vez al cargar.
+    una vez al cargar. Si llega `?pareja=` (Tipografía), el titular puede usar la fuente de títulos de esa
+    pareja con `../../typography-pairs/preview/fuentes/fuentes.css` (salvo que la técnica pida otra, como
+    la monoespaciada del texto que se descifra).
   - Transiciones de página: solo la capa que tapa, sin bucle. `kp:replay` lanza una transición y la
     demo envía `{ "type": "kp:covered" }` a la página madre en cuanto la página está tapada (también
     con movimiento reducido), que es cuando la web montada cambia de página.
+- **Fuentes, máscaras e imágenes:** la demo va en un iframe con `sandbox` (origen opaco). Las imágenes
+  cargan siempre; las fuentes (`@font-face`) y las máscaras CSS se piden con CORS y solo cargan porque
+  la app envía `Access-Control-Allow-Origin: *` en `/contenido/` (`next.config.ts`). Una fuente con
+  licencia OFL va con su `OFL-*.txt` al lado. Prueba la demo servida por http, nunca con `file://`.
 - Con `prefers-reduced-motion: reduce`, queda en pausa en un fotograma representativo
   y solo se reproduce al pulsar «Reproducir».
 - Anima solo `transform` y `opacity`. Limpia listeners, timelines y `requestAnimationFrame`.
@@ -77,7 +83,7 @@ content/animaciones/<slug>/
 Sigue el modelo de datos de animación de `docs/PLAN.md`:
 
 - `section: "animaciones"`, `slug`, `title` (en español), `category` (transiciones,
-  scroll, heros, texto, microinteracciones, 3d-webgl, fondos), `tech` (máximo 3 en la tarjeta),
+  objetos, tipografia, scroll, heros, texto, microinteracciones, 3d-webgl, fondos), `tech` (máximo 3 en la tarjeta),
   `difficulty` (1–3), `performance` (ligero, medio, pesado).
 - `status: "IMPLEMENTADO"`. Solo `kp-validar` lo pasa a VALIDADO o NO VERIFICADO (este
   último, con `statusReason`; ver «Estado y `statusReason`» en `docs/PLAN.md`).

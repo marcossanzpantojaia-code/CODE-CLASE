@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es" data-pareja="Libre Franklin + Libre Baskerville">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Parejas de tipografías · demo</title>
+    <link rel="preload" href="fuentes/libre-franklin-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fuentes/libre-baskerville-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="fuentes/fuentes.css" />
+    <style>
+      /* Demo de Kinetic Prompts: identidad propia (no usa los tokens de la app). */
+      :root { --texto: #1d1b18; --fondo: #f4efe7; --acento: #b5452a; --escala: 3.25; --cuerpo: clamp(0.95rem, 0.85rem + 0.35vw, 1.2rem); /* en rem: crece con el zoom del texto (TYPE-001) */ }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: var(--fondo); color: var(--texto); }
+      body { font-family: var(--fuente-texto); font-size: var(--cuerpo); line-height: 1.6; }
+      main {
+        height: 100%;
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        align-items: center;
+        gap: clamp(20px, 5vw, 80px);
+        padding: clamp(18px, 5.5vw, 88px);
+      }
+      .texto { display: flex; flex-direction: column; gap: clamp(10px, 1.6vw, 20px); max-width: 40rem; }
+      .eyebrow { margin: 0; font-family: var(--fuente-texto); font-size: 0.78em; letter-spacing: 0.14em; text-transform: uppercase; color: var(--acento); }
+      .regla { height: 2px; width: 3.5rem; background: var(--acento); transform-origin: left center; }
+      h1 {
+        margin: 0; font-family: var(--fuente-titulos); font-weight: var(--peso-titulos);
+        /* El titular es «escala» veces el texto, con un mínimo para móvil (rem + vw: respeta el zoom, TYPE-001). */
+        font-size: clamp(1.9rem, calc(var(--cuerpo) * var(--escala) * 0.62 + 1.6vw), calc(var(--cuerpo) * var(--escala)));
+        line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance;
+      }
+      .linea { display: block; overflow: hidden; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+      .linea > span { display: block; }
+      .entrada { margin: 0; font-size: 1.22em; line-height: 1.45; max-width: 34ch; }
+      .cuerpo { margin: 0; max-width: 52ch; opacity: 0.86; }
+      .ficha { border-top: 2px solid var(--texto); padding-top: clamp(10px, 1.6vw, 20px); display: grid; gap: clamp(10px, 1.8vw, 22px); }
+      .muestra { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0 clamp(10px, 1.6vw, 20px); }
+      .aa { font-size: clamp(44px, 7vw, 108px); line-height: 1; }
+      .aa.t { font-family: var(--fuente-titulos); font-weight: var(--peso-titulos); }
+      .aa.x { font-family: var(--fuente-texto); }
+      .nombre { font-size: 0.82em; line-height: 1.35; }
+      .nombre b { display: block; font-weight: 400; font-size: 0.86em; letter-spacing: 0.1em; text-transform: uppercase; color: var(--acento); }
+      .glifos { margin: 0; font-size: 1.05em; letter-spacing: 0.04em; border-top: 1px solid color-mix(in srgb, var(--texto) 22%, transparent); padding-top: 0.6em; }
+      #reproducir { position: fixed; right: 12px; bottom: 12px; z-index: 20; font: inherit; font-size: 13px; padding: 8px 14px; border-radius: 999px; border: 0; background: var(--texto); color: var(--fondo); cursor: pointer; }
+      #reproducir[hidden] { display: none; }
+      @media (max-width: 699px) {
+        main { grid-template-columns: 1fr; align-content: center; }
+        .ficha { grid-template-columns: 1fr 1fr; }
+        .muestra { grid-template-columns: 1fr; gap: 4px; }
+        .glifos { grid-column: 1 / -1; }
+        .cuerpo { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="texto">
+        <p class="eyebrow" data-anim="0">Estudio Lumbre · Diseño editorial</p>
+        <div class="regla" data-anim="regla" aria-hidden="true"></div>
+        <h1 aria-label="Las buenas ideas se cuentan despacio"><span class="linea"><span data-anim="l0" aria-hidden="true">Las buenas ideas</span></span><span class="linea"><span data-anim="l1" aria-hidden="true">se cuentan despacio</span></span></h1>
+        <p class="entrada" data-anim="1">Una pareja de fuentes hace casi todo el trabajo: una que se ve de lejos y otra que se lee sin esfuerzo.</p>
+        <p class="cuerpo" data-anim="2">Elige una para los títulos y otra para el texto, y que cada una haga siempre lo mismo. <em>Dos familias bastan;</em> la tercera casi nunca suma.</p>
+      </div>
+      <div class="ficha" data-anim="ficha" aria-label="Muestra de la pareja">
+        <div class="muestra"><span class="aa t" aria-hidden="true">Aa</span><span class="nombre"><b>Títulos</b><span id="nombre-titulos">Libre Franklin · 700</span></span></div>
+        <div class="muestra"><span class="aa x" aria-hidden="true">Aa</span><span class="nombre"><b>Texto</b><span id="nombre-texto">Libre Baskerville · 400</span></span></div>
+        <p class="glifos">Ññ Áé Íó Úü ¿? ¡! 0123456789</p>
+      </div>
+    </main>
+    <button id="reproducir" type="button" hidden>Reproducir</button>
+    <script>
+      (() => {
+        "use strict";
+        /* Parámetros (los mismos ids que item.json). Las parejas, en fuentes/fuentes.css. */
+        const PAIRS = {
+          "Libre Franklin + Libre Baskerville": ["Libre Franklin · 700", "Libre Baskerville · 400"],
+          "Alegreya + Alegreya Sans": ["Alegreya · 700", "Alegreya Sans · 400"],
+          "DM Serif Display + DM Sans": ["DM Serif Display · 400", "DM Sans · 400"],
+          "Fuentes del sistema": ["Del sistema · 800", "Del sistema · 400"],
+        };
+        const params = { pair: "Libre Franklin + Libre Baskerville", textColor: "#1d1b18", background: "#f4efe7", accent: "#b5452a", scale: 3.25 };
+        const LIMITS = { scale: [2, 4.5] };
+        const LOOP = 5000; // entra (≈1,3 s), se queda, sale (4,2–4,6 s) y vuelve a empezar
+        const EASE = "cubic-bezier(0.2, 0.7, 0.2, 1)";
+        const root = document.documentElement;
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+        const playButton = document.getElementById("reproducir");
+        const autoplay = new URLSearchParams(location.search).get("loop") !== "0";
+        const el = (k) => document.querySelector(`[data-anim="${k}"]`);
+        let anims = [];
+
+        /* Cada pieza del espécimen entra a su tiempo: líneas del titular desde su máscara, el resto con un fundido. */
+        const PLAN = [
+          ["0", 0, "fade"], ["regla", 80, "regla"], ["l0", 160, "linea"], ["l1", 250, "linea"],
+          ["1", 520, "fade"], ["2", 640, "fade"], ["ficha", 360, "ficha"],
+        ];
+        function frames(kind, start) {
+          const o = (ms) => ms / LOOP;
+          const shown = { linea: "translateY(0)", fade: "translateY(0)", ficha: "scale(1)", regla: "scaleX(1)" }[kind];
+          const hidden = { linea: "translateY(110%)", fade: "translateY(14px)", ficha: "scale(0.97)", regla: "scaleX(0)" }[kind];
+          const from = { transform: hidden, opacity: kind === "linea" ? 1 : 0 };
+          return [
+            { ...from, offset: 0 },
+            { ...from, offset: o(start), easing: EASE },
+            { transform: shown, opacity: 1, offset: o(start + 700) },
+            { transform: shown, opacity: 1, offset: o(4200) },
+            { transform: shown, opacity: 0, offset: o(4600) },
+            { transform: shown, opacity: 0, offset: 1 },
+          ];
+        }
+        function play(loop) {
+          stop();
+          anims = PLAN.map(([k, start, kind]) =>
+            el(k).animate(frames(kind, start), { duration: LOOP, iterations: loop ? Infinity : 1, fill: "both" }),
+          );
+        }
+        function stop() { anims.forEach((a) => a.cancel()); anims = []; }
+
+        function apply() {
+          root.dataset.pareja = params.pair;
+          root.style.setProperty("--texto", params.textColor);
+          root.style.setProperty("--fondo", params.background);
+          root.style.setProperty("--acento", params.accent);
+          root.style.setProperty("--escala", String(params.scale));
+          const [t, x] = PAIRS[params.pair];
+          document.getElementById("nombre-titulos").textContent = t;
+          document.getElementById("nombre-texto").textContent = x;
+        }
+
+        addEventListener("message", (event) => {
+          const data = event.data;
+          if (!data || typeof data !== "object" || typeof data.type !== "string") return;
+          if (data.type === "kp:params" && data.params && typeof data.params === "object") {
+            const n = data.params;
+            if (typeof n.pair === "string" && n.pair in PAIRS) params.pair = n.pair;
+            for (const key of ["textColor", "background", "accent"])
+              if (typeof n[key] === "string" && /^#[0-9a-f]{6}$/i.test(n[key])) params[key] = n[key];
+            if (typeof n.scale === "number" && Number.isFinite(n.scale)) params.scale = Math.min(LIMITS.scale[1], Math.max(LIMITS.scale[0], n.scale));
+            apply();
+          }
+          if (data.type === "kp:replay" && !reduced.matches) play(autoplay);
+        });
+
+        /* Movimiento reducido: el espécimen quieto; «Reproducir» lo vuelve a mostrar con un fundido. */
+        playButton.addEventListener("click", () => {
+          document.querySelector("main").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "linear" });
+        });
+        function sync() {
+          playButton.hidden = !reduced.matches;
+          if (reduced.matches) stop();
+          else if (autoplay) play(true);
+        }
+        reduced.addEventListener("change", sync);
+        apply();
+        // Arranca cuando las fuentes ya están: así el primer fotograma no sale con la fuente de reserva.
+        document.fonts.ready.then(sync);
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,40 @@
+/*
+ * Parejas tipográficas de Kinetic Prompts (TYPE-003). Lo usan la demo y la web montada del constructor.
+ * Archivos WOFF2 de Fontsource 5.3.0 (subconjunto latino, sin modificar). Licencia SIL OFL 1.1: ver OFL-*.txt.
+ * Cada pareja define tres variables: --fuente-titulos, --peso-titulos y --fuente-texto.
+ * El valor de data-pareja es el mismo que el de la opción «pair» de item.json.
+ */
+@font-face { font-family: "Libre Franklin"; src: url("libre-franklin-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Libre Baskerville"; src: url("libre-baskerville-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Libre Baskerville"; src: url("libre-baskerville-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Alegreya"; src: url("alegreya-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; src: url("alegreya-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; src: url("alegreya-sans-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "DM Serif Display"; src: url("dm-serif-display-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("dm-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("dm-sans-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+
+/* Contraste: sans para los títulos y serifa para el texto. */
+[data-pareja="Libre Franklin + Libre Baskerville"] {
+  --fuente-titulos: "Libre Franklin", ui-sans-serif, system-ui, sans-serif;
+  --peso-titulos: 700;
+  --fuente-texto: "Libre Baskerville", ui-serif, Georgia, serif;
+}
+/* Una superfamilia: la misma estructura con y sin serifa. */
+[data-pareja="Alegreya + Alegreya Sans"] {
+  --fuente-titulos: "Alegreya", ui-serif, Georgia, serif;
+  --peso-titulos: 700;
+  --fuente-texto: "Alegreya Sans", ui-sans-serif, system-ui, sans-serif;
+}
+/* Una display expresiva para los títulos y una sans discreta para el texto. */
+[data-pareja="DM Serif Display + DM Sans"] {
+  --fuente-titulos: "DM Serif Display", ui-serif, Georgia, serif;
+  --peso-titulos: 400;
+  --fuente-texto: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+/* Sin descargas: una sola familia del sistema; la jerarquía sale del peso y del tamaño. */
+[data-pareja="Fuentes del sistema"] {
+  --fuente-titulos: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --peso-titulos: 800;
+  --fuente-texto: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}

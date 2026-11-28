@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type CSSProperties, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import type { GalleryItem } from "@/components/catalog/types";
 import { cn } from "@/lib/cn";
@@ -16,6 +16,7 @@ type Selection = {
   t?: string;
   o?: string;
   l?: string;
+  tp?: string;
   n: string;
   v: Record<string, Record<string, ParamValue>>;
 };
@@ -33,6 +34,7 @@ function parseSelection(search: string): Selection {
     t: qs.get("t") ?? undefined,
     o: qs.get("o") ?? undefined,
     l: qs.get("l") ?? undefined,
+    tp: qs.get("tp") ?? undefined,
     n: qs.get("n") || "Tu negocio",
     v,
   };
@@ -100,8 +102,27 @@ export function WebAssembly({ items }: { items: GalleryItem[] }) {
   const fondo = find(sel.f),
     transicion = find(sel.t),
     objeto = find(sel.o),
-    letras = find(sel.l);
+    letras = find(sel.l),
+    tipografia = find(sel.tp);
   const layerTransition = transicion && LAYER_TRANSITIONS.includes(transicion.slug);
+  // Tipografía: la pareja elegida se aplica a toda la página con el fuentes.css de su pieza
+  // (una sola fuente de verdad: la demo y la web montada usan el mismo archivo).
+  const pair = tipografia
+    ? String(sel.v[tipografia.slug]?.pair ?? tipografia.params.find((p) => p.id === "pair")?.default ?? "")
+    : "";
+  const fontsCss = tipografia?.demo ? tipografia.demo.replace(/index\.html$/, "fuentes/fuentes.css") : null;
+  const pairStyle = (
+    pair
+      ? {
+          // Las utilidades usan --family-* (tema inline) y los estilos base, --font-*: se cambian las dos.
+          "--family-display": "var(--fuente-titulos)",
+          "--family-sans": "var(--fuente-texto)",
+          "--font-display": "var(--fuente-titulos)",
+          "--font-sans": "var(--fuente-texto)",
+        }
+      : {}
+  ) as CSSProperties;
+  const titleWeight = pair ? ({ fontWeight: "var(--peso-titulos)" } as CSSProperties) : undefined;
   const headline =
     fondo && letras ? headlineContrast(sel.v[fondo.slug]?.base, sel.v[letras.slug]?.color) : null;
 
@@ -135,7 +156,8 @@ export function WebAssembly({ items }: { items: GalleryItem[] }) {
   );
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col font-sans" data-pareja={pair || undefined} style={pairStyle}>
+      {fontsCss ? <link rel="stylesheet" href={fontsCss} precedence="default" /> : null}
       <section
         className="relative h-svh overflow-hidden bg-surface"
         aria-label={`Web de ejemplo de ${sel.n}`}
@@ -150,7 +172,9 @@ export function WebAssembly({ items }: { items: GalleryItem[] }) {
         ) : null}
         <div className="relative z-10 flex h-full flex-col gap-6 p-6 md:p-12">
           <nav aria-label="Web de ejemplo" className="flex items-center justify-between gap-4">
-            <span className="font-display text-20 font-bold tracking-display text-text">{sel.n}</span>
+            <span className="font-display text-20 font-bold tracking-display text-text" style={titleWeight}>
+              {sel.n}
+            </span>
             {/* Los enlaces van sobre una pastilla para leerse encima de cualquier fondo. */}
             <span className="flex gap-1 rounded-control bg-bg/80 p-1 backdrop-blur-header">
               {link("inicio", "Inicio")}
@@ -163,17 +187,21 @@ export function WebAssembly({ items }: { items: GalleryItem[] }) {
                 <Layer
                   item={letras}
                   values={sel.v[letras.slug]}
-                  query={`modo=capa&texto=${encodeURIComponent(sel.n)}`}
+                  query={`modo=capa&texto=${encodeURIComponent(sel.n)}${pair ? `&pareja=${encodeURIComponent(pair)}` : ""}`}
                   title={`Titular: ${letras.title}`}
                   className="pointer-events-none w-full flex-1"
                 />
               ) : (
-                <h1 className="text-40 md:text-64">{sel.n}</h1>
+                <h1 className="font-display text-40 md:text-64" style={titleWeight}>
+                  {sel.n}
+                </h1>
               )}
             </div>
           ) : (
             <div className="flex flex-1 flex-col justify-end gap-6" data-pagina="proyectos">
-              <h1 className="text-40 md:text-64">Proyectos</h1>
+              <h1 className="font-display text-40 md:text-64" style={titleWeight}>
+                Proyectos
+              </h1>
               <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 {["Primero", "Segundo", "Tercero"].map((p) => (
                   <li

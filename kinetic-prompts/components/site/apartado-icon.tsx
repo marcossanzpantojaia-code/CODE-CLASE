@@ -1,6 +1,7 @@
 import {
   ArrowLeftRight,
   Box,
+  CaseSensitive,
   MousePointerClick,
   PanelTop,
   ScrollText,
@@ -16,6 +17,7 @@ const ICONS = {
   fondos: Waves,
   transiciones: ArrowLeftRight,
   objetos: Shapes,
+  tipografia: CaseSensitive,
   texto: Type,
   heros: PanelTop,
   scroll: ScrollText,

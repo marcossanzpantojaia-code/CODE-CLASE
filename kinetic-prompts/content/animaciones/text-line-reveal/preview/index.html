@@ -18,12 +18,26 @@
       #reproducir { position: fixed; right: 12px; bottom: 12px; z-index: 20; font: inherit; font-size: 13px; padding: 8px 14px; border-radius: 999px; border: 0; background: var(--texto); color: var(--fondo); cursor: pointer; }
       #reproducir[hidden] { display: none; }
     </style>
-    <script>if (new URLSearchParams(location.search).get("modo") === "capa") document.documentElement.classList.add("capa");</script>
+    <script>
+      (() => {
+        const qs = new URLSearchParams(location.search);
+        if (qs.get("modo") !== "capa") return;
+        document.documentElement.classList.add("capa");
+        // En la web montada, el titular usa la fuente de títulos de la pareja elegida en Tipografía (?pareja=).
+        const pareja = qs.get("pareja");
+        if (!pareja) return;
+        document.documentElement.dataset.pareja = pareja;
+        document.documentElement.classList.add("con-pareja");
+        const link = Object.assign(document.createElement("link"), { rel: "stylesheet", id: "pareja-css", href: "../../typography-pairs/preview/fuentes/fuentes.css" });
+        document.head.append(link);
+      })();
+    </script>
     <style>
       /* Modo capa (?modo=capa): solo el efecto, para la web montada del constructor. */
       html.capa, html.capa body { background: transparent !important; }
       html.capa .eyebrow, html.capa #reproducir { display: none !important; }
       html.capa main { justify-content: flex-end; padding: 0; }
+      html.con-pareja h1 { font-family: var(--fuente-titulos, inherit); font-weight: var(--peso-titulos, 800); letter-spacing: -0.02em; }
     </style>
   </head>
   <body>
@@ -122,7 +136,13 @@
         reduced.addEventListener("change", sync);
         apply();
         // Dividir después de cargar las fuentes, para que los cortes de línea sean los definitivos (TXT-001 §10).
-        document.fonts.ready.then(() => { split(); sync(); });
+        // Con una pareja de Tipografía, primero llega su CSS y después la fuente del titular.
+        const pairCss = document.getElementById("pareja-css");
+        const cssReady = pairCss ? new Promise((ok) => { pairCss.addEventListener("load", ok, { once: true }); pairCss.addEventListener("error", ok, { once: true }); }) : Promise.resolve();
+        cssReady
+          .then(() => (pairCss ? document.fonts.load(getComputedStyle(h1).font, text).catch(() => {}) : null))
+          .then(() => document.fonts.ready)
+          .then(() => { split(); sync(); });
       })();
     </script>
   </body>

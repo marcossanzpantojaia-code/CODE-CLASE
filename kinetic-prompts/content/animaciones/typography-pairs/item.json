@@ -1,0 +1,79 @@
+{
+  "section": "animaciones",
+  "slug": "typography-pairs",
+  "title": "Pareja de tipografías",
+  "summary": "Una fuente para los títulos y otra para el texto, gratuitas y bien cargadas: cuatro parejas probadas, con la ñ y los acentos, para toda la web.",
+  "category": "tipografia",
+  "tech": [
+    "CSS",
+    "Fuentes web (WOFF2)"
+  ],
+  "difficulty": 1,
+  "performance": "ligero",
+  "status": "VALIDADO",
+  "knowledgeRefs": [
+    "knowledge/frontend/TYPE-003-parejas-tipograficas.md",
+    "knowledge/frontend/TYPE-001-tipografia-web.md",
+    "knowledge/frontend/TYPE-002-escala-tipografica-fluida-utopia.md",
+    "knowledge/accessibility/A11Y-001-reduced-motion.md"
+  ],
+  "usedIn": [],
+  "params": [
+    {
+      "id": "pair",
+      "label": "Pareja",
+      "type": "select",
+      "options": [
+        "Libre Franklin + Libre Baskerville",
+        "Alegreya + Alegreya Sans",
+        "DM Serif Display + DM Sans",
+        "Fuentes del sistema"
+      ],
+      "default": "Libre Franklin + Libre Baskerville"
+    },
+    {
+      "id": "textColor",
+      "label": "Color del texto",
+      "type": "color",
+      "default": "#1d1b18"
+    },
+    {
+      "id": "background",
+      "label": "Color de fondo",
+      "type": "color",
+      "default": "#f4efe7"
+    },
+    {
+      "id": "accent",
+      "label": "Color de acento",
+      "type": "color",
+      "default": "#b5452a"
+    },
+    {
+      "id": "scale",
+      "label": "Tamaño del titular",
+      "type": "range",
+      "min": 2,
+      "max": 4.5,
+      "step": 0.25,
+      "default": 3.25,
+      "unit": "× el texto"
+    }
+  ],
+  "brandParam": "accent",
+  "tips": [
+    "Con dos familias basta: una para los títulos y otra para el texto, y que cada una haga siempre lo mismo. La tercera casi nunca suma.",
+    "Combinar sans y serifa no es obligatorio: también funcionan dos fuentes parecidas, como una superfamilia (Alegreya y Alegreya Sans).",
+    "Las fuentes display, como DM Serif Display, son para titulares; para el texto largo, una fuente sobria que se lea sin esfuerzo.",
+    "No mezcles dos fuentes dentro de un mismo párrafo: cambia de fuente solo entre bloques.",
+    "Comprueba la ñ, los acentos y los signos ¿ ¡ antes de elegir: si a la fuente le faltan, el navegador los pinta con otra y se nota.",
+    "Carga solo lo que usas (el peso del titular, el texto normal y su cursiva), en WOFF2 y con font-display: swap. Precarga solo la fuente del titular.",
+    "Con fuentes del sistema no se descarga nada: la jerarquía sale del peso y del tamaño. Es la opción más rápida."
+  ],
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  },
+  "createdAt": "2026-11-28"
+}

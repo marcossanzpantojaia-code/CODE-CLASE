@@ -3,7 +3,7 @@
  "generado_por": "integration/tools/library_check.py",
  "nota": "Índice legible por máquina para recuperación selectiva. La fuente de verdad son las fichas.",
  "formato": "una ficha por línea como lista en el orden de columnas; títulos abreviados a 60 caracteres; título y evidencia completos en la cabecera de cada ficha",
- "total_fichas": 165,
+ "total_fichas": 166,
  "columnas": ["id", "ruta", "titulo", "categoria", "estado", "perfil", "ultima_revision"],
  "fichas": [
   ["A11Y-001", "accessibility/A11Y-001-reduced-motion.md", "Movimiento reducido (prefers-reduced-motion) en GSAP, Lenis…", "accessibility", "INVESTIGADO", "ambos (obligatorio)", "2026-10-27"],
@@ -161,6 +161,7 @@
   ["TXT3D-001", "threejs/TXT3D-001-texto-3d-rendertexture.md", "Titular 3D con una escena animada dentro de las letras (Tex…", "threejs", "INVESTIGADO", "cinematografico", "2026-10-26"],
   ["TYPE-001", "frontend/TYPE-001-tipografia-web.md", "Tipografía web profesional — tamaño fluido accesible, medid…", "frontend", "INVESTIGADO", "ambos", "2026-10-27"],
   ["TYPE-002", "frontend/TYPE-002-escala-tipografica-fluida-utopia.md", "Escala tipográfica fluida con dos escalas (móvil y escritor…", "frontend", "INVESTIGADO", "ambos", "2026-10-26"],
+  ["TYPE-003", "frontend/TYPE-003-parejas-tipograficas.md", "Parejas tipográficas para la web — cómo elegir dos familias…", "frontend", "IMPLEMENTADO", "ambos", "2026-11-28"],
   ["UI-001", "ux/UI-001-estetica-linear-saas.md", "\"The Linear Look\" — anatomía de la estética SaaS oscura (br…", "ux", "INVESTIGADO", "cinematografico / tecnológico (no para clínica o despacho clásicos)", "2026-10-26"],
   ["UI-002", "ux/UI-002-jerarquia-cta-y-color.md", "Jerarquía visual tipográfica, CTA primario/secundario y pal…", "ux", "INVESTIGADO", "ambos (especialmente comercial)", "2026-10-27"],
   ["UX-001", "ux/UX-001-duracion-y-easing.md", "Duración, easing y frecuencia de las animaciones de interfa…", "ux", "INVESTIGADO", "ambos (prioritario en comercial)", "2026-10-26"],

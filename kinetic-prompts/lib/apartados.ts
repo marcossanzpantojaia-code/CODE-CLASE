@@ -20,6 +20,12 @@ export const APARTADOS = [
       "Un objeto que viaja, se transforma o une dos secciones: el mismo producto de una escena a otra.",
   },
   {
+    id: "tipografia",
+    label: "Tipografía",
+    description:
+      "La pareja de fuentes de toda la web: una para los títulos y otra para el texto, gratuitas y bien cargadas.",
+  },
+  {
     id: "texto",
     label: "Letras",
     description: "Titulares y párrafos que se revelan, se dividen o se descifran.",
