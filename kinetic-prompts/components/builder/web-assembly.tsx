@@ -18,6 +18,7 @@ type Selection = {
   l?: string;
   tp?: string;
   s?: string;
+  m?: string;
   /** Dentro del constructor (miniatura y pantalla completa): sin el enlace de volver. */
   marco: boolean;
   n: string;
@@ -39,6 +40,7 @@ function parseSelection(search: string): Selection {
     l: qs.get("l") ?? undefined,
     tp: qs.get("tp") ?? undefined,
     s: qs.get("s") ?? undefined,
+    m: qs.get("m") ?? undefined,
     marco: qs.get("marco") === "1",
     n: qs.get("n") || "Tu negocio",
     v,
@@ -133,7 +135,8 @@ export function WebAssembly({ items }: { items: GalleryItem[] }) {
     objeto = find(sel.o),
     letras = find(sel.l),
     tipografia = find(sel.tp),
-    scroll = find(sel.s);
+    scroll = find(sel.s),
+    micro = find(sel.m);
   const layerTransition = transicion && LAYER_TRANSITIONS.includes(transicion.slug);
   // Tipografía: la pareja elegida se aplica a toda la página con el fuentes.css de su pieza
   // (una sola fuente de verdad: la demo y la web montada usan el mismo archivo).
@@ -277,6 +280,17 @@ export function WebAssembly({ items }: { items: GalleryItem[] }) {
             values={sel.v[scroll.slug]}
             query=""
             title={`Scroll: ${scroll.title}`}
+            className="size-full"
+          />
+        </section>
+      ) : null}
+      {micro ? (
+        <section className="h-svh border-t border-border" aria-label={`Contacto: ${micro.title}`}>
+          <Layer
+            item={micro}
+            values={sel.v[micro.slug]}
+            query=""
+            title={`Microinteracción: ${micro.title}`}
             className="size-full"
           />
         </section>

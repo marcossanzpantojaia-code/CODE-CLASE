@@ -1,0 +1,75 @@
+{
+  "section": "animaciones",
+  "slug": "micro-magnetic-button",
+  "title": "Botón magnético",
+  "summary": "Al acercar el ratón, el botón se deja atraer y su texto aún más; al pasar por encima se rellena de color y al salir vuelve con un pequeño rebote.",
+  "category": "microinteracciones",
+  "tech": [
+    "JavaScript",
+    "CSS"
+  ],
+  "difficulty": 1,
+  "performance": "ligero",
+  "status": "VALIDADO",
+  "knowledgeRefs": [
+    "knowledge/interactions/HOV-001-boton-magnetico-quickto.md",
+    "knowledge/accessibility/A11Y-001-reduced-motion.md",
+    "knowledge/ux/UX-001-duracion-y-easing.md"
+  ],
+  "usedIn": [],
+  "params": [
+    {
+      "id": "background",
+      "label": "Color de fondo",
+      "type": "color",
+      "default": "#121016"
+    },
+    {
+      "id": "buttonColor",
+      "label": "Color del botón",
+      "type": "color",
+      "default": "#f3eee6"
+    },
+    {
+      "id": "accent",
+      "label": "Color del relleno",
+      "type": "color",
+      "default": "#e4572e"
+    },
+    {
+      "id": "strength",
+      "label": "Fuerza del imán",
+      "type": "range",
+      "min": 0.2,
+      "max": 0.6,
+      "step": 0.05,
+      "default": 0.4,
+      "unit": "× la distancia"
+    },
+    {
+      "id": "zone",
+      "label": "Zona de atracción",
+      "type": "range",
+      "min": 120,
+      "max": 320,
+      "step": 10,
+      "default": 200,
+      "unit": "px"
+    }
+  ],
+  "brandParam": "accent",
+  "tips": [
+    "El imán empieza antes de tocar el botón: escucha el ratón en una zona de unos 200 px alrededor, no solo en el botón.",
+    "El botón se mueve el 40 % de la distancia al cursor y su texto el 24 %: esa diferencia es la que da sensación de profundidad.",
+    "Al salir, un rebote corto (alrededor de un 20 % hacia el otro lado, en menos de una décima) se nota vivo; más largo parece una gelatina.",
+    "Si usas GSAP, crea gsap.quickTo una vez y llámalo en cada movimiento; con un gsap.to por movimiento hace falta overwrite o los tweens se acumulan.",
+    "Solo con ratón: actívalo con (hover: hover) and (pointer: fine). En móvil y con el teclado el botón funciona igual, sin efecto.",
+    "Usa un <button> o un <a href> de verdad, con su estilo de foco propio: el efecto no puede ser la única pista de que se puede pulsar."
+  ],
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  },
+  "createdAt": "2026-11-28"
+}

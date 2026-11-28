@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Botón magnético · demo</title>
+    <style>
+      /* Demo de Kinetic Prompts: identidad propia, no usa los tokens de la app. */
+      :root {
+        --fondo: #121016; --boton: #f3eee6; --acento: #e4572e; --texto: #f3eee6;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: var(--fondo); color: var(--texto); }
+      main { height: 100%; display: grid; grid-template-rows: auto 1fr auto; padding: clamp(16px, 4vw, 56px); }
+      .marca { font-weight: 800; letter-spacing: -0.04em; font-size: clamp(14px, 1.8vw, 20px); }
+      .centro { display: grid; place-items: center; align-content: center; gap: clamp(20px, 4vh, 44px); text-align: center; }
+      .eyebrow { margin: 0; font-size: clamp(11px, 1.3vw, 14px); letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.7; }
+      h1 { margin: 0; font-size: clamp(30px, 6.4vw, 92px); line-height: 0.98; letter-spacing: -0.045em; font-weight: 800; max-width: 14ch; text-wrap: balance; }
+      /* Zona del imán: un cuadrado alrededor del botón (el efecto empieza antes de tocarlo, HOV-001 lote 5). */
+      .zona { position: relative; display: grid; place-items: center; width: var(--zona, 200px); height: var(--zona, 200px); }
+      .boton {
+        position: relative; display: grid; place-items: center; width: clamp(128px, 15vw, 168px); aspect-ratio: 1;
+        border-radius: 50%; border: 0; padding: 0; overflow: hidden; cursor: pointer;
+        background: var(--boton); color: #121016; font: inherit; font-weight: 700; font-size: clamp(14px, 1.5vw, 17px);
+        will-change: transform; isolation: isolate;
+      }
+      .boton:focus-visible { outline: 3px solid var(--acento); outline-offset: 6px; }
+      .relleno { position: absolute; inset: -2px; border-radius: 50%; background: var(--acento); transform: translateY(100%) scale(0.6); z-index: -1; will-change: transform; }
+      .etiqueta { position: relative; display: grid; will-change: transform; }
+      .etiqueta span { grid-area: 1 / 1; }
+      .etiqueta .clara { color: #f6efe6; opacity: 0; }
+      .pie { display: flex; justify-content: space-between; font-size: clamp(11px, 1.2vw, 13px); opacity: 0.6; }
+      /* Cursor de la demostración automática (no existe con el ratón real). */
+      #cursor { position: fixed; left: 0; top: 0; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; border: 2px solid var(--texto); pointer-events: none; z-index: 5; opacity: 0; }
+      #reproducir { position: fixed; right: 12px; bottom: 12px; z-index: 20; font: inherit; font-size: 13px; padding: 8px 14px; border-radius: 999px; border: 0; background: var(--boton); color: #121016; cursor: pointer; }
+      #reproducir[hidden] { display: none; }
+      #reloj { position: fixed; width: 1px; height: 1px; pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <span class="marca">norte · estudio</span>
+      <div class="centro">
+        <p class="eyebrow">Diseño y desarrollo web</p>
+        <h1>¿Empezamos tu próximo proyecto?</h1>
+        <div class="zona" id="zona">
+          <button class="boton" id="boton" type="button">
+            <span class="relleno" id="relleno" aria-hidden="true"></span>
+            <span class="etiqueta" id="etiqueta"><span class="oscura">Hablemos</span><span class="clara" aria-hidden="true">Hablemos</span></span>
+          </button>
+        </div>
+      </div>
+      <div class="pie"><span>hola@norte.estudio</span><span>Respuesta en 24 h</span></div>
+    </main>
+    <i id="cursor" aria-hidden="true"></i>
+    <button id="reproducir" type="button" hidden>Reproducir</button>
+    <i id="reloj" aria-hidden="true"></i>
+    <script>
+      (() => {
+        "use strict";
+        const params = { background: "#121016", buttonColor: "#f3eee6", accent: "#e4572e", strength: 0.4, zone: 200 };
+        const LIMITS = { strength: [0.2, 0.6], zone: [120, 320] };
+        const LABEL = 0.24 / 0.4; // la etiqueta se mueve un 60 % de lo que se mueve el botón, por dentro (paralaje)
+        const FOLLOW = 0.1; // segundos: el botón alcanza al cursor como un power2.out de 0,4 s
+        const LOOP = 5000;
+        const root = document.documentElement;
+        const zona = document.getElementById("zona");
+        const boton = document.getElementById("boton");
+        const relleno = document.getElementById("relleno");
+        const etiqueta = document.getElementById("etiqueta");
+        const clara = etiqueta.querySelector(".clara");
+        const cursor = document.getElementById("cursor");
+        const reloj = document.getElementById("reloj");
+        const playButton = document.getElementById("reproducir");
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+        const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
+        const autoplay = new URLSearchParams(location.search).get("loop") !== "0";
+        let mode = "reloj"; // «reloj» (demostración automática) o «raton» (la persona mueve el ratón)
+        let clock = null;
+
+        const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+        const smooth = (t) => t * t * (3 - 2 * t);
+        const seg = (t, a, b) => smooth(clamp((t - a) / (b - a)));
+        /* Vuelta elástica al soltar: sobrepasa ~22 % hacia el otro lado a los ~90 ms y se para en ~0,5 s
+         * (perfil medido de GreenSock en HOV-001: −5,1 de 22,2 px a ~85 ms). */
+        const elastic = (tau) => (tau <= 0 ? 1 : Math.exp(-tau / 0.06) * Math.cos((2 * Math.PI * tau) / 0.18));
+        /* Relleno: entra en 0,45 s; sale 0,3 s después de salir del botón, hacia arriba. */
+        const fillAt = (since, until) => {
+          const inP = since === null ? 0 : seg(since, 0, 0.45);
+          const outP = until === null ? 0 : seg(until, 0.3, 0.75);
+          return { inP, outP };
+        };
+
+        function setButton(x, y, fill) {
+          boton.style.transform = `translate(${x}px, ${y}px)`;
+          etiqueta.style.transform = `translate(${x * LABEL}px, ${y * LABEL}px)`;
+          const up = fill.outP > 0;
+          relleno.style.transform = up
+            ? `translateY(${-100 * fill.outP}%) scale(${1 + 0.1 * fill.outP})`
+            : `translateY(${100 * (1 - fill.inP)}%) scale(${0.6 + 0.4 * fill.inP})`;
+          clara.style.opacity = String(up ? 1 - fill.outP : fill.inP);
+        }
+
+        /* Demostración automática: un cursor recorre la zona. Todo se calcula a partir del tiempo, sin
+         * estado: el mismo instante se ve siempre igual (se puede congelar y grabar). */
+        const PATH = [
+          [0, -1.3, 0.75], [0.6, -1.3, 0.75], [1.4, -0.3, 0.2], [2.0, 0.22, -0.16], [2.6, 0.18, 0.24], [3.4, 1.45, -0.6], [5, 1.45, -0.6],
+        ];
+        function cursorAt(s) {
+          const z = params.zone;
+          for (let i = 1; i < PATH.length; i++) {
+            const [t1, x1, y1] = PATH[i], [t0, x0, y0] = PATH[i - 1];
+            if (s <= t1) { const k = smooth(clamp((s - t0) / (t1 - t0))); return [(x0 + (x1 - x0) * k) * z, (y0 + (y1 - y0) * k) * z]; }
+          }
+          return [PATH.at(-1)[1] * z, PATH.at(-1)[2] * z];
+        }
+        const inside = ([x, y]) => Math.abs(x) <= params.zone / 2 && Math.abs(y) <= params.zone / 2;
+        const overButton = ([x, y]) => Math.hypot(x, y) <= boton.offsetWidth / 2;
+        /* Primer instante (en pasos de 10 ms) en que se cumple una condición a partir de a. */
+        const firstWhen = (a, b, test) => { for (let s = a; s <= b; s += 0.01) if (test(s)) return s; return null; };
+
+        function autoFrame(ms) {
+          const s = ms / 1000;
+          const p = cursorAt(s);
+          const lag = cursorAt(Math.max(0, s - FOLLOW));
+          const leaveAt = firstWhen(1, s, (t) => !inside(cursorAt(t)) && t > 2.6);
+          let x = 0, y = 0;
+          if (leaveAt === null || s < leaveAt) {
+            if (inside(lag)) [x, y] = [lag[0] * params.strength, lag[1] * params.strength];
+          } else {
+            const at = cursorAt(Math.max(0, leaveAt - FOLLOW));
+            const e = elastic(s - leaveAt);
+            [x, y] = [at[0] * params.strength * e, at[1] * params.strength * e];
+          }
+          const enter = firstWhen(0, s, (t) => overButton(cursorAt(t)));
+          const exit = enter === null ? null : firstWhen(enter, s, (t) => !overButton(cursorAt(t)));
+          setButton(x, y, fillAt(enter === null ? null : s - enter, exit === null ? null : s - exit));
+          const r = boton.getBoundingClientRect(), zr = zona.getBoundingClientRect();
+          const cx = zr.left + zr.width / 2, cy = zr.top + zr.height / 2;
+          cursor.style.transform = `translate(${cx + p[0]}px, ${cy + p[1]}px)`;
+          cursor.style.opacity = String(Math.min(seg(s, 0.1, 0.4), 1 - seg(s, 4.4, 4.8)));
+        }
+
+        /* Con el ratón real: el botón persigue al cursor dentro de la zona y vuelve con rebote al salir. */
+        const real = { x: 0, y: 0, tx: 0, ty: 0, last: 0, leftAt: null, from: [0, 0], enterAt: null, exitAt: null };
+        function mouseFrame(now) {
+          const dt = real.last ? (now - real.last) / 1000 : 0;
+          real.last = now;
+          if (real.leftAt === null) {
+            const k = 1 - Math.exp(-dt / FOLLOW);
+            real.x += (real.tx - real.x) * k;
+            real.y += (real.ty - real.y) * k;
+          } else {
+            const e = elastic((now - real.leftAt) / 1000);
+            real.x = real.from[0] * e;
+            real.y = real.from[1] * e;
+          }
+          setButton(real.x, real.y, fillAt(real.enterAt === null ? null : (now - real.enterAt) / 1000, real.exitAt === null ? null : (now - real.exitAt) / 1000));
+        }
+
+        function frame(now) {
+          if (mode === "raton") mouseFrame(now);
+          else if (clock) autoFrame(Number(getComputedStyle(reloj).opacity) * LOOP);
+          requestAnimationFrame(frame);
+        }
+
+        function startClock(loop) {
+          if (clock) clock.cancel();
+          clock = reloj.animate([{ opacity: 0 }, { opacity: 1 }], { duration: LOOP, iterations: loop ? Infinity : 1, easing: "linear", fill: "forwards" });
+        }
+
+        const magnetOn = () => finePointer.matches && !reduced.matches;
+        zona.addEventListener("pointermove", (e) => {
+          if (!magnetOn() || e.pointerType !== "mouse") return;
+          if (mode !== "raton") { mode = "raton"; if (clock) { clock.cancel(); clock = null; } cursor.style.opacity = "0"; }
+          const r = zona.getBoundingClientRect();
+          real.tx = (e.clientX - r.left - r.width / 2) * params.strength;
+          real.ty = (e.clientY - r.top - r.height / 2) * params.strength;
+          if (real.leftAt !== null) { real.leftAt = null; }
+        });
+        zona.addEventListener("pointerleave", () => {
+          if (mode !== "raton") return;
+          real.from = [real.x, real.y];
+          real.leftAt = performance.now();
+          real.tx = real.ty = 0;
+        });
+        boton.addEventListener("pointerenter", (e) => { if (mode === "raton" || (magnetOn() && e.pointerType === "mouse")) { real.enterAt = performance.now(); real.exitAt = null; } });
+        boton.addEventListener("pointerleave", () => { if (real.enterAt !== null) real.exitAt = performance.now(); });
+
+        function applyParams(next) {
+          if (!next || typeof next !== "object") return;
+          for (const key of ["background", "buttonColor", "accent"])
+            if (typeof next[key] === "string" && /^#[0-9a-f]{6}$/i.test(next[key])) params[key] = next[key];
+          for (const key of ["strength", "zone"]) {
+            const v = next[key];
+            if (typeof v === "number" && Number.isFinite(v)) params[key] = Math.min(LIMITS[key][1], Math.max(LIMITS[key][0], v));
+          }
+          root.style.setProperty("--fondo", params.background);
+          root.style.setProperty("--boton", params.buttonColor);
+          root.style.setProperty("--acento", params.accent);
+          root.style.setProperty("--zona", `${params.zone}px`);
+        }
+
+        addEventListener("message", (event) => {
+          const data = event.data;
+          if (!data || typeof data !== "object" || typeof data.type !== "string") return;
+          if (data.type === "kp:params") applyParams(data.params);
+          if (data.type === "kp:replay" && !reduced.matches) { mode = "reloj"; startClock(autoplay); }
+        });
+
+        /* Movimiento reducido: sin imán. «Reproducir» muestra el relleno con un fundido (y lo quita). */
+        let shown = false;
+        playButton.addEventListener("click", () => {
+          shown = !shown;
+          relleno.style.transform = "none";
+          relleno.animate([{ opacity: shown ? 0 : 1 }, { opacity: shown ? 1 : 0 }], { duration: 200, easing: "linear", fill: "forwards" });
+          clara.animate([{ opacity: shown ? 0 : 1 }, { opacity: shown ? 1 : 0 }], { duration: 200, easing: "linear", fill: "forwards" });
+        });
+
+        function sync() {
+          playButton.hidden = !reduced.matches;
+          if (reduced.matches) { if (clock) clock.cancel(); clock = null; mode = "reloj"; setButton(0, 0, { inP: 0, outP: 0 }); cursor.style.opacity = "0"; }
+          else if (autoplay && mode === "reloj") startClock(true);
+        }
+        reduced.addEventListener("change", sync);
+        applyParams({});
+        sync();
+        requestAnimationFrame(frame);
+      })();
+    </script>
+  </body>
+</html>
