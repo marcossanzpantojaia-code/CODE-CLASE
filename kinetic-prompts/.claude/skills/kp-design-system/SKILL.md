@@ -22,18 +22,18 @@ de `docs/PLAN.md`. Si algo de aquí contradice el plan, manda el plan.
 
 **Color (tema oscuro por defecto)**
 
-| Token          | Valor     | Uso                                         |
-| -------------- | --------- | ------------------------------------------- |
-| `--bg`         | `#0E0F12` | Fondo de la página                          |
-| `--surface`    | `#16181D` | Tarjetas, paneles                           |
-| `--surface-2`  | `#1F2229` | Bloque del prompt, inputs, menús            |
-| `--border`     | `#2A2E37` | Bordes de 1 px                              |
-| `--text`       | `#ECEDEF` | Texto principal                             |
-| `--text-muted` | `#9095A0` | Texto secundario, metadatos                 |
+| Token          | Valor     | Uso                                                              |
+| -------------- | --------- | ---------------------------------------------------------------- |
+| `--bg`         | `#0E0F12` | Fondo de la página                                               |
+| `--surface`    | `#16181D` | Tarjetas, paneles                                                |
+| `--surface-2`  | `#1F2229` | Bloque del prompt, inputs, menús                                 |
+| `--border`     | `#2A2E37` | Bordes de 1 px                                                   |
+| `--text`       | `#ECEDEF` | Texto principal                                                  |
+| `--text-muted` | `#9095A0` | Texto secundario, metadatos                                      |
 | `--accent`     | `#9D6BFF` | Único acento (morado): Copiar, lo elegido, enlaces activos, foco |
-| `--success`    | `#3DD68C` | «Copiado», estado VALIDADO                  |
-| `--warning`    | `#F5B841` | Límite de copias cerca                      |
-| `--danger`     | `#F2555A` | Errores                                     |
+| `--success`    | `#3DD68C` | «Copiado», estado VALIDADO                                       |
+| `--warning`    | `#F5B841` | Límite de copias cerca                                           |
+| `--danger`     | `#F2555A` | Errores                                                          |
 
 - `--accent` solo en lo que se puede pulsar o en lo activo. Nunca en fondos grandes ni degradados.
 - Contraste de texto mínimo 4,5:1 (comprueba `--text-muted` sobre `--surface` y `--surface-2`).
