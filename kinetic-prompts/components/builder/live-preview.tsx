@@ -46,7 +46,8 @@ export function PreviewFrame({
       ref={frame}
       src={`/crear/vista?${initial}`}
       title={title}
-      className={className}
+      // Mientras carga, el documento inicial del marco es claro: con el mismo esquema no se pinta en blanco.
+      className={cn("scheme-light", className)}
       onLoad={() => post(latest.current)}
       tabIndex={decorative ? -1 : undefined}
       aria-hidden={decorative || undefined}

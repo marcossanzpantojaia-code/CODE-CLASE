@@ -29,7 +29,8 @@ export function PiecePreview({
           title={`Demo en vivo: ${title}`}
           sandbox="allow-scripts"
           loading="lazy"
-          className="absolute inset-0 size-full"
+          // El marco va con el esquema de la demo: si no coincide, el navegador lo pinta en blanco al cargar.
+          className="absolute inset-0 size-full scheme-light"
           onLoad={() => frame.current?.contentWindow?.postMessage({ type: "kp:params", params: values }, "*")}
         />
       </div>

@@ -70,7 +70,8 @@ export function EffectPanel({ item }: { item: GalleryItem }) {
                     src={item.demo}
                     title={`Demo en vivo: ${item.title}`}
                     sandbox="allow-scripts"
-                    className="absolute inset-0 size-full"
+                    // El marco va con el esquema de la demo: si no coincide, el navegador lo pinta en blanco al cargar.
+                    className="absolute inset-0 size-full scheme-light"
                     onLoad={() => send({ type: "kp:params", params: values })}
                   />
                 ) : null}
