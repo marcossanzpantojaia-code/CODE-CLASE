@@ -99,8 +99,8 @@ test.describe("/crear", () => {
     await expect(page).toHaveURL(/\/crear\/vista\?/);
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByRole("navigation", { name: "Web de ejemplo" })).toContainText("Café Norte");
-    // Fondo, titular, capa de transición y secciones del objeto, del scroll y de la microinteracción.
-    await expect(page.locator("iframe[data-capa]")).toHaveCount(6);
+    // Fondo, titular, capa de transición y secciones de la portada, del objeto, del scroll y de la microinteracción.
+    await expect(page.locator("iframe[data-capa]")).toHaveCount(7);
     // El titular recibe el nombre del negocio.
     // Se busca la capa del titular (lleva el texto); la página anterior puede dejar otros marcos un instante.
     const isLetras = (url: string) => url.includes("text-scramble/preview") && url.includes("texto=");

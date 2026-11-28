@@ -1,0 +1,70 @@
+{
+  "section": "animaciones",
+  "slug": "hero-logo-mask",
+  "title": "Logotipo que se abre",
+  "summary": "La portada empieza con una foto a pantalla completa vista a través del logotipo gigante; al bajar, el logotipo se encoge hasta su tamaño y aparece el titular.",
+  "category": "heros",
+  "tech": [
+    "SVG",
+    "JavaScript",
+    "Scroll"
+  ],
+  "difficulty": 2,
+  "performance": "medio",
+  "status": "VALIDADO",
+  "knowledgeRefs": [
+    "knowledge/transitions/MASK-001-revelado-mascara-logo.md",
+    "knowledge/accessibility/A11Y-002-wcag-movimiento-y-contenido-animado.md",
+    "knowledge/accessibility/A11Y-001-reduced-motion.md"
+  ],
+  "usedIn": [],
+  "params": [
+    {
+      "id": "background",
+      "label": "Color alrededor del logotipo",
+      "type": "color",
+      "default": "#14100c"
+    },
+    {
+      "id": "accent",
+      "label": "Color de acento (marca y titular)",
+      "type": "color",
+      "default": "#e0a526"
+    },
+    {
+      "id": "startScale",
+      "label": "Tamaño inicial del logotipo",
+      "type": "range",
+      "min": 12,
+      "max": 60,
+      "step": 2,
+      "default": 40,
+      "unit": "× su tamaño"
+    },
+    {
+      "id": "distance",
+      "label": "Recorrido de scroll",
+      "type": "range",
+      "min": 200,
+      "max": 500,
+      "step": 50,
+      "default": 300,
+      "unit": "% de la pantalla"
+    }
+  ],
+  "brandParam": "accent",
+  "tips": [
+    "No animes mask-size: el navegador repinta la máscara en cada fotograma. Recorta el logotipo como un agujero en una capa de color y escala esa capa con transform.",
+    "Escala alrededor de un punto de dentro del logotipo (no de su centro geométrico, que puede caer en un hueco): así, al principio, la foto llena toda la pantalla.",
+    "Interpola la escala de forma exponencial (40 elevado a 1 − t): un zoom lineal se siente rapidísimo al principio y lento al final.",
+    "Quita will-change de la capa que escalas tanto: con él, el navegador la rasteriza una sola vez a escala 40 y al encogerla salen restos.",
+    "El logotipo tiene que ser una forma maciza (un SVG de trazados), no texto suelto: así sabes dónde está su interior.",
+    "Con movimiento reducido, enseña el estado final quieto: el logotipo con la foto dentro y el titular."
+  ],
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  },
+  "createdAt": "2026-11-28"
+}

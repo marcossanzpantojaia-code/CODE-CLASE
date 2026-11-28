@@ -19,6 +19,7 @@ type Selection = {
   tp?: string;
   s?: string;
   m?: string;
+  h?: string;
   /** Dentro del constructor (miniatura y pantalla completa): sin el enlace de volver. */
   marco: boolean;
   n: string;
@@ -41,6 +42,7 @@ function parseSelection(search: string): Selection {
     tp: qs.get("tp") ?? undefined,
     s: qs.get("s") ?? undefined,
     m: qs.get("m") ?? undefined,
+    h: qs.get("h") ?? undefined,
     marco: qs.get("marco") === "1",
     n: qs.get("n") || "Tu negocio",
     v,
@@ -136,7 +138,8 @@ export function WebAssembly({ items }: { items: GalleryItem[] }) {
     letras = find(sel.l),
     tipografia = find(sel.tp),
     scroll = find(sel.s),
-    micro = find(sel.m);
+    micro = find(sel.m),
+    hero = find(sel.h);
   const layerTransition = transicion && LAYER_TRANSITIONS.includes(transicion.slug);
   // Tipografía: la pareja elegida se aplica a toda la página con el fuentes.css de su pieza
   // (una sola fuente de verdad: la demo y la web montada usan el mismo archivo).
@@ -259,6 +262,17 @@ export function WebAssembly({ items }: { items: GalleryItem[] }) {
           </div>
         ) : null}
       </section>
+      {hero ? (
+        <section className="h-svh border-t border-border" aria-label={`Portada: ${hero.title}`}>
+          <Layer
+            item={hero}
+            values={sel.v[hero.slug]}
+            query=""
+            title={`Portada: ${hero.title}`}
+            className="size-full"
+          />
+        </section>
+      ) : null}
       {objeto ? (
         <section
           className="h-svh border-t border-border"

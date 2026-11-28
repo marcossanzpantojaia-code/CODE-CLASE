@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Logotipo que se abre · demo</title>
+    <style>
+      /* Demo de Kinetic Prompts: identidad propia, no usa los tokens de la app. */
+      :root { --fondo: #14100c; --acento: #e0a526; --texto: #f6efe6; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; background: var(--fondo); color: var(--texto); }
+      body { scrollbar-width: none; }
+      body::-webkit-scrollbar { display: none; }
+      #acto { position: relative; height: 400vh; }
+      .escenario { position: sticky; top: 0; height: 100vh; overflow: hidden; isolation: isolate; }
+      .foto { position: absolute; inset: 0; background: #2a1a10 url("recursos/granos.webp") center / cover; will-change: transform; }
+      /* La capa de color con el logotipo recortado: se escala con transform alrededor de un punto de dentro del
+       * logotipo (con mask-size animado, el navegador repintaría la máscara en cada fotograma, MASK-001 §11). */
+      /* Sin will-change: con él, Chrome rasteriza la capa una vez (a escala 40) y al encogerla salen restos. */
+      #capa { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+      .marca { position: absolute; top: clamp(14px, 3vw, 36px); left: clamp(16px, 4vw, 56px); z-index: 3; font-weight: 800; letter-spacing: -0.04em; font-size: clamp(14px, 1.8vw, 20px); color: var(--acento); }
+      .intro { position: absolute; inset: auto 0 clamp(20px, 6vh, 64px); z-index: 3; text-align: center; font-size: clamp(12px, 1.3vw, 15px); letter-spacing: 0.14em; text-transform: uppercase; }
+      .titular { position: absolute; left: 50%; bottom: clamp(24px, 9vh, 96px); z-index: 3; width: min(92vw, 900px); transform: translateX(-50%); text-align: center; margin: 0; }
+      .titular .linea { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+      .titular .linea > span { display: block; font-size: clamp(26px, 5vw, 72px); font-weight: 800; letter-spacing: -0.04em; line-height: 1; will-change: transform; }
+      .titular em { font-style: normal; color: var(--acento); }
+      #reproducir { position: fixed; right: 12px; bottom: 12px; z-index: 20; font: inherit; font-size: 13px; padding: 8px 14px; border-radius: 999px; border: 0; background: var(--texto); color: var(--fondo); cursor: pointer; }
+      #reproducir[hidden] { display: none; }
+      #reloj { position: fixed; width: 1px; height: 1px; pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <main id="acto">
+      <div class="escenario" aria-label="Demostración: una foto de granos vista a través del logotipo, que se encoge al bajar">
+        <div class="foto" id="foto" role="img" aria-label="Granos de café tostado"></div>
+        <svg id="capa" aria-hidden="true">
+          <defs>
+            <mask id="recorte" maskUnits="userSpaceOnUse">
+              <rect id="todo" fill="#fff" />
+              <!-- El logotipo: un grano de café con su surco. Lo negro es el agujero por el que se ve la foto. -->
+              <g id="grano">
+                <ellipse cx="100" cy="150" rx="100" ry="150" fill="#000" />
+                <path d="M104 4 C 58 80, 146 214, 98 296" stroke="#fff" stroke-width="18" fill="none" stroke-linecap="round" />
+              </g>
+            </mask>
+          </defs>
+          <rect id="color" fill="var(--fondo)" mask="url(#recorte)" />
+        </svg>
+        <span class="marca">brota café</span>
+        <p class="intro" id="intro">Baja para conocernos</p>
+        <h1 class="titular" id="titular"><span class="linea"><span>Café de especialidad,</span></span><span class="linea"><span>tostado <em>cada lunes</em>.</span></span></h1>
+      </div>
+    </main>
+    <button id="reproducir" type="button" hidden>Reproducir</button>
+    <i id="reloj" aria-hidden="true"></i>
+    <script>
+      (() => {
+        "use strict";
+        const params = { background: "#14100c", accent: "#e0a526", startScale: 40, distance: 300 };
+        const LIMITS = { startScale: [12, 60], distance: [200, 500] };
+        const BEAN = { w: 200, h: 300, ox: 45, oy: 150 }; // tamaño del dibujo y punto de dentro del grano (mitad izquierda)
+        const root = document.documentElement;
+        const acto = document.getElementById("acto");
+        const escenario = document.querySelector(".escenario");
+        const foto = document.getElementById("foto");
+        const capa = document.getElementById("capa");
+        const todo = document.getElementById("todo");
+        const color = document.getElementById("color");
+        const grano = document.getElementById("grano");
+        const intro = document.getElementById("intro");
+        const lines = [...document.querySelectorAll(".titular .linea > span")];
+        const reloj = document.getElementById("reloj");
+        const playButton = document.getElementById("reproducir");
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+        const autoplay = new URLSearchParams(location.search).get("loop") !== "0";
+        let mode = "reloj";
+        let clock = null;
+        let staticP = 1;
+        let layout = null;
+
+        const clamp = (v) => Math.min(1, Math.max(0, v));
+        const seg = (p, a, b) => { const t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t); };
+        const mix = (a, b, t) => a + (b - a) * t;
+
+        /* Medidas al cambiar el tamaño: la capa ocupa la pantalla y el grano queda centrado, algo por encima. */
+        function measure() {
+          const W = escenario.clientWidth, H = escenario.clientHeight;
+          const k = Math.min((H * 0.42) / BEAN.h, (W * 0.5) / BEAN.w);
+          const gx = W / 2 - (BEAN.w * k) / 2, gy = H * 0.42 - (BEAN.h * k) / 2;
+          capa.setAttribute("viewBox", `0 0 ${W} ${H}`);
+          for (const r of [todo, color]) { r.setAttribute("width", W); r.setAttribute("height", H); }
+          grano.setAttribute("transform", `translate(${gx} ${gy}) scale(${k})`);
+          // El punto de dentro del grano, en la pantalla: alrededor de él se escala la capa.
+          const ox = gx + BEAN.ox * k, oy = gy + BEAN.oy * k;
+          capa.style.transformOrigin = `${ox}px ${oy}px`;
+          layout = { W, H };
+        }
+
+        /* Estado según el progreso p (0–1): la foto llena la pantalla (el grano es enorme), el grano se encoge
+         * hasta su tamaño (0,1–0,7) mientras la foto se aleja, y entra el titular (0,66–0,86). */
+        function aplica(p) {
+          if (!layout) measure();
+          const t = seg(p, 0.1, 0.7);
+          const s = Math.pow(params.startScale, 1 - t); // escala exponencial: el zoom se siente uniforme
+          capa.style.transform = `scale(${s})`;
+          foto.style.transform = `scale(${mix(1.25, 1, t)})`;
+          intro.style.opacity = String(1 - seg(p, 0.04, 0.16));
+          lines.forEach((el, i) => (el.style.transform = `translateY(${mix(115, 0, seg(p, 0.66 + i * 0.05, 0.8 + i * 0.05))}%)`));
+        }
+
+        function startClock(loop) {
+          if (clock) clock.cancel();
+          const travel = (params.distance / 100) * 1000;
+          const total = 700 + travel + 1100 + 1000;
+          clock = reloj.animate(
+            [
+              { opacity: 0, offset: 0 },
+              { opacity: 0, offset: 700 / total },
+              { opacity: 1, offset: (700 + travel) / total },
+              { opacity: 1, offset: (1800 + travel) / total },
+              { opacity: 0, offset: 1 },
+            ],
+            { duration: total, iterations: loop ? Infinity : 1, fill: "forwards" },
+          );
+        }
+
+        function frame() {
+          if (mode === "scroll") { const max = acto.offsetHeight - innerHeight; aplica(max > 0 ? clamp(scrollY / max) : 0); }
+          else if (clock) aplica(Number(getComputedStyle(reloj).opacity));
+          else aplica(staticP);
+          requestAnimationFrame(frame);
+        }
+
+        const toScroll = () => { if (mode !== "scroll" && !reduced.matches) { mode = "scroll"; if (clock) { clock.cancel(); clock = null; } } };
+        addEventListener("wheel", toScroll, { passive: true });
+        addEventListener("touchmove", toScroll, { passive: true });
+        addEventListener("keydown", (e) => { if (["ArrowDown", "PageDown", " ", "End"].includes(e.key)) toScroll(); });
+        addEventListener("resize", () => { layout = null; });
+
+        function applyParams(next) {
+          if (!next || typeof next !== "object") return;
+          for (const key of ["background", "accent"]) if (typeof next[key] === "string" && /^#[0-9a-f]{6}$/i.test(next[key])) params[key] = next[key];
+          for (const key of ["startScale", "distance"]) {
+            const v = next[key];
+            if (typeof v === "number" && Number.isFinite(v)) params[key] = Math.min(LIMITS[key][1], Math.max(LIMITS[key][0], v));
+          }
+          root.style.setProperty("--fondo", params.background);
+          root.style.setProperty("--acento", params.accent);
+          acto.style.height = `${params.distance + 100}vh`;
+        }
+
+        addEventListener("message", (event) => {
+          const data = event.data;
+          if (!data || typeof data !== "object" || typeof data.type !== "string") return;
+          if (data.type === "kp:params") applyParams(data.params);
+          if (data.type === "kp:replay" && !reduced.matches) { mode = "reloj"; scrollTo(0, 0); startClock(autoplay); }
+        });
+
+        /* Movimiento reducido: sin zoom. Se ve el estado final (logotipo y titular); «Reproducir» alterna con la
+         * foto entera mediante un fundido. */
+        playButton.addEventListener("click", () => {
+          staticP = staticP === 1 ? 0 : 1;
+          escenario.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "linear" });
+        });
+
+        function sync() {
+          playButton.hidden = !reduced.matches;
+          if (reduced.matches) { if (clock) clock.cancel(); clock = null; mode = "reloj"; staticP = 1; }
+          else if (autoplay && mode === "reloj") startClock(true);
+        }
+        reduced.addEventListener("change", sync);
+        applyParams({});
+        const img = new Image();
+        img.src = "recursos/granos.webp";
+        img.decode().catch(() => {}).then(() => { sync(); requestAnimationFrame(frame); });
+      })();
+    </script>
+  </body>
+</html>

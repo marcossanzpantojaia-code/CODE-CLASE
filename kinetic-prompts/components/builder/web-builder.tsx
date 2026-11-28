@@ -111,6 +111,7 @@ export function WebBuilder({ items }: { items: GalleryItem[] }) {
       tipografia: "tp",
       scroll: "s",
       microinteracciones: "m",
+      heros: "h",
     } as Record<string, string>;
     const qs = new URLSearchParams();
     for (const item of chosen) if (key[item.category]) qs.set(key[item.category]!, item.slug);
