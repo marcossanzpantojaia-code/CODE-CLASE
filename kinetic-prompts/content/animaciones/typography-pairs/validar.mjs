@@ -1,5 +1,5 @@
 // Comprobaciones propias de «Pareja de tipografías» para scripts/validar-animacion.mjs.
-// Bucle de 5 s: el espécimen entra (≈1,3 s), se queda, sale (4,2–4,6 s) y vuelve a empezar.
+// Bucle de 5 s: el espécimen a la vista, se apaga (3,0–3,4 s), vuelve a entrar (3,4–4,7 s) y se queda.
 const PAIRS = {
   "Libre Franklin + Libre Baskerville": [["700", "Libre Franklin"], ["400", "Libre Baskerville"]],
   "Alegreya + Alegreya Sans": [["700", "Alegreya"], ["400", "Alegreya Sans"]],
@@ -7,8 +7,8 @@ const PAIRS = {
 };
 
 export const config = {
-  freezeAt: 2500, // espécimen entero, quieto
-  poster: { at: 2500 },
+  freezeAt: 3900, // a mitad de la entrada: se ve el titular subiendo y los párrafos apareciendo
+  poster: { at: 2000 }, // espécimen entero, quieto
   video: { start: 0, seconds: 5 },
 };
 

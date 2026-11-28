@@ -81,7 +81,7 @@
         };
         const params = { pair: "Libre Franklin + Libre Baskerville", textColor: "#1d1b18", background: "#f4efe7", accent: "#b5452a", scale: 3.25 };
         const LIMITS = { scale: [2, 4.5] };
-        const LOOP = 5000; // entra (≈1,3 s), se queda, sale (4,2–4,6 s) y vuelve a empezar
+        const LOOP = 5000; // a la vista, se apaga (3,0–3,4 s), vuelve a entrar (3,4–4,7 s) y se queda
         const EASE = "cubic-bezier(0.2, 0.7, 0.2, 1)";
         const root = document.documentElement;
         const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -95,18 +95,22 @@
           ["0", 0, "fade"], ["regla", 80, "regla"], ["l0", 160, "linea"], ["l1", 250, "linea"],
           ["1", 520, "fade"], ["2", 640, "fade"], ["ficha", 360, "ficha"],
         ];
+        /* El bucle empieza y acaba con el espécimen entero a la vista (la demo está completa en reposo,
+         * también si el navegador aún no ha movido sus animaciones): se queda, se apaga (3,0–3,4 s) y
+         * vuelve a entrar desde 3,4 s; a los 5 s está como al principio. */
         function frames(kind, start) {
           const o = (ms) => ms / LOOP;
           const shown = { linea: "translateY(0)", fade: "translateY(0)", ficha: "scale(1)", regla: "scaleX(1)" }[kind];
           const hidden = { linea: "translateY(110%)", fade: "translateY(14px)", ficha: "scale(0.97)", regla: "scaleX(0)" }[kind];
           const from = { transform: hidden, opacity: kind === "linea" ? 1 : 0 };
           return [
-            { ...from, offset: 0 },
-            { ...from, offset: o(start), easing: EASE },
-            { transform: shown, opacity: 1, offset: o(start + 700) },
-            { transform: shown, opacity: 1, offset: o(4200) },
-            { transform: shown, opacity: 0, offset: o(4600) },
-            { transform: shown, opacity: 0, offset: 1 },
+            { transform: shown, opacity: 1, offset: 0 },
+            { transform: shown, opacity: 1, offset: o(3000) },
+            { transform: shown, opacity: 0, offset: o(3400) },
+            { ...from, offset: o(3400) },
+            { ...from, offset: o(3400 + start), easing: EASE },
+            { transform: shown, opacity: 1, offset: o(3400 + start + 700) },
+            { transform: shown, opacity: 1, offset: 1 },
           ];
         }
         function play(loop) {
