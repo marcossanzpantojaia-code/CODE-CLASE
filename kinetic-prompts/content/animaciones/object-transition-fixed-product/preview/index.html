@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Producto fijo, entorno que cambia · demo</title>
+    <style>
+      /* Demo de Kinetic Prompts: identidad propia, no usa los tokens de la app. */
+      :root {
+        --fondo: #efe6da; --texto1: #1c1b19; --velo: #1c130d; --marca: #a8431f; --texto3: #f6efe6; --sobre-marca: #f6efe6;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; background: var(--fondo); color: var(--texto1); }
+      #acto { position: relative; height: 500vh; }
+      .escenario { position: sticky; top: 0; height: 100vh; overflow: hidden; isolation: isolate; background: var(--fondo); }
+      .capa { position: absolute; left: 0; top: 0; will-change: transform; }
+      /* Acto 2: la foto de granos sube con un velo; dentro, la foto va más despacio (plano lejano). */
+      #panel2 { inset: 0; width: 100%; height: 100%; overflow: hidden; z-index: 1; }
+      #panel2 .foto { position: absolute; left: 0; top: -20%; width: 100%; height: 140%; background: #2a1a10 url("recursos/granos.webp") center / cover; will-change: transform; }
+      #panel2::after { content: ""; position: absolute; inset: 0; background: var(--velo); opacity: 0.62; }
+      /* Acto 3: un círculo del color de marca crece desde el producto (solo transform: scale). */
+      #panel3 { border-radius: 50%; background: var(--marca); z-index: 2; will-change: auto; }
+      /* Plano lejano: palabra fantasma con contorno, una copia oscura y otra clara que se funden. */
+      .fantasma { position: absolute; z-index: 3; left: 0; top: 50%; margin: 0; font-weight: 900; letter-spacing: -0.06em; line-height: 1; font-size: 34vw; white-space: nowrap; color: transparent; pointer-events: none; will-change: transform, opacity; }
+      #fantasma-oscuro { -webkit-text-stroke: 2px rgba(28, 27, 25, 0.12); }
+      #fantasma-claro { -webkit-text-stroke: 2px rgba(246, 239, 230, 0.16); opacity: 0; }
+      /* Contraluz detrás del producto en el acto oscuro, para separarlo del fondo (REC-003 §7b). */
+      #contraluz { z-index: 4; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 214, 160, 0.34), rgba(255, 214, 160, 0) 100%); opacity: 0; }
+      .producto { z-index: 5; }
+      .producto img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+      #delante { z-index: 7; pointer-events: none; }
+      .titular { position: absolute; left: 6%; margin: 0; font-weight: 800; letter-spacing: -0.05em; line-height: 0.95; z-index: 6; }
+      .linea { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+      .linea > span { display: block; will-change: transform; white-space: nowrap; }
+      #t1, #t1-copia { font-size: clamp(30px, 8.2vw, 132px); }
+      #t1 { color: var(--texto1); }
+      #t2, #t3 { top: 11%; font-size: clamp(30px, 6.6vw, 104px); }
+      #t2 { color: #f6efe6; }
+      #t3 { color: var(--texto3); }
+      /* Copia clara del titular, enmascarada con la silueta de la taza: donde el titular pasa por la taza
+       * las letras se vuelven claras y se siguen leyendo sobre el café. */
+      /* La silueta va en una data: URI (la escribe preparar-recursos.mjs): un archivo suelto no cargaría en el
+       * iframe con sandbox, porque las máscaras se piden con CORS. */
+      :root { /* mascara:inicio */ --mascara-taza: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAAEqCAMAAAAPqzqAAAAClFBMVEVMaXH////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////DZdiQAAAA23RSTlMASPwlAwX9Af4CSUL6BiYyGiwHKDo/GCojDDFERzseHSQTQDciKSs5RjQ2ER84PRv5MwkXRTA+Ci1MSyEQLw4IQRwNFA/4FRb3TfP29U7yT+Td4/Db8efS2uLW6VLq7r6pmsvV1L9rcMbO2c/MyLfgWrC619yFdnO078dY02ThnFWh3p5sarhUfXJpoKNTzeVdqlCvxOulZnpc0MljkOyol2hif429jHHoYVayooSBbYvAXqS2h1uWm7N4frmJdLuxZayGko+OX8WnwpmrrYiCwW97nZR5gJOVV3ePLPigAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAgAElEQVR42u2dh18TWdfHL8OUDM4gRqWJNEVFWgwlAkKkBCJNsfe+9rrWXd1V1+299957770+257en3f+mffce2cmk2QSkhAkyczv8xEwQMh85+Tce86591yEJkUsi5Aokq/E0O8JBmmP4A9ej1NEthKWIAr0gyCIIiuKGt0AdvjAsgK9OQQ5mzSF/blMU8COWY4Dxu7O3t6air7Ghq6ustJaXWUNef19FZ1eViC3g/y8LAq2dcYquX/uwqWbH7sOdNtb/3jg+JHf7t54YPXo9SvvuWeFUSuvP3rD6Or1h/767cO3fn7bO98dy2kpzu5zj22pcO/EWBRwT2lorF5kdKXYE3NOWe7ub686t+fUJxeeufnBDWuUxCVtuWHf1fdd/umtr2+fsqiru8yNnPBXOJYaumD4wxkOmpOBq/rqRae7K3fOlJs++nb/rvUb1jp4npEYZZxyOOgnRpJWXb9x17Wf/FxZnZ0nsrKTo94ewxNiVdoObXS0cncXLX7/7Xfv3Hd00Mc4AArDEza8khQ51H/4I+bOu/zrX/rn6eX1hUuANIxxAjXWDAaN+uY23X75T7/s3jrkUHiJkgXAAIR8yfhc44XNU8S8y0feHC4X+RPk0aF71t999sfPpzYKYZzF9AbNypzmErny4dcePXzDoKSCiPymV5LkPDSrxg8QaV/7+fV37n2/rgLPbcC+8byGTWvQolOQYXKLPB3P//DhS+uxgUm8drWTAFoVz2CzlzbtPvLi/bnaKInS2qI9Ql99zqn91wwxCu/z8SNwgfR9zPNmUK8QaHBQDA8vRMLfHtj2yuwqeL+ltY+u+/zT9UMSL6neQtKcKD+5oPGj2H/rY++rD3y1PO1A4zmyyBYV37vj5JYhV+h1qv/lk4V0PDfD8IpAg+993dLXyQYlV1IXtIBkkeOqjr28bhUe9nnFFHQkFz2poLHu+fa5RSyHUh+0KLvnLvv04KYASPo5DUDDCMlLg35e2fnDwh6cBGBTGfT0m65awRhCM96RNqDJ2IHHSN7nWnfrUi4FLRpHWsgrCtkvXO1IAYBJEf/XvWUiK7BRpn2TMFgKottbUHJ2gFEyBTTMRhxbLrV5BJx6Sh3Q3s7TD/iUQQh2M8ai8WzJ4T+4t2NMg75yoOVZnx5wuPyKz6fwmeM61Mt46EK2xnMyQcvInXvjiWsgwnIExweZIO2aXqrXCmqTBtqJqn7a5HJkGuHQWYnvvmn4YifNoll24XYY/yS/lNmghyC5ekeV6Jk00HPu5FNoVjxhoOELn2Nww797VE8dNjpOpGcWEDfte2NaKAM5BwNnBvYPd2PGHnRFLbr37RGF5x2ZzDfUshnm995O5MUrR64QaFn0vL4al+GsBdqhuDY2IbfXyV4p0M7+O3mcx7UaaBgUVz3qxZ6DvQKgIdfStFOtkjisAdqoVTf3eOEtLU48aLHi71sNd9pqoBXpyyrRi7iJB93+JwmnPx1WBa0o5xtM17MmWcVPDDgGFZfDqhbN+Pz8b9O8QFfUlydMQC2QnWdRKw5O7B0oJGtcJww0ci86YYPG6yUONaKJtGjUscLykFU96xUDjjrJxW2Eag+Of51nRmhAGZjPThBouIHdbwzYjEmWGpZZ7WxEApog1/GOzVmba/H80K04tTYhoOtW2pADoJVV/RPjOlj2M5uxEbTrRffE+OjlfpuxMfXAX9s5IZGhsJO3CQfleFzLJgR0lj0Shlg08/fkByzwVNv9kk3YANrFD+yHlETS1+blrbBDlZA4nHH1wAwv2dn+LJtzOOraZIMuQuhGm2u4mqGkleT1SOynNtZwzYYtc8neLbHTxhquEgCd5Em057yN1QQ0SjZotuYGG2u4mpIOmuuzE0omWqq2u0miRfdcb2MNV0vyQdeM2lhNZh1qSwwb9ARrftJBcxUnbaxXArSzZpeNNVyVXgNmVm3SpDakYDlSveXia8Pn7DxkYw3XCxxhKctkkieqbbhoIyG87oMs2Y9nwITnes/GGq7dtRztdiZycn9Px8W3X/zH9qu2bXvpm6uv/vJPTz3XVtXQ6eVIQ8RYy1iieLON1UQ3z++pKWtu2fvikd3rR0hCT5IkhiH7yaEG4x9Y9/Deyu548iHifTZVE7k2ja5dJWG4QUvyjZv5GWX01xv73SJ4GS4GwxYu21QV0+w/EMbddRxmOwRwuRx/w/X0E2fawQGPHa+L6A821IiweZ4334pBjJqnDeG2/rrQKY9JWkR/sYGaiZH4KHteKGreT1AzA2enjklaQI/aUJUEG0oGjHvNS7d0IyfnjcJZsEEnAzq/9Y9VCNmgJ1w+Rbn+HScbxUXboJPWA8T3ZW7k5B0SHrEpJU0PtbkjuA8IMz+2+SRPI69APiSCk26z8SRxUui/7OEieI+ZGd4p4gpr4JJsbtLiVIl0KLOVLH1QZJqq5nIHcaxp80ma1hzxIJMwUei/xnYcSdavNWa+w7PFBp3k4MX/fXjBUUTcecXempxkSR9xXMhCdgC9X+Ft0Mk26jY2HPRheyRMuhwbaj1hoB+0QY/rqAHTb/o+dIaBPmu76HhzoryDVLqignvF2MyGgN5uu+gY+dIaOLTJo2cmRQe9YZoYAvp3SbH3C43FGJA+NLpz21WgQ6tX0VMDIoOG70jKw0iQg0D/QVJcNsvoGn3jdGtnkXoYq7ts3t927NL7TkWg7R/YHPAdBPR1kmLv6FQit0/3r9jxevmSkD7xqH/By2uJz43oqx13cyIygr7FpdjzDiVi4WTX7f2c2YZjQex8fp0iRTn7wPcaFwS6ZcgGGknM4J9LhUhFV5FzP7c6Wuu6g/lBoDvW2EAj6WAJWbUbuo1W3+4pNv8+FAm0Sxn8nKyy1kC3X2MDjWDPd0Y4mVbg1Ie8yJO1BSpYEaYe692CIWApe9pGauqfXc/KkY4AVh/C9UFu6uP49BRz0jlOA+j8VyV7MDSz5wtL0BigATOMd6VX85Gm029wWg0AQPetsAssZjreKLojdaLRH5JhnOS6jkQKXNYWulkddOe1NlSTc562NjuRO/Jx0Spplnx23xAhuGZeM8w6uId5OwQPnTH4Bx6To57LrTpp9YvmeyI80VktLw2g2b/4bNcRNhL+14NiBY2/fMRvGo371hSQAxoIaPdtdvYuzKKf6InsN8JBQzeOq83THv4bPTpo52YbrFESBN4b54kx9frRQHvRzC2mxYCB3yp00OIse6VS8AimHJ0b6/ZBVaIgv2VedVlZroNGxTbbYO0rkN1RPUcYaNyP46gSnpwbcI3Mx12/Kehy26CDJr+75uJzUlkxLtAsetcEtOJw7QXQIgEtyHZvlKDx6xzitAbmMYImX09d4TeZJjNniTGTebRo968y6jNvHC2pjIHjEbzBIsykD9SI+BxhAC2jZ2zfYdA5j0dMCPR35kPrPLJfH0/v7D2dQZvaOqGjdkKgyxkzg3XUCypoGb1i8w1ovxxHKw5j0knkRk0j7OeQCppFH9sheCBaOc+KLEoEtMy+beqCTyHa8wNGxBa7JXqg/nQ8nt4ywWnUu0yrrw+IappUFKaP2IRVg3Yo/4rDoINBe4ofMnvOu1kVNMfWnLSnHdpQyLSyYvygKWz3QbPnPNGjgkZC727bSWsaqouns2AwaPkqs2c8mqf5aIH70rZozaK3lMXT/csIGlzOdrPn3NLOaq4D7bBBa6BXuoUEQbMy2mH2nAO5KmhZFB6zQWukj6CEQbPoZdOJTL2Wj0bODhu0BnpHXA0cQ45cfsF0JlOPaK4D+uUV2oQ1vSImDpq9MTpoVui394Nruith0JD8fz8aaEhyC+IuaKBnQ8ZaOg7Q4pyooFnSzpF32WfOQonE1y4nDhotHxP0T/g8cBu0wq9mEwYN2dDbooOGn7nN4VBs0KCrUcKuA/L7L5uDpjVDslwyh1ds0CDfjsRBw29eMHvOwQIOUdDwqWCNYvtorFPxHSgUDJo9bvaUW8vlAOiiXZAhtEErjlsSBy2K3aZNz1eWsQHQ6Ahjuw7QhkIx8YBF7DM9PGh1vhH0B/aeTgKlUUg414GELNMCyj7OCPode5sy1hPdKHHQ6JxpWv9sEOhiOwTH+oSN70ShYIs2zZIqF2RRCICu4O3+G/DhMSGmNvLmg6F7rekTfyXTgIWAZrkbJMt3MIDU8Zw4D7oxgnbm+szTVCwSddAy+6FPsddFS13xHgdpkPdeV3jBBm5eMV1eQ0GL4t/t+qxDeVxAifto73bG5N7xm3qNoBF7l81Zkf6LSSRanPUeDZ9P8Io02omMoFGT5c+7h/3DX+D3diIWjfsfPGZ++y45jaBllLvWBu37OD57Nq5U8qA7zZ/2JtEIGnbpW37/LK9sqoqTc2BXFif2XAM5/fAnlYqRETT82271siGvjMZ5dJ7BR3txZ3k+PI/BnOwPAg3G/7nD4lE4L33PJgoa1t1tg5m4SSxy3BkKeopDcQ1Ze8Xu/znjPdE3sHqmDvaBmqz4l+6Vg0BDkOi+RmFGrO06ZnCJgvawD/gUk94FvKuQDQWNNjIW9x2+BiFR0M4CiXYhDNW6QAcaChr+wA6XxfvfbekXhARAy+CF5Td507kE8+dQ0KBjVp/f/SH+o5OJNSPWO3PQ3EZHzrHhoHMtXmQZOYPEREBjt3s8wnNuyOPCQTestHZeaaTek5DrQE6U44gwun2pz8wNoIU7GUtHLIeXqB2S4gWN+s+bjYPAXqqWNbwG0OhfjMUXKaGELNqDvjaNqQcV10mZNQNdb+0Q/G2U4GA4b5N58oIZOMXqffOMoGusnOxwKDNllosXNCZdc/OQw3wT7tpi0RS0fMK6O2hhMW0Px8UPGtbxPxkx1HzAaWzUHQDNXRqw8MnUu6FxiRA/aKF4VaSG8iMXRXPQ4sUBC+9NfhYnOuIH3feEEuGMBGnUiUxBC0LpgIUP571RFOIaDMmPitzlQd7c5SvKbcgctOjOf9yqo6HD93SHEN/0jiw/6n7E/ChIiEhGDpeJESwaoXd5yy7puLoTISE+Hw2h97JNkZbDuKSvZRRhMETyMesG4Z8QZxAzaLUx2IZICU+Hw98psuYWjbpRGW/RI/cc/OtqO/7YHbSIpu7n/VKkNSKwdMHJmoOGB9aR5ejWg81s9bIonsEQPDTX8DjQMs8P+ZXVpQI+CcB81iEIb1oUtHSzMz7QrBPN3Yc9hPlBYy7f6ZC10wa3hB+416dY06L3cPGBRlztISXKvp/9vSFV8hDQ01YpltzYyVSzQnygFx9WhlzmRgmPSFO8zoigsXrPW7NAe7IveN9PNCEPrDmfsc4RpZyuHCkKn6YE38QXrZmTvgN8QcygBeR+bkCJtjRjxXRyREs0H19vzcLhHgHFbNKst/cLJerSjIG/gSPqjO56PNZcVNqFxgQtsnRJlyCWPjzoiBrZfR9Lv94PrJi624ZiAK3tYptyPupcwe96tTCGburCY1Y06FtRjBbNyfn/HlQcURcaMc/H1IB6quV8B+MYWBQDaJIU9by/j3FEr0O57hARF0OuxPmLYrEDO3nH+e7YQHPum/1Q9MLnh0TyG4rr8d7YThaRb/U7LAaaedk7BmiS2xBr9q7XzwWP+GwrlzpjC3rYJp+kDFkrc1eJxrJoSOEX7TkaOKcw4kjIXBcbZzD6olHGWkHL0Jb8MUF7O89941LGBi2dim3PAAteXH7KYseEM5fcognooP/feC3UyfmxQd/XzcVeONjssNY6aWYzMrNoyNur0+GqHw/EVg5zHC2F34q5FJa/0lrJu9FSU9CC6HQKrLv/9eN+RooN9MZsPDWJfcPRt9ZaGvaG1+00AY2r3OzFO074fS4+pkN5fa8uxL8Sx+6MR6xl0U96kWBm0fMuXloJsQnjjxHH2lmo0+mU4wBdY63B8JxQhE9LxtbIQjNtvI3YXZbz57PxFEBckuKbZayPxyIn+sZSoH9thKmWLOMuMeCS2+dWvvXE6qcH+Kizi/Co554SFC9oJL5jqYm069Bzt7SBho/ddPrS7lVrpeDuP7Hp+sVQUxHia5rHoq4tllqwC1NkyeWSeMYl0VgN0hkOJS6L3t2MQ5D4WlBAdCjeR/IjVmlaNc5iNKQsTiwifQtQfGtRYeBsVSy0b2j8Vf+zBSgBiXgmuFaxQcfs4y/3Cigh0vDvsmSdZQfjBX3GjWQxgSXsZFGl3WEptg1GQ8xukmMVxIRAC8KSdYM2xzEXr0OF5LNsT2BjZwKg0Y+MfYrFWKAHlMFbK4w7aBMBPXurDVoZq6vYoTmiulwvYdAy9wBjt9+N1q0GVuZeqPGan9QZ10byewdt0JE16BoYvegV0bhBe9nCtTboKHPnNWfy3Ww3SoJFFz1lg46s+5qDA+5xgPZW++0m6SbOGTyqdFUWh5IgdfmT91rpGhts2AZbRdr1ZCeLkgcaCa/ZMYsJ6eu/6GORmEzQqO9um6u+r1vVrq+LugWUJGkWLZ62GRMxftIgieH3/4ySKX0ELX/IhqzNmx3KwLZj3d0TAtoJi8Nsqfszt75VQjbCTghotGCrfRYt1qoDt3fJuCSCJsaiRech3qKcHYOMQpabM0NrDnxVXBR3G954QMPhnY8pLr91pxqQOZI2vjAHz5qT7DSCQOMv3esdFm5YOrjz2XrYHiTChiwRoYmzaFjg4XlLseaWZWlo9bbrZtSwaCJlOENVKFxpibXSanUWPg5COMxfv23vzM4iObD0cWJBY7m/so7vgJPRFb9//fHbWpZwQrgbnVjQqHHIMluG1rz6zUet1Y0cy4aRmHjQIvrREpj3bX/h+Wk9nBcvKSV7kcP2GE602OZXMw/rCEyPYcCDqqh/xeEP92QVVHeiSZboFHYwmdaFFC9LVJSH7t5+enNXn0dEKSGOK1+dcQtfIKh+9vVirbZ6RTzDWO4atxB7ism0ro0jl6ZzLLhilbDAcZPOGt/t2pX+jFqJ5zo4ixOD1ozjLVgRd9pfQT2SjDXEqRGXgIN2besRUChoISVA92/MmF54cNDSLz1kDpeKoJ17/JnTCu/uUndY/+KUAe09zGdME5R7TVOeqQEaiR+vyRDQQ/tYZwqDRu43M+R49qESlLoWjbdaFG7MDNBvevExTakKGo/Qx6RMSNCtrIohkTaJFg3LeOXjaU96xMW8j1IdNOKgnX3al1s/60l50KKH3Zv2rmPVtKLUBy1yzqsUPn1DcdwW8FEOpbS0Ykvuyiit1lM/VPFtr0mFhGgspa27/Hy6goZM7+o+ckRNGoAuQj/xaWvQzJomMd42D5MFGkLx+9I1QJR8pzwo1aWD9gplo0x6onY92InSBjSeGy1I0/1Dj2dzbLqApl/uHUnLJdOVsiCmj+vArIu+YobSbPOywzU0jNJBQVGS2Ptp2pm0dAalG2jW6xaL/jqQXkt5Rx5m0w40+TB9Z3rtAri2FKUXaM19iGUHGThdzpUe/sPxEkJpClpAzQeVgfTw0w5l5/T0BS04S7akiZeW9mVzaQsaDgdGMw9IUnxdUidHhwuRiNJVeAOps26ti2EcKd13CfaE7GxwovQVtmxOmLHe50r181rey3YKKZ6xG7OGKKLc85IrpVeZut4rQyiNOautgGRUd5IcqpWyfvpCg9OTzpxpDRGfVDntKpg++fjUBO34C0p3BWYg/Ydhx02KTqBvLcoU0JyMuIrHU7XB1YsIZQpo4v6mH0hNx/HHJciTMaCJWlxS6oXdzIYOlEEWTb52/pCC9uxvQ5kGGqGuXamGeVD5QM480AI7nHIGvWpGRoFWU6aC+J4kpdCuLdjX9JETZRxorOZNLl+qgB6AJlAPNqZxxi4aaPdTqbP4EY5G9y2Ela+hrzYjQMtLfkuh5bz+VwTW2KAuTUGbL9ZufMKhKCmQ84Apve8ZZ7TXG6nhbcpl+UxBO8WpA8R7TPJWIF5ipGeCj1PKKNA4e9O6W5n0Jb28IrnuaBBCXq9IlBzQSXdDQjyg6Y9nHx5RbXoSca86U4SCZxwEdNLgJBE0tQB8/ht+ShbEEbEcy9L/hZ0SLIjwqNDNvixBlU668uvFyI3FyVr+YBtpmRPcewNenROO3FXFmUi7SpYN2D6lGnwAlmB4Z4xrMxGGzLL45eAXBq/O6QZ5QN2dvUsqiHp6eioqaoK1BNSQ39n//DrYkOOXJqU5IJyy+fSti/Nre/r6G/sqjIJX3NPX16OqIkTa66efe0GdWN1FniIijwczcDtl9UYkATQkmDmMFz9vUVF3N/6j+M/jlwOvPr+BqKurDFRqVFlXQ0NefmN7Xm3zm2snZf2jg3ExT99Rl9te1lBanlteODdI7e21tbX6iw1RF4heF/6cB8rHauzH96ZCg98L4D0e+q4Ohp0QaIzZ68a3srNzCbHgvr7+/kZV/USNjfl5DV1lYaqtbcjuai+tfHblle+7D0d2rHmqMru2Kru5vLw8Ozs3d7pBudnl5YWFGnNNtao0+KU69DxCGy63r6cCY9Ys3OPhxg9a7RftBcyeou5e/E6Ct1wfxpqflwf3G+45tmP8EvELLizEF0SFL6sKrodeXmnubbv94Kt53PVsQqWfv8s8dO0jxR0dHYsXTwvXPKyCgqoqDTtVNtAnKiwkN0GFT6B36az7qJ9c0ktRY0fPitFnMbGDBnNeUoM9W7/qLjBgfO8x4vJyCpjAVVVQMG9e4MKqFhZXP/fMSnLkLX8FrNqhnLjjWEfdtKkRVEzV3NxBtZhqGsAnwldA+GdnZ6vY22t1l4gdSSP4fGLYRW4YtbjxgxbFAGhszGDHZRgwtV/6lqRgKVr1JS/u6GhuVi+neOrURYuq6+rnTLn999XS4MSS5mFN2tZ1z/5cN3/h4o4pcyJoIVV19SIqjb8RPDH8As3swdUUFurEsUPJA9TYrMmoyCYJNB4Fayr6wJjBjtvx3wsAxnjpy8NoNZsBtIuqNS1aWF+/cOHs+kUzhp+8Y8NEknZtGn3j1P8W1M+YUT+zcnblzPr62bNnhGq+pro6I3YAv0i3d2LsAdoFVdOxdWPznttOvXhZQ34/oO7FoL3c+EDjubMM7rkTJnI1ff35eV1l7XMLy7E7w4ix/WK42CYwz4UL58ypA+FrwFeDL0q7ztmz6+tbWupBs15795nVa3BbZEliyFIbnuETzMnp9wxOSGeUVSeeeff5pqYFWVklCxY0Nc0CTZkyZSmoEjQzSC1Y+DaoonegTrd4YuyEOfUvxK1UYWeiWnZhGbXpXjzR9YJJG0fERDg7gXNvL/gNMOeuslLgnI09MbXj5mZsu9gY8MvDiANQW1rwBVVW0ousrFy6dArWUni88q6Lp988sZVnAt2wE5j+0fvjcDF4Y+Y9hz752y2vZ5U0NZXktOZklVAtMKjJoFlU9C6oNwK/TGIJhP4MbO91lDlxLtitLMbmXUUHTQ10JwbtdgZPPRLh7CST5xoMGgy6VgVdEAxas2QMmWKmkFW4oFmzwNTI9S6AyyzJWlA5pXL5d//cfu3oiI/MeePI8jlUYVcx8vTGX/6448yxBbNal+UsKMlpa21ta2vLycmKKp29TpwaQaVu79TlaO6FeBUwbuxM5oHPBrOeq4EmAQyYdIKgqX/GgWCSQS8AyGB1JU05wzmzmlo3X9xz5oWPLm87uX4ojsaLjCS51hz48MIXp/c8ufn+5ctaly/PyVp+yy2YdNskgC6iJp04aJwPwD4apnY94KIbYCScCy46yD9XV4e4DaDcQnwGflOGgYY3NL7UnDAt/9+Te374z8OfrQNtvGHTGr/f53NBhtMFn1xDmzYcPblx/74HH3zwjQ/+c+rMk7dsvuv+5cOgZVitQcKggxUKWvcsuiOhoJeqjk7z34R1nTpOFheD7wBXXVWVi2OdUgDdD9FLpwG0kCho7DquEOjW4eXLhjdvHm4l/7n/3L2vPX/dd7ffdOOem26//aabHvn53GYw3GXDw61ZOcuW3z8MXwHeZaomDTQeDbuTABqbNJ5D41ilPx8md+0q6HnBoEPdRgCy+t4kmNXLiwS6bVbllCzKrnXZ8uXL2oDrcjBb+P/wsracNngM7kLbsrYScD/URWioW1tDUQcrHHt00DNnGkHrroOCxhO9cgpaN2kCWhQSBw0mHRl0RweZ2lUvDLPomZX4NWPUmv8L+GgM3MRtUgI5GNOy1raskqxhYNzaloOnavAbOVlNJcMYNBDOAR+Lf4WiNoBtpeDDUUewb3VaEjoLoRMQPAOByQf46BCLNoJuhBQTxOFJAM05cdIOohUcruR1AelCHGrj0RDD7iieSmFXBwZEFXVLfQvlPTMw0QvYeZOJsOGXEGMlNFTbD0zT6LtBe9dr7w3dEZTgu9VmOhiWhCh8MFQJB2bZxKLnz6mG0V4NGnH4QqZ3NGyBgKWxUXUdHq88TtBg0l4PjQtV0rWEdC5NahTMW6xHhHrQohk3cSbBkRkNDvBctSVIehxhmKdE0iwTBb4T5Ap0LQ2RNm/W4hY1cjEEjWS2sXBR8eJpWjhOYnEcsODQsBTH4PkaZ7c32KATAk1NOsymaVauSrNsPbeBgQciRfxPm/xp0lxMqEisAONovfH/hlui3wsTBWZlesBhHnTrFInU6JtkCRZpkSC9CjyZa25eTPN88wrUqJDYci1OdZBke3+PxlkeN2hq0pj0kpoA6bmFNJ1IMnYko4RTdVoyCQetzRj5VAJeTXjoGYUQ8Bg9DdtJ1K6HwXQuQ2/M/PmB20ND+eCAmt4WbJGUnyF/oaM0Ss8lqUk8VXoabzF1E7qqNGvGWSUKGmdM+wycgxLSCaSU8MTDjWeKON1R0QOosbrUagpNk+I8nppWJx8LKPjF2KtR10JTTgEFkk8BLVoUlErTLGuqnlsDVes3jfLSfioYoCERqudDg6Un6Yz5aWq5WppUT1KraWqc3tBTpQ35pNLS20n8M2SkkwGamjQ2aooaq5/ypul/mppuJ7lyUgAI5KeDqxqatLRqQNqFavlrzaICGJp4K3kAAAHLSURBVAI/p37fkD82/mbwz0eSmjQ3ZPypDGn/QLlFTYt2Ea9M1deDi4m93dSewww6MdDYpD0G1KS02aeXsPLzaMmwlBYjjMUgWhjQpBXrtDx2qAJ+PwCB/p9m4DX7Mv5MbrbZDTWiM5deSJkbXMwyFLJo0ZCIJvoJX714C5XbXjqBxvbMsaIwLtC0MC97vd4A6iVqeZjWkvv6tLoWKbPhumGXWoTIx6UfrXgbKN9S+MGVUmxDIe8Dwipgb9qYELgpuXrKMvTGaVYZWcYCbW1YkZYar2a9tC5Ki+WkNK4JQOO0nVkhPLHVR9h7yLgWThcbeAl2HbxKntCHP07vgv6IvvAARtL+APq8EKlmo36fVp0Dt0mvQucbfp58g8IwfocqfwzpPxby+/l4xrakM0i0ENuNhdcZ6KILDrighH/CoIPWT2F/zWoLZqhkMgzod0QQVIcTuEfay0jH9bH0irXFNKGlbvJNutxJSA7oCN19tXpk3OudWJYVQ6RdBP2a3pzAjQ3YTMgNF4Xg0USXMIb0Hwv5fSFC+/l41x4mCjr6KiZ9ERUeFKidGyxeXXAlpo1NC2LAeBNd5Ils2bJly5YtW7Zs2bJly5atmPT/Bn3YVSLcQCEAAAAASUVORK5CYII="); /* mascara:fin */ }
+      #sobre-taza { z-index: 6; pointer-events: none; -webkit-mask: var(--mascara-taza) 0 0 / 100% 100% no-repeat; mask: var(--mascara-taza) 0 0 / 100% 100% no-repeat; }
+      #copia { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+      #t1-copia { position: static; color: #f6efe6; }
+      .etiqueta { position: absolute; left: 6%; z-index: 6; margin: 0; font-size: clamp(11px, 1.2vw, 14px); font-weight: 600; letter-spacing: 0.04em; padding: 6px 12px; border-radius: 999px; background: var(--marca); color: var(--sobre-marca); will-change: transform, opacity; }
+      .marca { position: absolute; top: 4%; left: 6%; z-index: 9; font-weight: 800; letter-spacing: -0.04em; font-size: clamp(12px, 1.8vw, 20px); }
+      /* Primer plano: granos desenfocados (horneado en la imagen), delante de todo y más rápidos. */
+      .grano { z-index: 8; pointer-events: none; opacity: 0; }
+      .grano img { display: block; width: 100%; height: auto; }
+      #reproducir { position: fixed; right: 12px; bottom: 12px; z-index: 20; font: inherit; font-size: 13px; padding: 8px 14px; border-radius: 999px; border: 0; background: var(--texto1); color: var(--fondo); cursor: pointer; }
+      #reproducir[hidden] { display: none; }
+      #reloj { position: absolute; width: 1px; height: 1px; pointer-events: none; }
+      @media (max-width: 699px) {
+        #t1 { font-size: 9vw; }
+        #t2, #t3 { font-size: 10vw; }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="acto">
+      <div class="escenario" aria-label="Demostración: la taza queda quieta mientras el fondo, los titulares y los granos cambian a su alrededor">
+        <div class="capa" id="panel2"><div class="foto"></div></div>
+        <div class="capa" id="panel3"></div>
+        <p class="fantasma capa" id="fantasma-oscuro" aria-hidden="true">BROTA</p>
+        <p class="fantasma capa" id="fantasma-claro" aria-hidden="true">BROTA</p>
+        <div class="capa" id="contraluz" aria-hidden="true"></div>
+        <span class="marca">brota café</span>
+        <p class="etiqueta" id="etiqueta">Tueste de la semana</p>
+        <div class="capa producto" id="detras" aria-hidden="true">
+          <img src="recursos/taza.webp" width="900" height="744" alt="" decoding="async" />
+        </div>
+        <h1 class="titular" id="t1"><span class="linea"><span>Un café</span></span><span class="linea"><span>sin ninguna prisa.</span></span></h1>
+        <div class="capa" id="sobre-taza" aria-hidden="true">
+          <div id="copia"><p class="titular" id="t1-copia"><span class="linea"><span>Un café</span></span><span class="linea"><span>sin ninguna prisa.</span></span></p></div>
+        </div>
+        <h2 class="titular" id="t2" aria-hidden="true"><span class="linea"><span>Granos de un</span></span><span class="linea"><span>solo origen.</span></span></h2>
+        <h2 class="titular" id="t3" aria-hidden="true"><span class="linea"><span>Tu mesa</span></span><span class="linea"><span>te espera.</span></span></h2>
+        <!-- La misma taza, recortada: solo su parte delantera. El titular pasa entre las dos y parece meterse en la taza. -->
+        <div class="capa producto" id="delante" aria-hidden="true">
+          <img src="recursos/taza.webp" width="900" height="744" alt="" decoding="async" />
+        </div>
+        <div class="capa grano" data-grano="0" aria-hidden="true"><img src="recursos/grano-cerca-1.webp" width="360" height="273" alt="" decoding="async" /></div>
+        <div class="capa grano" data-grano="1" aria-hidden="true"><img src="recursos/grano-cerca-2.webp" width="360" height="244" alt="" decoding="async" /></div>
+        <div class="capa grano" data-grano="2" aria-hidden="true"><img src="recursos/grano-cerca-3.webp" width="360" height="368" alt="" decoding="async" /></div>
+        <i id="reloj" aria-hidden="true"></i>
+      </div>
+    </main>
+    <button id="reproducir" type="button" hidden>Reproducir</button>
+
+    <script>
+      (() => {
+        "use strict";
+        const params = { background: "#efe6da", veilColor: "#1c130d", panelColor: "#a8431f", dolly: 6, distance: 400 };
+        const LIMITS = { dolly: [0, 12], distance: [300, 600] };
+        /* Boca de la taza en la imagen (900 × 744): elipse de la superficie del café, medida sobre el recurso. */
+        const IMG = { w: 900, h: 744, ex: 355, ey: 134, rx: 312, ry: 74 };
+        const root = document.documentElement;
+        const acto = document.getElementById("acto");
+        const escenario = document.querySelector(".escenario");
+        const $ = (id) => document.getElementById(id);
+        const panel2 = $("panel2"), foto = panel2.querySelector(".foto"), panel3 = $("panel3");
+        const detras = $("detras"), delante = $("delante"), contraluz = $("contraluz"), etiqueta = $("etiqueta");
+        const fOscuro = $("fantasma-oscuro"), fClaro = $("fantasma-claro");
+        const lines = ["t1", "t2", "t3", "t1-copia"].map((id) => [...document.querySelectorAll(`#${id} .linea > span`)]);
+        const sobreTaza = $("sobre-taza"), copia = $("copia"), marca = document.querySelector(".marca");
+        const t1 = $("t1");
+        const granos = [...document.querySelectorAll(".grano")];
+        const reloj = $("reloj");
+        const playButton = $("reproducir");
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+        const autoplay = new URLSearchParams(location.search).get("loop") !== "0";
+
+        let mode = "reloj"; // «reloj» (bucle automático y demos) o «scroll» (cuando la persona hace scroll)
+        let clock = null;
+        let staticP = 0;
+        let layout = null;
+
+        const clamp = (v) => Math.min(1, Math.max(0, v));
+        const seg = (p, a, b) => { const t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t); };
+        const mix = (a, b, t) => a + (b - a) * t;
+
+        /* Medidas que solo cambian al cambiar el tamaño: tamaño y sitio de la taza, recorte delantero y titular. */
+        function measure() {
+          const W = escenario.clientWidth, H = escenario.clientHeight;
+          const narrow = W < 700;
+          const S = narrow ? Math.min(W * 0.8, H * 0.5) : Math.min(W * 0.34, H * 0.6);
+          const Hc = (S * IMG.h) / IMG.w;
+          const cx = narrow ? W * 0.5 : W * 0.62;
+          const cy = narrow ? H * 0.66 : H * 0.6;
+          for (const el of [detras, delante, sobreTaza]) el.style.width = `${S}px`;
+          sobreTaza.style.height = `${Hc}px`;
+          // Parte delantera: todo lo que queda por debajo del centro de la boca, menos la mitad inferior de la boca.
+          const k = S / IMG.w;
+          const ex = IMG.ex * k, ey = IMG.ey * k, rx = IMG.rx * k, ry = IMG.ry * k;
+          delante.style.clipPath = `path("M0 ${ey} L${ex - rx} ${ey} A${rx} ${ry} 0 0 0 ${ex + rx} ${ey} L${S} ${ey} L${S} ${Hc} L0 ${Hc} Z")`;
+          // Titular enhebrado: la segunda línea cruza la taza y su parte baja queda detrás del borde delantero.
+          const top = cy - Hc / 2;
+          const F = parseFloat(getComputedStyle(t1).fontSize);
+          const lip = top + (IMG.ey + IMG.ry) * k; // borde delantero de la boca
+          if (narrow) t1.style.top = `${H * 0.12}px`; // en móvil, sin enhebrar (REC-003 §6)
+          else t1.style.top = `${lip - 0.95 * F - 0.78 * F}px`;
+          etiqueta.style.top = `${parseFloat(t1.style.top) - 2.6 * Math.min(14, Math.max(11, W * 0.012)) - 8}px`;
+          const D = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) * 2;
+          panel3.style.width = panel3.style.height = `${D}px`;
+          contraluz.style.width = contraluz.style.height = `${S * 1.5}px`;
+          for (const g of granos) g.style.width = `${(narrow ? [0.36, 0.28, 0.24] : [0.2, 0.15, 0.12])[g.dataset.grano] * W}px`;
+          const mark = { x: marca.offsetLeft + marca.offsetWidth / 2, y: marca.offsetTop + marca.offsetHeight / 2 };
+          layout = { W, H, S, Hc, cx, cy, D, narrow, mark, X0: t1.offsetLeft, Y0: t1.offsetTop };
+        }
+
+        /* Tabla de estados (REC-003 §1, adaptada a tres actos con una taza). p va de 0 a 1. */
+        function aplica(p) {
+          if (!layout) measure();
+          const { W, H, S, Hc, cx, cy, D, narrow, mark, X0, Y0 } = layout;
+          // Producto: no se mueve. Solo un acercamiento continuo desde su centro (dolly).
+          const s = 1 + (params.dolly / 100) * p;
+          const product = `translate(${cx - S / 2}px, ${cy - Hc / 2}px) scale(${s})`;
+          detras.style.transform = delante.style.transform = sobreTaza.style.transform = product;
+          // La copia clara se contraescala dentro de la máscara para coincidir al píxel con el titular.
+          const px = cx - S / 2, py = cy - Hc / 2;
+          copia.style.transform = `translate(${(X0 - px - S / 2) / s + S / 2}px, ${(Y0 - py - Hc / 2) / s + Hc / 2}px) scale(${1 / s})`;
+          // Acto 2 (0,18–0,36): sube el panel; la foto va al 60 % de su velocidad y sigue subiendo despacio.
+          const up = seg(p, 0.18, 0.36);
+          panel2.style.transform = `translateY(${mix(100, 0, up)}%)`;
+          foto.style.transform = `translateY(${mix(-40, 0, up) + mix(0, -8, seg(p, 0.36, 0.7))}%)`;
+          // Acto 3 (0,62–0,82): el círculo del color de marca crece desde el centro de la taza.
+          const grow = seg(p, 0.62, 0.82);
+          panel3.style.transform = `translate(${cx - D / 2}px, ${cy - D / 2}px) scale(${Math.max(0.0001, grow)})`;
+          // Plano lejano: la palabra fantasma cruza despacio (+4 vw → −4 vw) y cambia de copia con el acto oscuro.
+          const dark = up * (1 - grow);
+          const ghost = `translate(${mix(0.04, -0.04, p) * W + W * 0.02}px, -50%)`;
+          fOscuro.style.transform = fClaro.style.transform = ghost;
+          fOscuro.style.opacity = String(1 - dark);
+          fClaro.style.opacity = String(dark);
+          contraluz.style.transform = `translate(${cx - S * 0.75}px, ${cy - S * 0.75}px)`;
+          contraluz.style.opacity = String(dark);
+          // Titulares: cada uno sale por arriba de su máscara antes de que entre el siguiente.
+          // 135 %: así ni los acentos ni las colas de las letras asoman por el borde de la máscara.
+          const [l1, l2, l3, l1c] = lines;
+          l1.forEach((el, i) => (el.style.transform = l1c[i].style.transform = `translateY(${mix(0, -135, seg(p, 0.16 + i * 0.03, 0.26 + i * 0.03))}%)`));
+          l2.forEach((el, i) => (el.style.transform = `translateY(${mix(135, 0, seg(p, 0.3 + i * 0.03, 0.4 + i * 0.03)) + mix(0, -135, seg(p, 0.58 + i * 0.03, 0.66 + i * 0.03))}%)`));
+          l3.forEach((el, i) => (el.style.transform = `translateY(${mix(135, 0, seg(p, 0.74 + i * 0.03, 0.84 + i * 0.03))}%)`));
+          // La marca, clara u oscura según lo que tenga debajo en ese momento: el círculo, el panel o el fondo.
+          const under3 = (grow * D) / 2 >= Math.hypot(mark.x - cx, mark.y - cy);
+          const under2 = (1 - up) * H <= mark.y;
+          const ink = under3 ? onColor(params.panelColor) : under2 ? "#f6efe6" : onColor(params.background);
+          if (marca.style.color !== ink) marca.style.color = ink;
+          etiqueta.style.transform = `translateY(${mix(0, -12, seg(p, 0.28, 0.34))}px)`;
+          etiqueta.style.opacity = String(1 - seg(p, 0.28, 0.34));
+          // Primer plano: tres granos entran en arco con retardo (0,3–0,48), flotan y salen por arriba más
+          // deprisa que el resto (×1,6), antes de que crezca el círculo.
+          const spots = narrow
+            ? [[0.14, 0.42], [0.9, 0.2], [0.86, 0.9]]
+            : [[0.1, 0.76], [0.9, 0.18], [0.84, 0.9]];
+          granos.forEach((g, i) => {
+            const enter = seg(p, 0.3 + i * 0.04, 0.46 + i * 0.04);
+            const leave = seg(p, 0.56 + i * 0.02, 0.68 + i * 0.02);
+            const w = g.offsetWidth, h = g.offsetHeight;
+            const [sx, sy] = spots[i];
+            const side = sx < 0.5 ? -1 : 1;
+            // Arco: llega desde fuera, por el lado y desde abajo, y gira un poco al asentarse.
+            const x = sx * W + side * (1 - enter) * W * 0.28 + Math.sin(p * Math.PI * 2 + i) * W * 0.006;
+            const y = sy * H + (1 - enter) * H * 0.35 - Math.sin(enter * Math.PI) * H * 0.04 - leave * H * 0.75;
+            const r = mix(side * 28, side * 6, enter) + leave * side * -10;
+            g.style.transform = `translate(${x - w / 2}px, ${y - h / 2}px) rotate(${r}deg)`;
+            g.style.opacity = String(Math.min(enter * 1.4, 1) * (1 - seg(p, 0.64 + i * 0.02, 0.7 + i * 0.02)));
+          });
+        }
+
+        /* Reloj: una animación de opacidad sin pintura cuyo valor es el progreso. Se puede pausar y congelar. */
+        function startClock(loop) {
+          if (clock) clock.cancel();
+          const travel = (params.distance / 100) * 1000; // 400 vh de recorrido → 4 s
+          const total = 600 + travel + 900 + 1000;
+          clock = reloj.animate(
+            [
+              { opacity: 0, offset: 0 },
+              { opacity: 0, offset: 600 / total },
+              { opacity: 1, offset: (600 + travel) / total },
+              { opacity: 1, offset: (1500 + travel) / total },
+              { opacity: 0, offset: 1 },
+            ],
+            { duration: total, iterations: loop ? Infinity : 1, fill: "forwards" },
+          );
+        }
+
+        function frame() {
+          if (mode === "scroll") {
+            const max = acto.offsetHeight - innerHeight;
+            aplica(max > 0 ? clamp(scrollY / max) : 0);
+          } else if (clock) aplica(Number(getComputedStyle(reloj).opacity));
+          else aplica(staticP);
+          requestAnimationFrame(frame);
+        }
+
+        /* Con scroll real manda el scroll (la persona puede bajar por la demo). */
+        const toScroll = () => { if (mode !== "scroll") { mode = "scroll"; if (clock) { clock.cancel(); clock = null; } } };
+        addEventListener("wheel", toScroll, { passive: true });
+        addEventListener("touchmove", toScroll, { passive: true });
+        addEventListener("keydown", (e) => { if (["ArrowDown", "PageDown", " ", "End"].includes(e.key)) toScroll(); });
+        addEventListener("resize", () => { layout = null; });
+
+        /* Texto en tinta o en crema, el que más contraste dé con el color de debajo. */
+        function onColor(hex) {
+          const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+          const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          return 1.05 / (l + 0.05) >= (l + 0.05) / 0.05 ? "#f6efe6" : "#1c1b19";
+        }
+
+        function applyParams(next) {
+          if (!next || typeof next !== "object") return;
+          for (const key of ["dolly", "distance"]) {
+            const v = next[key];
+            if (typeof v === "number" && Number.isFinite(v)) params[key] = Math.min(LIMITS[key][1], Math.max(LIMITS[key][0], v));
+          }
+          for (const key of ["background", "veilColor", "panelColor"])
+            if (typeof next[key] === "string" && /^#[0-9a-f]{6}$/i.test(next[key])) params[key] = next[key];
+          root.style.setProperty("--fondo", params.background);
+          root.style.setProperty("--texto1", onColor(params.background));
+          root.style.setProperty("--velo", params.veilColor);
+          root.style.setProperty("--marca", params.panelColor);
+          root.style.setProperty("--texto3", onColor(params.panelColor));
+          root.style.setProperty("--sobre-marca", onColor(params.panelColor));
+          acto.style.height = `${params.distance + 100}vh`;
+        }
+
+        addEventListener("message", (event) => {
+          const data = event.data;
+          if (!data || typeof data !== "object" || typeof data.type !== "string") return;
+          if (data.type === "kp:params") applyParams(data.params);
+          if (data.type === "kp:replay" && !reduced.matches) { mode = "reloj"; scrollTo(0, 0); startClock(autoplay); }
+        });
+
+        /* Movimiento reducido: sin viaje. Los tres actos se ven fijos y «Reproducir» pasa de uno a otro con un fundido. */
+        playButton.addEventListener("click", () => {
+          staticP = staticP === 0 ? 0.5 : staticP === 0.5 ? 1 : 0;
+          escenario.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "linear" });
+        });
+
+        function syncReduced() {
+          playButton.hidden = !reduced.matches;
+          if (reduced.matches) { if (clock) clock.cancel(); clock = null; mode = "reloj"; staticP = 0; }
+          else if (autoplay && mode === "reloj") startClock(true);
+        }
+        reduced.addEventListener("change", syncReduced);
+        applyParams({});
+        // Las imágenes se decodifican antes de arrancar la escena, para que no aparezcan a medias.
+        Promise.all([...document.images].map((img) => img.decode().catch(() => {}))).then(() => {
+          syncReduced();
+          requestAnimationFrame(frame);
+        });
+      })();
+    </script>
+  </body>
+</html>

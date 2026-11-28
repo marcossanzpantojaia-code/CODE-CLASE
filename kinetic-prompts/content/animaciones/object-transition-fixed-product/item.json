@@ -1,0 +1,78 @@
+{
+  "section": "animaciones",
+  "slug": "object-transition-fixed-product",
+  "title": "Producto fijo, entorno que cambia",
+  "summary": "Al bajar, la taza no se mueve: a su alrededor sube una foto de granos, entran granos desenfocados en primer plano, crece el color de marca y cambian los titulares; el primero pasa por dentro de la taza.",
+  "category": "objetos",
+  "tech": [
+    "JavaScript",
+    "Imágenes con alfa",
+    "Scroll"
+  ],
+  "difficulty": 3,
+  "performance": "medio",
+  "status": "VALIDADO",
+  "knowledgeRefs": [
+    "knowledge/recetas/REC-003-producto-fijo-entorno-cambiante.md",
+    "knowledge/animations/DEPTH-001-capas-sandwich-tipografia-objeto.md",
+    "knowledge/frontend/AIIMG-001-integracion-de-imagenes-generadas-por-ia-en-escenas-2-5d.md",
+    "knowledge/accessibility/A11Y-001-reduced-motion.md"
+  ],
+  "usedIn": [],
+  "params": [
+    {
+      "id": "background",
+      "label": "Color de la primera sección",
+      "type": "color",
+      "default": "#efe6da"
+    },
+    {
+      "id": "veilColor",
+      "label": "Velo sobre la foto",
+      "type": "color",
+      "default": "#1c130d"
+    },
+    {
+      "id": "panelColor",
+      "label": "Color de marca (etiqueta y última sección)",
+      "type": "color",
+      "default": "#a8431f"
+    },
+    {
+      "id": "dolly",
+      "label": "Acercamiento del producto",
+      "type": "range",
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "default": 6,
+      "unit": "%"
+    },
+    {
+      "id": "distance",
+      "label": "Recorrido de scroll",
+      "type": "range",
+      "min": 300,
+      "max": 600,
+      "step": 50,
+      "default": 400,
+      "unit": "% de la pantalla"
+    }
+  ],
+  "brandParam": "panelColor",
+  "tips": [
+    "El producto no se mueve: lo que cambia es todo lo de alrededor. Como mucho, un acercamiento lento y continuo desde su centro; así el ojo no lo pierde nunca.",
+    "Mueve cada plano a su velocidad: el fondo más despacio que el scroll, los titulares a la par y lo que va delante del producto más deprisa. Esa diferencia es la que da profundidad.",
+    "Para que el titular pase por dentro del producto, usa la misma imagen dos veces: entera por detrás del texto y recortada (solo la parte delantera) por delante.",
+    "Si el texto cruza un producto oscuro, una copia clara del titular enmascarada con la silueta del producto lo mantiene legible. Mide cuánto tapa la parte delantera: nunca más del 15 % de una línea.",
+    "Los objetos del primer plano desenfocados disimulan el recorte. Hornea el desenfoque en la imagen: filter: blur() en vivo sobre elementos grandes cuesta mucho pintado.",
+    "Pon un contraluz suave detrás del producto cuando el fondo se oscurece, para que no se funda con él.",
+    "Elige el texto de cada titular según su fondo y cámbialo siempre con máscaras: un texto que cambia a la vista parece un error."
+  ],
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  },
+  "createdAt": "2026-11-28"
+}
