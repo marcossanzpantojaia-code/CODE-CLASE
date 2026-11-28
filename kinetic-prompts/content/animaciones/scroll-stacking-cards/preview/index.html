@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tarjetas que se apilan · demo</title>
+    <style>
+      /* Demo de Kinetic Prompts: identidad propia, no usa los tokens de la app. */
+      :root {
+        --fondo: #16110d; --carta: #efe4d4; --acento: #c4532d; --tinta: #1c1b19; --desfase: 24px;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; background: var(--fondo); color: var(--tinta); }
+      body { scrollbar-width: none; }
+      body::-webkit-scrollbar { display: none; }
+      .cabecera {
+        position: fixed; inset: 0 0 auto; z-index: 10; display: flex; justify-content: space-between; align-items: baseline;
+        padding: clamp(12px, 2.4vw, 28px) clamp(16px, 4vw, 56px); color: #f6efe6; pointer-events: none;
+      }
+      .marca { font-weight: 800; letter-spacing: -0.04em; font-size: clamp(14px, 1.8vw, 20px); }
+      .seccion { font-size: clamp(11px, 1.2vw, 14px); letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.75; }
+      /* Cada tarjeta vive en un contenedor de una pantalla con sticky: el fijado no usa JavaScript (CARD-001 §5). */
+      .tarjeta { position: sticky; top: 0; height: 100vh; display: grid; place-items: center; }
+      .carta {
+        position: relative; top: calc(var(--i) * var(--desfase) - 2vh);
+        width: min(1040px, 88vw); height: min(64vh, 560px);
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        border-radius: clamp(14px, 2vw, 26px); overflow: hidden;
+        background: color-mix(in oklab, var(--carta), #000 calc(var(--i) * 7%));
+        color: var(--texto-carta, var(--tinta));
+        transform-origin: top center; will-change: transform;
+      }
+      .texto { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; padding: clamp(18px, 3.4vw, 48px); min-width: 0; }
+      .numero { font-size: clamp(12px, 1.3vw, 15px); font-weight: 700; letter-spacing: 0.12em; color: var(--acento); }
+      h2 { margin: 0; font-size: clamp(26px, 4.6vw, 64px); line-height: 0.98; letter-spacing: -0.04em; font-weight: 800; text-wrap: balance; }
+      .texto p { margin: 0; font-size: clamp(13px, 1.4vw, 17px); line-height: 1.5; max-width: 34ch; opacity: 0.82; }
+      .precio { display: flex; gap: 12px; align-items: baseline; font-variant-numeric: tabular-nums; }
+      .precio b { font-size: clamp(20px, 2.6vw, 34px); color: var(--acento); letter-spacing: -0.02em; }
+      .precio span { font-size: clamp(11px, 1.1vw, 13px); opacity: 0.7; }
+      .foto { position: relative; margin: 0; overflow: hidden; background: color-mix(in oklab, var(--carta), #000 calc(12% + var(--i) * 7%)); }
+      .foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 8%; transform-origin: center; will-change: transform; }
+      .foto.llena img { object-fit: cover; padding: 0; }
+      .fin { height: 30vh; }
+      #reproducir { position: fixed; right: 12px; bottom: 12px; z-index: 20; font: inherit; font-size: 13px; padding: 8px 14px; border-radius: 999px; border: 0; background: #f6efe6; color: var(--tinta); cursor: pointer; }
+      #reproducir[hidden] { display: none; }
+      #reloj { position: fixed; width: 1px; height: 1px; pointer-events: none; }
+      @media (max-width: 699px) {
+        .carta { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); height: min(70vh, 620px); }
+        .foto { order: -1; min-height: 34vh; }
+        .texto { gap: 10px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="cabecera" aria-hidden="true"><span class="marca">brota café</span><span class="seccion">Carta de temporada</span></div>
+    <main id="pila" aria-label="Carta de temporada">
+      <article class="tarjeta" style="--i: 0" aria-labelledby="c0">
+        <div class="carta">
+          <div class="texto">
+            <span class="numero">01 · CAFÉ</span>
+            <h2 id="c0">Espresso de la casa</h2>
+            <p>Doble, corto y con crema densa. Tueste medio para que se note la fruta sin perder el cuerpo.</p>
+            <div class="precio"><b>2,20 €</b><span>Huila, Colombia</span></div>
+          </div>
+          <figure class="foto"><img src="recursos/taza.webp" width="900" height="744" alt="Taza de cerámica con espresso" decoding="async" /></figure>
+        </div>
+      </article>
+      <article class="tarjeta" style="--i: 1" aria-labelledby="c1">
+        <div class="carta">
+          <div class="texto">
+            <span class="numero">02 · FILTRO</span>
+            <h2 id="c1">Filtro para compartir</h2>
+            <p>Una jarra de medio litro hecha a mano. Más ligero que el espresso, con notas de cacao y naranja.</p>
+            <div class="precio"><b>4,50 €</b><span>Sidama, Etiopía</span></div>
+          </div>
+          <figure class="foto"><img src="recursos/jarra.webp" width="900" height="670" alt="Jarra de cerámica" decoding="async" /></figure>
+        </div>
+      </article>
+      <article class="tarjeta" style="--i: 2" aria-labelledby="c2">
+        <div class="carta">
+          <div class="texto">
+            <span class="numero">03 · GRANO</span>
+            <h2 id="c2">Granos de un solo origen</h2>
+            <p>Tostamos cada lunes y vendemos en bolsas de 250 g. Te lo molemos para tu cafetera.</p>
+            <div class="precio"><b>12 €</b><span>Bolsa de 250 g</span></div>
+          </div>
+          <figure class="foto llena"><img src="recursos/granos.webp" width="1600" height="1001" alt="Granos de café tostado" decoding="async" /></figure>
+        </div>
+      </article>
+      <article class="tarjeta" style="--i: 3" aria-labelledby="c3">
+        <div class="carta">
+          <div class="texto">
+            <span class="numero">04 · TALLER</span>
+            <h2 id="c3">Taller de cata los sábados</h2>
+            <p>Dos horas para probar cuatro orígenes y aprender a prepararlos en casa. Grupos de ocho.</p>
+            <div class="precio"><b>25 €</b><span>Sábados, 11:00</span></div>
+          </div>
+          <figure class="foto"><img src="recursos/taza.webp" width="900" height="744" alt="" decoding="async" /></figure>
+        </div>
+      </article>
+      <div class="fin" aria-hidden="true"></div>
+    </main>
+    <button id="reproducir" type="button" hidden>Reproducir</button>
+    <i id="reloj" aria-hidden="true"></i>
+    <script>
+      (() => {
+        "use strict";
+        const params = { background: "#16110d", cardColor: "#efe4d4", accent: "#c4532d", shrink: 5, offset: 24 };
+        const LIMITS = { shrink: [2, 10], offset: [0, 48] };
+        const root = document.documentElement;
+        const cards = [...document.querySelectorAll(".carta")];
+        const photos = cards.map((c) => c.querySelector(".foto img"));
+        const N = cards.length;
+        const reloj = document.getElementById("reloj");
+        const playButton = document.getElementById("reproducir");
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+        const autoplay = new URLSearchParams(location.search).get("loop") !== "0";
+        let mode = "reloj"; // «reloj» (bucle automático y demos) o «scroll» (cuando la persona hace scroll)
+        let clock = null;
+        let staticCard = 0;
+
+        const clamp = (v) => Math.min(1, Math.max(0, v));
+        const mix = (a, b, t) => a + (b - a) * t;
+        const range = () => (N - 1) * innerHeight; // la última tarjeta llega arriba al final del recorrido
+
+        /* Estado según el progreso p (0–1) de la pila (CARD-001 §5): la tarjeta i empieza a encogerse en
+         * i/(N−1) y llega a 1 − (N−i)·reducción. La última no encoge. La foto de cada tarjeta pasa de
+         * ampliada a su tamaño mientras la tarjeta entra. */
+        function aplica(p) {
+          // Con movimiento reducido, la pila se queda como una lista normal: sin escalas (CARD-001 §11).
+          const k = reduced.matches ? 0 : params.shrink / 100;
+          cards.forEach((card, i) => {
+            const start = i / (N - 1);
+            const t = i < N - 1 ? clamp((p - start) / (1 - start)) : 0;
+            card.style.transform = `scale(${mix(1, 1 - (N - i) * k, t)})`;
+            const enter = i === 0 ? 1 : clamp((p - (i - 1) / (N - 1)) * (N - 1));
+            const zoom = reduced.matches ? 1 : mix(1.35, 1, enter);
+            photos[i].style.transform = `${i === 3 ? "scaleX(-1) " : ""}scale(${zoom})`;
+          });
+        }
+
+        /* Reloj: una animación de opacidad sin pintura cuyo valor es el progreso. En modo reloj también
+         * mueve el scroll de verdad, así el sticky es el real y no una imitación. */
+        function startClock(loop) {
+          if (clock) clock.cancel();
+          const travel = (N - 1) * 1100;
+          const total = 600 + travel + 900 + 1000;
+          clock = reloj.animate(
+            [
+              { opacity: 0, offset: 0 },
+              { opacity: 0, offset: 600 / total },
+              { opacity: 1, offset: (600 + travel) / total },
+              { opacity: 1, offset: (1500 + travel) / total },
+              { opacity: 0, offset: 1 },
+            ],
+            { duration: total, iterations: loop ? Infinity : 1, fill: "forwards" },
+          );
+        }
+
+        function frame() {
+          if (mode === "scroll") aplica(clamp(scrollY / range()));
+          else if (clock) {
+            const p = Number(getComputedStyle(reloj).opacity);
+            scrollTo(0, p * range());
+            aplica(p);
+          } else aplica(staticCard / (N - 1));
+          requestAnimationFrame(frame);
+        }
+
+        const toScroll = () => { if (mode !== "scroll") { mode = "scroll"; if (clock) { clock.cancel(); clock = null; } } };
+        addEventListener("wheel", toScroll, { passive: true });
+        addEventListener("touchmove", toScroll, { passive: true });
+        addEventListener("keydown", (e) => { if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", " ", "End", "Home"].includes(e.key)) toScroll(); });
+
+        function onColor(hex) {
+          const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+          const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          return 1.05 / (l + 0.05) >= (l + 0.05) / 0.05 ? "#f6efe6" : "#1c1b19";
+        }
+
+        function applyParams(next) {
+          if (!next || typeof next !== "object") return;
+          for (const key of ["background", "cardColor", "accent"])
+            if (typeof next[key] === "string" && /^#[0-9a-f]{6}$/i.test(next[key])) params[key] = next[key];
+          for (const key of ["shrink", "offset"]) {
+            const v = next[key];
+            if (typeof v === "number" && Number.isFinite(v)) params[key] = Math.min(LIMITS[key][1], Math.max(LIMITS[key][0], v));
+          }
+          root.style.setProperty("--fondo", params.background);
+          root.style.setProperty("--carta", params.cardColor);
+          root.style.setProperty("--acento", params.accent);
+          root.style.setProperty("--texto-carta", onColor(params.cardColor));
+          root.style.setProperty("--desfase", `${params.offset}px`);
+        }
+
+        addEventListener("message", (event) => {
+          const data = event.data;
+          if (!data || typeof data !== "object" || typeof data.type !== "string") return;
+          if (data.type === "kp:params") applyParams(data.params);
+          if (data.type === "kp:replay" && !reduced.matches) { mode = "reloj"; scrollTo(0, 0); startClock(autoplay); }
+        });
+
+        /* Movimiento reducido: sin escala ni scroll automático; «Reproducir» pasa a la siguiente tarjeta con un fundido. */
+        playButton.addEventListener("click", () => {
+          staticCard = (staticCard + 1) % N;
+          scrollTo(0, staticCard * innerHeight);
+          document.getElementById("pila").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "linear" });
+        });
+
+        function sync() {
+          playButton.hidden = !reduced.matches;
+          if (reduced.matches) { if (clock) clock.cancel(); clock = null; mode = "reloj"; }
+          else if (autoplay && mode === "reloj") startClock(true);
+        }
+        reduced.addEventListener("change", sync);
+        applyParams({});
+        Promise.all([...document.images].map((img) => img.decode().catch(() => {}))).then(() => {
+          sync();
+          requestAnimationFrame(frame);
+        });
+      })();
+    </script>
+  </body>
+</html>

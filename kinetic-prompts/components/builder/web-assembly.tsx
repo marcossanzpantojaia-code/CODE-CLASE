@@ -17,6 +17,7 @@ type Selection = {
   o?: string;
   l?: string;
   tp?: string;
+  s?: string;
   /** Dentro del constructor (miniatura y pantalla completa): sin el enlace de volver. */
   marco: boolean;
   n: string;
@@ -37,6 +38,7 @@ function parseSelection(search: string): Selection {
     o: qs.get("o") ?? undefined,
     l: qs.get("l") ?? undefined,
     tp: qs.get("tp") ?? undefined,
+    s: qs.get("s") ?? undefined,
     marco: qs.get("marco") === "1",
     n: qs.get("n") || "Tu negocio",
     v,
@@ -130,7 +132,8 @@ export function WebAssembly({ items }: { items: GalleryItem[] }) {
     transicion = find(sel.t),
     objeto = find(sel.o),
     letras = find(sel.l),
-    tipografia = find(sel.tp);
+    tipografia = find(sel.tp),
+    scroll = find(sel.s);
   const layerTransition = transicion && LAYER_TRANSITIONS.includes(transicion.slug);
   // Tipografía: la pareja elegida se aplica a toda la página con el fuentes.css de su pieza
   // (una sola fuente de verdad: la demo y la web montada usan el mismo archivo).
@@ -263,6 +266,17 @@ export function WebAssembly({ items }: { items: GalleryItem[] }) {
             values={sel.v[objeto.slug]}
             query=""
             title={`Transición de objeto: ${objeto.title}`}
+            className="size-full"
+          />
+        </section>
+      ) : null}
+      {scroll ? (
+        <section className="h-svh border-t border-border" aria-label={`Scroll: ${scroll.title}`}>
+          <Layer
+            item={scroll}
+            values={sel.v[scroll.slug]}
+            query=""
+            title={`Scroll: ${scroll.title}`}
             className="size-full"
           />
         </section>

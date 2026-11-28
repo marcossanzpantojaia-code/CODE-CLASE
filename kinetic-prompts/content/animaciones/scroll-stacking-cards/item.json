@@ -1,0 +1,76 @@
+{
+  "section": "animaciones",
+  "slug": "scroll-stacking-cards",
+  "title": "Tarjetas que se apilan",
+  "summary": "Al bajar, cada tarjeta se queda pegada arriba y la siguiente llega por encima; las de detrás se encogen un poco y forman una pila.",
+  "category": "scroll",
+  "tech": [
+    "CSS sticky",
+    "JavaScript",
+    "Scroll"
+  ],
+  "difficulty": 1,
+  "performance": "ligero",
+  "status": "VALIDADO",
+  "knowledgeRefs": [
+    "knowledge/scrolltrigger/CARD-001-pila-tarjetas-sticky.md",
+    "knowledge/accessibility/A11Y-002-wcag-movimiento-y-contenido-animado.md",
+    "knowledge/accessibility/A11Y-001-reduced-motion.md"
+  ],
+  "usedIn": [],
+  "params": [
+    {
+      "id": "background",
+      "label": "Color de la página",
+      "type": "color",
+      "default": "#16110d"
+    },
+    {
+      "id": "cardColor",
+      "label": "Color de las tarjetas",
+      "type": "color",
+      "default": "#efe4d4"
+    },
+    {
+      "id": "accent",
+      "label": "Color de acento (números y precios)",
+      "type": "color",
+      "default": "#c4532d"
+    },
+    {
+      "id": "shrink",
+      "label": "Reducción por tarjeta",
+      "type": "range",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 5,
+      "unit": "%"
+    },
+    {
+      "id": "offset",
+      "label": "Desfase entre tarjetas",
+      "type": "range",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "default": 24,
+      "unit": "px"
+    }
+  ],
+  "brandParam": "accent",
+  "tips": [
+    "El fijado no necesita JavaScript: cada tarjeta va en un contenedor de una pantalla con position: sticky y top: 0. El JavaScript solo calcula la escala.",
+    "Reparte un solo progreso de toda la pila: la tarjeta i empieza a encogerse en i/(N−1). Así funciona con 3, 5 u 8 tarjetas sin tocar números.",
+    "Encoge desde arriba (transform-origin: top) para que las de detrás asomen por encima, y la última no la encojas.",
+    "Si un contenedor padre tiene overflow: hidden, el sticky deja de funcionar. Es el fallo más habitual.",
+    "Anima solo la escala con transform: es barato y el orden del texto no cambia para los lectores de pantalla.",
+    "Con movimiento reducido, deja una lista normal sin escalas."
+  ],
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  },
+  "createdAt": "2026-11-28"
+}
