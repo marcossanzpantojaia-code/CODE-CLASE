@@ -34,7 +34,7 @@ describe("tokens de color", () => {
       "--border": "#2a2e37",
       "--text": "#ecedef",
       "--text-muted": "#9095a0",
-      "--accent": "#ff6b3d",
+      "--accent": "#9d6bff",
       "--success": "#3dd68c",
       "--warning": "#f5b841",
       "--danger": "#f2555a",

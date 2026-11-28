@@ -143,7 +143,7 @@ La dirección es una «sala de proyección»: fondo oscuro y sobrio, la interfaz
 | `--border` | `#2A2E37` | Bordes de 1 px |
 | `--text` | `#ECEDEF` | Texto principal |
 | `--text-muted` | `#9095A0` | Texto secundario, metadatos |
-| `--accent` | `#FF6B3D` | Un único acento: botón Copiar, enlaces activos, foco |
+| `--accent` | `#9D6BFF` | Un único acento: botón Copiar, enlaces activos, foco. Morado desde el 2026-11-28, a petición del usuario (antes `#FF6B3D`, naranja). Texto `--bg` encima: 5,5:1 |
 | `--success` | `#3DD68C` | «Copiado», estado VALIDADO |
 | `--warning` | `#F5B841` | Límite de copias cerca |
 | `--danger` | `#F2555A` | Errores |

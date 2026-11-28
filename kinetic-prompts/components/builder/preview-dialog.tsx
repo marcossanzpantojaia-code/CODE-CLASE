@@ -66,17 +66,20 @@ export function PreviewDialog({
             </div>
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center xl:flex-nowrap">
               <BrandSwatches value={brand} onPick={onPickBrand} size="sm" />
-              <div className="sm:w-auto">{copy}</div>
-              <Link
-                href={fullHref}
-                // El diálogo se cierra antes de cambiar de página: su capa va en un portal y se quedaría encima.
-                onClick={() => onOpenChange(false)}
-                className="inline-flex shrink-0 items-center gap-2 rounded-control px-2 py-2 text-14 text-text-muted outline-none max-sm:hidden kp-hover:text-text kp-focus:outline-(length:--focus-w) kp-focus:outline-offset-2 kp-focus:outline-accent kp-focus:outline-solid"
-                data-ver-montada
-              >
-                <Maximize2 aria-hidden className="kp-icon" />
-                Abrir como página
-              </Link>
+              {/* En móvil, «Abrir como página» se queda en un icono junto al botón de copiar. */}
+              <div className="flex items-center gap-2">
+                <div className="min-w-0 flex-1 sm:flex-none">{copy}</div>
+                <Link
+                  href={fullHref}
+                  // El diálogo se cierra antes de cambiar de página: su capa va en un portal y se quedaría encima.
+                  onClick={() => onOpenChange(false)}
+                  className="inline-flex shrink-0 items-center gap-2 rounded-control px-2 py-2 text-14 text-text-muted outline-none kp-hover:text-text kp-focus:outline-(length:--focus-w) kp-focus:outline-offset-2 kp-focus:outline-accent kp-focus:outline-solid"
+                  data-ver-montada
+                >
+                  <Maximize2 aria-hidden className="kp-icon" />
+                  <span className="max-sm:sr-only">Abrir como página</span>
+                </Link>
+              </div>
               <Dialog.Close asChild>
                 <IconButton
                   icon={X}

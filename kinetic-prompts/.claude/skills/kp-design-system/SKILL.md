@@ -30,7 +30,7 @@ de `docs/PLAN.md`. Si algo de aquí contradice el plan, manda el plan.
 | `--border`     | `#2A2E37` | Bordes de 1 px                              |
 | `--text`       | `#ECEDEF` | Texto principal                             |
 | `--text-muted` | `#9095A0` | Texto secundario, metadatos                 |
-| `--accent`     | `#FF6B3D` | Único acento: Copiar, enlaces activos, foco |
+| `--accent`     | `#9D6BFF` | Único acento (morado): Copiar, lo elegido, enlaces activos, foco |
 | `--success`    | `#3DD68C` | «Copiado», estado VALIDADO                  |
 | `--warning`    | `#F5B841` | Límite de copias cerca                      |
 | `--danger`     | `#F2555A` | Errores                                     |

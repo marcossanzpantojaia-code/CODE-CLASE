@@ -16,7 +16,7 @@
   --border: #2a2e37; /* bordes de 1 px */
   --text: #ecedef; /* texto principal */
   --text-muted: #9095a0; /* texto secundario, metadatos */
-  --accent: #ff6b3d; /* único acento: Copiar, enlaces activos, foco */
+  --accent: #9d6bff; /* único acento (morado, 2026-11-28): Copiar, lo elegido, enlaces activos, foco */
   --success: #3dd68c; /* «Copiado», estado VALIDADO */
   --warning: #f5b841; /* límite de copias cerca */
   --danger: #f2555a; /* errores */
@@ -25,7 +25,7 @@
    * Derivados para estados. No son colores nuevos: mezclas de los diez anteriores.
    * - border-strong: el borde «se aclara» en hover (plan, «Movimiento de la propia interfaz»).
    * - accent-hover / accent-press: hover y pulsado del botón primario, sin un segundo acento.
-   * - on-accent: texto sobre el acento. Es --bg (6,8:1); el blanco solo daría 2,8:1.
+   * - on-accent: texto sobre el acento. Es --bg (5,5:1); el blanco solo daría 3,5:1.
    * - shimmer: brillo del estado «cargando» sobre --surface-2.
    */
   --border-strong: color-mix(in oklab, var(--border), var(--text) 18%);
