@@ -2,7 +2,15 @@
 
 Dos formas de trabajar, según lo que tengas:
 
-## A. Con Codex (el agente de programación de ChatGPT), recomendado
+## Con Codex en tu ordenador, sin GitHub (lo de hoy)
+
+1. Descomprime `kinetic-prompts-codex.zip`. Ya trae git, con el punto de partida guardado.
+2. Abre una terminal en la carpeta `kinetic-prompts` e instala las dependencias: `npx npm@11 install`. Para los tests de navegador, la primera vez: `npx playwright install chromium`.
+3. Arranca Codex en esa carpeta. Lee solo `AGENTS.md`, que le manda a `docs/CODEX_HOY.md` y a `docs/CONTEXTO_PROYECTO.md`.
+4. Pídele la tarea. Al terminar, Codex escribe `CAMBIOS_CODEX.md` y crea `cambios-codex.bundle`.
+5. Sube `cambios-codex.bundle` a la conversación con Claude: él revisa los cambios, los integra y los sube.
+
+## A. Con Codex conectado a GitHub
 
 Codex trabaja sobre el repositorio de GitHub, ejecuta comandos y puede pasar los tests.
 

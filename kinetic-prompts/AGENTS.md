@@ -10,6 +10,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Kinetic Prompts
 
+Si eres Codex trabajando hoy en local, lee también `docs/CODEX_HOY.md` (tu papel y qué dejar al terminar).
+
 Antes de tocar nada, lee `docs/CONTEXTO_PROYECTO.md`: qué es la app, qué hay hecho, cómo es una pieza, el sistema de diseño y las reglas de la biblioteca de conocimientos (`knowledge/`). El plan completo está en `docs/PLAN.md` y las reglas de cada tarea en `.claude/skills/*/SKILL.md` (sirven a cualquier IA).
 
 Lo esencial:
