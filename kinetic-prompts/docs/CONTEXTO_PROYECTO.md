@@ -1,0 +1,214 @@
+# Kinetic Prompts · contexto del proyecto para cualquier IA
+
+Este documento es para la IA que vaya a programar el proyecto (ChatGPT, Codex, Claude, Cursor…). Léelo entero antes de tocar nada. El plan detallado y su historia están en `docs/PLAN.md`; las reglas de cada tarea, en las skills de `.claude/skills/` (son archivos Markdown normales y sirven a cualquier IA).
+
+Estado a 2026-11-29. Rama de trabajo: `claude/magical-bell-ojszpl` del repositorio `marcossanzpantojaia-code/CODE-CLASE`, carpeta `kinetic-prompts/`.
+
+---
+
+## 1. Qué es la app
+
+Kinetic Prompts es una biblioteca de **prompts para crear webs y animaciones**. Quien la usa elige un efecto, ve la demo en vivo, ajusta sus opciones (colores, duraciones…) y **copia con un clic** un prompt que pega en su IA (Claude Code, Cursor, ChatGPT…) dentro de su proyecto. La IA lo implementa.
+
+Lo que pide el dueño del proyecto, con sus palabras:
+
+- **«Toda la aplicación tiene que tener como cimientos los botones»**: el botón de copiar es la base. Todo prompt se copia con un clic con `CopyButton` (`components/ui/copy-button.tsx`). No escribas otro código de portapapeles.
+- **«Muy, muy fácil de usar»** y que facilite crear la web.
+- **«Que nuestra app pueda programar webs solo con elegir las partes»**: el **constructor** (`/crear`) deja elegir una pieza por apartado (fondos, transiciones, letras…) y compone un solo prompt para la web entera.
+- Efectos de **niveles** básico, intermedio y avanzado.
+- Tarjetas grandes que son el propio botón, con el **concepto** de The Prompts Factory pero **con identidad visual propia** (nunca copiar su aspecto).
+- App **amplia y nutrida de conocimientos**: cada pieza sale de la biblioteca (`knowledge/`) y enseña sus consejos.
+- **Todo efecto se puede cambiar de color.**
+- Imágenes reales (generadas por el dueño con ChatGPT) en lugar de dibujos.
+- Letra estilo iOS 16 (SF Pro del sistema, Inter de respaldo). Interfaz en **español**.
+- Color de acento de la app: **morado `#9D6BFF`**.
+
+## 2. Qué hay hecho
+
+**Páginas:** `/` (inicio), `/animaciones` (galería por apartados con panel de cada efecto), `/crear` (constructor), `/crear/vista` (la web montada con las piezas elegidas), `/design` (sistema de diseño).
+
+**Constructor (`/crear`):**
+
+- Un paso por apartado, con la primera pieza ya elegida. Cada pieza tiene sus opciones.
+- Nombre y sector del negocio; el nombre llega también a los textos de las piezas (`nameParam`).
+- Color de marca con botones, que se aplica al momento al color principal de cada pieza (`brandParam`).
+- «Tu proyecto»: Next.js, Astro o HTML.
+- Miniatura **en vivo** de la web montada, «Ver en grande» a pantalla completa y «Copiar el prompt de mi web».
+- Aviso si el titular no llega a 4,5:1 sobre el fondo, con arreglo de un clic.
+- `lib/compose.ts` compone el prompt: brief, orden de montaje (`BUILD_ORDER`: tipografía primero, transición de página al final), reglas de convivencia y una sección por pieza.
+
+**Piezas (16, todas VALIDADO en Chromium):**
+
+| Apartado                | Pieza (slug)                                                          | Nivel | Fichas de origen             |
+| ----------------------- | --------------------------------------------------------------------- | ----- | ---------------------------- |
+| Fondos                  | `background-color-blobs` · Manchas de color en movimiento             | 1     | FONDO-001                    |
+| Fondos                  | `background-particles-constellation` · Constelación de partículas     | 2     | FONDO-002                    |
+| Fondos                  | `background-light-waves` · Olas de luz (WebGL)                        | 3     | FONDO-003                    |
+| Transiciones de página  | `page-transition-fade` · Fundido nativo                               | 1     | CSS-002                      |
+| Transiciones de página  | `page-transition-blinds` · Persianas desde el centro                  | 2     | MASK-002                     |
+| Transiciones de página  | `page-transition-curtain` · Cortina con borde curvo                   | 2     | MENU-001                     |
+| Transiciones de página  | `page-transition-card-expand` · Tarjeta que se convierte en página    | 3     | FLIP-001                     |
+| Transiciones de objetos | `object-transition-morph` · Forma que se transforma                   | 1     | MORPH-001                    |
+| Transiciones de objetos | `object-transition-pour` · Objeto que une dos secciones               | 3     | REC-001, CONT-001, AIIMG-001 |
+| Transiciones de objetos | `object-transition-fixed-product` · Producto fijo, entorno que cambia | 3     | REC-003, DEPTH-001           |
+| Tipografía              | `typography-pairs` · Pareja de tipografías                            | 1     | TYPE-003                     |
+| Letras                  | `text-scramble` · Texto que se descifra                               | 1     | TXT-003                      |
+| Letras                  | `text-line-reveal` · Titular que emerge por líneas                    | 2     | TXT-002, TXT-001             |
+| Heros                   | `hero-logo-mask` · Logotipo que se abre                               | 2     | MASK-001                     |
+| Scroll                  | `scroll-stacking-cards` · Tarjetas que se apilan                      | 1     | CARD-001                     |
+| Microinteracciones      | `micro-magnetic-button` · Botón magnético                             | 1     | HOV-001                      |
+
+**Pendiente:**
+
+- El apartado 3D/WebGL está vacío.
+- Más piezas para el resto de apartados: zoom parallax (ZOOM-001), transformación por partículas (REC-002), una animación de texto avanzada.
+- Probar en Safari, Firefox, móvil y GPU reales.
+- Medir el contraste de los fondos en su peor momento.
+- Revisión humana de la calidad visual de las piezas cinematográficas.
+
+## 3. Stack y comandos
+
+- **Next.js 16.4.6** (App Router, `cacheComponents`, Turbopack), **React 19.3** con React Compiler, **Tailwind 4** (`@theme` en `app/globals.css`), Radix UI, lucide-react.
+- **Esta versión de Next.js tiene cambios que no conoces.** Lee la guía que toque en `node_modules/next/dist/docs/` antes de escribir código (lo dice `AGENTS.md`).
+- El linter (React Compiler) prohíbe `useMemo` innecesarios y `setState` dentro de efectos.
+- Tests: Vitest (unitarios) y Playwright 1.63 (proyectos `escritorio` y `movil`).
+- Imágenes y vídeos: `sharp` y `ffmpeg`.
+
+```bash
+npm run dev            # copia content/ a public/contenido/ y arranca
+npm run lint
+npm run typecheck
+npm run test           # Vitest
+npm run test:e2e       # Playwright (antes: npm run contenido)
+npm run build
+npm run format
+node scripts/validar-animacion.mjs <slug>   # valida una pieza y graba su vídeo y su póster
+```
+
+Para instalar dependencias usa `npx npm@11 install …` (npm 10.9 falla al resolver peers). **No instales nada sin permiso del dueño.**
+
+## 4. Estructura
+
+```
+app/                páginas (/, /animaciones, /crear, /crear/vista, /design)
+components/
+  ui/               botones, CopyButton, inputs, selector de color… (sistema de diseño)
+  catalog/          galería, tarjeta-botón, panel de cada efecto, controles de opciones
+  builder/          constructor, vista previa en vivo, web montada, botones de color
+  site/             cabecera, iconos de apartado
+lib/                content.ts (lee content/), gallery.ts, compose.ts, prompt-render.ts,
+                    clipboard.ts, contrast.ts, apartados.ts, brand-colors.ts
+content/animaciones/<slug>/   una carpeta por pieza (ver §5)
+knowledge/          la biblioteca de conocimientos (ver §8)
+scripts/            validar-animacion.mjs, sync-content.mjs, preparar-recursos.mjs
+styles/tokens.css   los tokens de diseño (única fuente de verdad)
+tests/e2e/          Playwright · lib/*.test.ts, styles/*.test.ts: Vitest
+docs/PLAN.md        el plan completo y el registro de decisiones
+.claude/skills/     reglas de trabajo por tarea (sirven a cualquier IA)
+```
+
+## 5. Cómo es una pieza
+
+Cada pieza vive en `content/animaciones/<slug>/`:
+
+| Archivo                  | Qué es                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `item.json`              | Datos: `title`, `summary`, `category` (un apartado de `lib/apartados.ts`), `tech`, `difficulty` 1–3, `performance`, `status`, `knowledgeRefs` (fichas), `params` (opciones: `range`, `color`, `select`, `text`), `brandParam` (el color que toma la marca), `nameParam` (opcional), `tips` (consejos de la biblioteca en lenguaje llano), `media`, `createdAt`                    |
+| `prompt.md`              | El prompt con 9 secciones fijas: 1. Objetivo visual, 2. Stack, 3. Estructura, 4. Comportamiento paso a paso, 5. Parámetros configurables, 6. Responsive, 7. Accesibilidad, 8. Rendimiento, 9. Criterios de validación. Usa `{{id}}` para cada parámetro y bloques `<!-- solo: nextjs -->…<!-- fin -->` (también `astro` y `html`) para las instrucciones de cada tipo de proyecto |
+| `preview/index.html`     | La demo, autocontenida, escrita desde cero (ver el contrato abajo). Recursos en `preview/recursos/` con su `RECURSOS.md` (origen y licencia)                                                                                                                                                                                                                                      |
+| `media/`                 | `loop.webm`, `loop.mp4` (4–8 s, menos de 600 KB) y `poster.webp` (menos de 80 KB). Los genera el validador                                                                                                                                                                                                                                                                        |
+| `validar.mjs`            | Comprobaciones propias de la pieza y `config` (`freezeAt`, `poster`, `video`)                                                                                                                                                                                                                                                                                                     |
+| `VALIDACION.md`          | Informe del validador (lo escribe él)                                                                                                                                                                                                                                                                                                                                             |
+| `CONSULTA_BIBLIOTECA.md` | Qué fichas se consultaron y qué decisión sale de cada una (ver §8)                                                                                                                                                                                                                                                                                                                |
+
+**Contrato de la demo** (detalle en `.claude/skills/kp-crear-animacion/SKILL.md`):
+
+- Va en un iframe con `sandbox="allow-scripts"`: sin cookies ni `window.top`.
+- Escucha `postMessage`:
+  - `{type:"kp:params", params}` aplica las opciones sin recargar.
+  - `{type:"kp:replay"}` reinicia.
+  - Valida el tipo de cada valor.
+- Bucle:
+  - Se reproduce en bucle.
+  - `?loop=0` lo desactiva.
+  - El bucle cierra sin salto.
+- Movimiento:
+  - Anima solo `transform` y `opacity`.
+  - **Patrón «reloj»:** si la demo usa canvas, scroll o cálculos por fotograma, el tiempo sale de la opacidad de un `#reloj` animado con Web Animations. Así el validador congela cualquier instante con `document.getAnimations()`.
+- Con `prefers-reduced-motion: reduce`:
+  - Queda quieta.
+  - Ofrece un botón «Reproducir» que usa un fundido.
+- Solo mueve el foco tras un clic real.
+- Modo capa (`?modo=capa`), para la web montada:
+  - Muestra solo el efecto, con fondo transparente.
+  - En las transiciones de página, avisa con `{type:"kp:covered"}` cuando tapa.
+- Sin errores ni avisos en la consola.
+- Funciona a 390 y a 1440 px.
+
+**Estados:** `IMPLEMENTADO` → el validador lo pasa a `VALIDADO` o `NO VERIFICADO` (con el motivo). Solo lo `VALIDADO` sale en la galería. **Nunca marques VALIDADO a mano.**
+
+## 6. Cómo añadir una pieza (paso a paso)
+
+1. Busca la necesidad en `knowledge/KNOWLEDGE_INDEX.md` y lee la ficha o fichas (§8). Si no hay ficha, crea una nueva (§8).
+2. Escribe `preview/index.html` desde cero siguiendo la ficha y el contrato. Las imágenes van en `preview/recursos/` con su `RECURSOS.md`.
+3. Escribe `item.json` (con al menos una opción de color y `brandParam`) y `prompt.md` (las 9 secciones; cada `{{parámetro}}` tiene que existir en `params` y cada parámetro tiene que salir en el prompt).
+4. Escribe `validar.mjs` con comprobaciones de lo que hace especial a la pieza (medidas reales, no solo que «se ve»).
+5. `npm run contenido` y `node scripts/validar-animacion.mjs <slug>`. Arregla hasta que todo pase. Mira las capturas.
+6. Escribe `CONSULTA_BIBLIOTECA.md` y añade una línea a la tabla de validaciones de `knowledge/RESEARCH_PROGRESS.md`.
+7. Si la pieza tiene que verse en la web montada, añade su clave en `assemblyHref` (`components/builder/web-builder.tsx`) y su sección en `components/builder/web-assembly.tsx`.
+8. `npm run lint`, `npm run typecheck`, `npm run test`, `npm run test:e2e` y `npm run build` en verde. Comprueba los totales (cuántos pasan y cuántos fallan), no solo la última línea.
+
+## 7. Sistema de diseño de la app
+
+Detalle en `.claude/skills/kp-design-system/SKILL.md`. Lo vigila `styles/guardia.test.ts`.
+
+- Solo tokens de `styles/tokens.css` (clases de Tailwind de `app/globals.css`). **Prohibidos** los colores sueltos (un hex solo en una línea marcada con `kp-permitir-hex`, y solo para contenido del usuario), los tamaños arbitrarios, las sombras, los degradados y los emojis en la interfaz.
+- Espaciado en la escala {0, 1, 2, 3, 4, 6, 8, 12, 16, 24}.
+- Un único acento (`--accent`, morado) solo en lo pulsable o activo.
+- Todo componente tiene reposo, hover, foco visible (anillo de 2 px), activo, deshabilitado y cargando.
+- Las demos de `content/` tienen identidad propia: no usan los tokens de la app.
+
+## 8. La biblioteca de conocimientos (`knowledge/`)
+
+Es la base de todo lo que hace la app: **cada pieza nace de una o varias fichas**. Son unas 166 fichas técnicas (animaciones, transiciones, scroll, GSAP, accesibilidad, rendimiento, UX, recetas…) con sus fuentes y su nivel de evidencia.
+
+**Cómo consultarla:**
+
+1. Empieza **siempre** por `knowledge/KNOWLEDGE_INDEX.md`: la tabla de fichas y la «búsqueda por necesidad». **No cargues la biblioteca entera.**
+2. Si hace falta, `knowledge/integration/LIBRARY_MANIFEST.json` lista todas las fichas con su ruta y su título.
+3. Lee solo las fichas que pide la tarea. Cada ficha tiene 15 campos (fuente, explicación, parámetros, código propuesto, problemas habituales, accesibilidad, pruebas, **estado de evidencia**…).
+4. Fíjate en el estado y en las etiquetas: **[OBS]** visto, **[MED]** medido, **[CALC]** calculado, **[EST]** estimado, **[COD]** leído en el código. Lo que pone «adaptación propuesta; no ejecutada» no está probado.
+
+**Qué tienes que hacer con ella en cada pieza:**
+
+- Aplicar sus decisiones (parámetros medidos, problemas que evitar, accesibilidad) y dejarlo escrito en `CONSULTA_BIBLIOTECA.md`: necesidad → ficha → decisión → archivo, si se copió código (no) y si es adaptación propia.
+- Pasar sus consejos, en lenguaje llano, a `tips` de `item.json` (se ven en el panel de cada efecto).
+- Citar las fichas en `knowledgeRefs` (el test comprueba que existen).
+
+**Reglas que no se rompen:**
+
+- **No modifiques las fichas existentes.** Con permiso del dueño (2026-11-26) se pueden **añadir fichas nuevas**:
+  - Usa la plantilla `knowledge/_templates/FICHA_TECNICA.md`.
+  - Usa solo fuentes oficiales o primarias, leídas de verdad. Cita la URL y la fecha. Lo que no se pudo leer se dice; no se rellena de memoria.
+  - Empieza en estado `INVESTIGADO` o `PROPUESTO`. Pasa a `IMPLEMENTADO` cuando una demo propia la valida.
+  - Después, actualiza `KNOWLEDGE_INDEX.md` (el recuento y la tabla), añade una línea en `RESEARCH_PROGRESS.md` y regenera el manifiesto con `cd knowledge && python3 -I integration/tools/library_check.py . --write-manifest`.
+- **No copies código de las fuentes**, aunque sea MIT: las demos se escriben desde cero.
+- **Nunca marques nada como VALIDADO sin evidencia ejecutada** (el validador).
+- **Presupuesto 0 €.** No automatices YouTube. No instales herramientas sin autorización.
+- **Distingue siempre** lo propuesto de lo probado, también en los prompts y en los informes.
+
+**Hallazgos que conviene saber** (salieron de validar las piezas):
+
+- Si un iframe y su documento no declaran el mismo `color-scheme`, el navegador pinta el marco opaco (blanco). Por eso los iframes de la app llevan `scheme-light`.
+- Las fuentes (`@font-face`) y las máscaras CSS se piden con CORS. En un iframe con `sandbox` solo cargan porque `next.config.ts` envía `Access-Control-Allow-Origin: *` en `/contenido/`. Prueba las demos por http, nunca con `file://`.
+- No pongas `will-change: transform` en algo que se escala mucho (×40): se rasteriza una vez y deja restos.
+- El suavizado de un borde redondo cae medio píxel fuera de la caja que se repinta: `outline: 1px solid transparent` lo evita.
+- Divide el texto por líneas después de `document.fonts.ready`, y con límites de `clamp()` en `rem` para que funcione el zoom.
+
+## 9. Forma de trabajar
+
+- Todo en español: la interfaz, los textos, los commits y las respuestas al dueño.
+- Trabaja en la rama `claude/magical-bell-ojszpl`. No abras pull requests si no te lo piden.
+- Antes de dar algo por terminado: lint, typecheck, tests unitarios, e2e y build en verde, y revisa las capturas.
+- Cuenta las cosas como son: qué está probado, qué no y por qué. Si algo falla, dilo con el dato.
+- Prioridad del dueño: **seguir con la app** (piezas, constructor, funciones) más que retocar la interfaz.
