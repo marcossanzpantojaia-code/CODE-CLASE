@@ -11,7 +11,7 @@
   ],
   "difficulty": 2,
   "performance": "ligero",
-  "status": "IMPLEMENTADO",
+  "status": "VALIDADO",
   "knowledgeRefs": [
     "knowledge/animations/TXT-001-splittext.md",
     "knowledge/accessibility/A11Y-001-reduced-motion.md"

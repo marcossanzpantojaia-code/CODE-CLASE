@@ -10,7 +10,7 @@
   ],
   "difficulty": 1,
   "performance": "ligero",
-  "status": "IMPLEMENTADO",
+  "status": "VALIDADO",
   "knowledgeRefs": [
     "knowledge/animations/TXT-002-revelado-texto-scroll-y-mascara.md",
     "knowledge/accessibility/A11Y-001-reduced-motion.md"
