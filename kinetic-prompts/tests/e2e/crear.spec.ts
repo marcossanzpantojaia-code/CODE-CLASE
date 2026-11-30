@@ -242,9 +242,13 @@ test.describe("/crear", () => {
     await page.goto("/crear");
     await openStep(page, "fondos");
     const group = page.locator('[data-paso="fondos"]');
-    await group.locator("input:checked").focus();
+    const inputs = group.locator("input");
+    // La flecha pasa de la pieza elegida a la siguiente del grupo, sea cual sea la de partida.
+    const start = await inputs.evaluateAll((els) => els.findIndex((el) => (el as HTMLInputElement).checked));
+    expect(start).toBeGreaterThanOrEqual(0);
+    await inputs.nth(start).focus();
     await page.keyboard.press("ArrowRight");
-    await expect(group.locator("input").nth(1)).toBeChecked();
+    await expect(inputs.nth((start + 1) % (await inputs.count()))).toBeChecked();
   });
 
   test("el inicio y la cabecera llevan al constructor", async ({ page }) => {

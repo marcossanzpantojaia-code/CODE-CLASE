@@ -51,6 +51,14 @@ function subscribeWorkspace(callback: () => void) {
 }
 // Estas demos contienen escenas de ejemplo. Solo se incorporan si la persona las elige.
 const OPTIONAL_SCENES = new Set(["heros", "scroll", "objetos", "microinteracciones", "3d-webgl"]);
+// Base de partida fija y legible (titular claro sobre fondo oscuro). Sin ella, la base sería la pieza más reciente
+// de cada apartado y cambiaría con cada pieza publicada. Si falta alguna, se usa la primera de su apartado.
+const STARTER: Record<string, string> = {
+  fondos: "background-particles-constellation",
+  transiciones: "page-transition-curtain",
+  tipografia: "typography-pairs",
+  texto: "text-scramble",
+};
 
 type PieceValues = Record<string, Record<string, ParamValue>>;
 type DirectionSnapshot = {
@@ -136,7 +144,8 @@ export function WebBuilder({
             )[s.id] ?? NONE)
           : OPTIONAL_SCENES.has(s.id)
             ? NONE
-            : items.find((i) => i.category === s.id)!.slug,
+            : (items.find((i) => i.slug === STARTER[s.id] && i.category === s.id) ??
+                items.find((i) => i.category === s.id))!.slug,
       ]),
     ),
   );
