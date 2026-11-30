@@ -156,6 +156,8 @@ test.describe("/crear", () => {
     // La transición tapa la página, avisa y se cambia de página.
     await page.getByRole("button", { name: "Proyectos" }).click();
     await expect(page.locator('[data-pagina="proyectos"]')).toBeVisible({ timeout: 3000 });
+    // El titular de la página se lee sobre el marco oscuro: usa --on-stage, no la tinta de la app.
+    await expect(page.locator('[data-pagina="proyectos"] h1')).toHaveCSS("color", "rgb(247, 245, 252)");
     // La pareja de Tipografía (la primera, ya elegida) se aplica a los titulares de la página.
     // (el titular y el nombre de la navegación, que usa la utilidad font-display).
     for (const title of [page.locator('[data-pagina="proyectos"] h1'), page.locator("nav span").first()])

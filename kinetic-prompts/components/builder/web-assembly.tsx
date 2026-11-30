@@ -253,7 +253,9 @@ export function WebAssembly({ items, review = false }: { items: GalleryItem[]; r
 
   return (
     <div
-      className="flex flex-col bg-bg font-sans"
+      // text-text: el color de texto se resuelve aquí, con el --text del marco oscuro; si no, los titulares
+      // sin clase de color heredarían la tinta oscura que el body calcula con el tema claro de la app.
+      className="flex flex-col bg-bg font-sans text-text"
       data-pareja={pair || undefined}
       style={
         {
