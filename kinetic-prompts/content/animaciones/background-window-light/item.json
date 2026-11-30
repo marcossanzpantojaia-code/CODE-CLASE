@@ -1,0 +1,66 @@
+{
+  "section": "animaciones",
+  "slug": "background-window-light",
+  "title": "Luz de ventana",
+  "summary": "Tres franjas de luz inclinadas cruzan lentamente una superficie cálida.",
+  "category": "fondos",
+  "tech": [
+    "CSS",
+    "Web Animations"
+  ],
+  "difficulty": 1,
+  "performance": "ligero",
+  "status": "IMPLEMENTADO",
+  "knowledgeRefs": [
+    "knowledge/fondos/FONDO-001-manchas-de-color-en-movimiento-css.md",
+    "knowledge/accessibility/A11Y-001-reduced-motion.md"
+  ],
+  "usedIn": [],
+  "params": [
+    {
+      "id": "base",
+      "label": "Color de la superficie",
+      "type": "color",
+      "default": "#202b26"
+    },
+    {
+      "id": "color",
+      "label": "Color de la luz",
+      "type": "color",
+      "default": "#e2c888"
+    },
+    {
+      "id": "distance",
+      "label": "Recorrido de la luz",
+      "type": "range",
+      "min": 16,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "id": "duration",
+      "label": "Duración del ciclo",
+      "type": "range",
+      "min": 4,
+      "max": 18,
+      "step": 0.5,
+      "unit": "s",
+      "default": 6
+    }
+  ],
+  "brandParam": "color",
+  "tips": [
+    "Dibuja las tres franjas juntas en una sola textura CSS y conserva los bordes suaves en el degradado.",
+    "Mueve el plano hacia un lado y de vuelta para cerrar el ciclo sin saltos.",
+    "Deja espacio adicional en los bordes al menos igual al recorrido máximo de la luz.",
+    "En modo de movimiento reducido, muestra una composición quieta y permite un fundido por clic."
+  ],
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  },
+  "createdAt": "2026-11-30"
+}

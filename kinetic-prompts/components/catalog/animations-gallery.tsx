@@ -1,9 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { Search } from "lucide-react";
 
 import { ApartadoIcon } from "@/components/site/apartado-icon";
 import { Chip } from "@/components/ui/chip";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Icon } from "@/components/ui/icon";
 import { APARTADOS } from "@/lib/apartados";
 
 import { EffectTile } from "./effect-tile";
@@ -15,22 +19,44 @@ const LEVELS = [
   { value: 3, label: "Avanzado" },
 ] as const;
 
-const grid = "grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3 xl:grid-cols-4";
+const grid = "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3";
 
 /** Galería por apartados numerados, con filtro de nivel. Los apartados vacíos salen como «Próximamente». */
 export function AnimationsGallery({ items }: { items: GalleryItem[] }) {
   const [apartado, setApartado] = useState<string | null>(null);
   const [nivel, setNivel] = useState<number | null>(null);
+  const [search, setSearch] = useState("");
+  const normalize = (value: string) =>
+    value
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLocaleLowerCase("es");
+  const query = normalize(search.trim());
+  const matches = items.filter(
+    (item) =>
+      (nivel === null || item.level === nivel) &&
+      normalize(`${item.title} ${item.summary} ${item.tech.join(" ")}`).includes(query),
+  );
 
   const withItems = APARTADOS.filter((a) => items.some((i) => i.category === a.id));
   const upcoming = APARTADOS.filter((a) => !items.some((i) => i.category === a.id));
   const levels = LEVELS.filter((l) => items.some((i) => i.level === l.value));
-  const shown = withItems.filter((a) => apartado === null || a.id === apartado);
+  const shown = withItems.filter(
+    (a) => (apartado === null || a.id === apartado) && matches.some((item) => item.category === a.id),
+  );
+  const resultCount = matches.filter((item) => apartado === null || item.category === apartado).length;
 
   return (
     <div className="flex flex-col gap-12">
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Apartado">
+      <div className="flex flex-col gap-4 rounded-panel border border-border bg-surface p-4 md:p-6">
+        <Input
+          label="Buscar efectos"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Texto, partículas, cortina…"
+          start={<Icon icon={Search} />}
+        />
+        <div className="kp-effect-rail flex gap-2 overflow-x-auto pb-2" role="group" aria-label="Apartado">
           <Chip active={apartado === null} onClick={() => setApartado(null)}>
             Todos ({items.length})
           </Chip>
@@ -61,6 +87,26 @@ export function AnimationsGallery({ items }: { items: GalleryItem[] }) {
           </div>
         ) : null}
       </div>
+      <p className="text-14 text-text-muted" aria-live="polite">
+        {resultCount} {resultCount === 1 ? "efecto para explorar" : "efectos para explorar"}
+      </p>
+
+      {items.length > 0 && resultCount === 0 ? (
+        <div className="flex flex-col items-start gap-4 rounded-panel border border-border bg-surface p-8">
+          <h2 className="text-28">Todavía no encontramos ese movimiento.</h2>
+          <p className="text-16 text-text-muted">Prueba con otro nombre, una técnica o un nivel distinto.</p>
+          <Button
+            variant="secundario"
+            onClick={() => {
+              setSearch("");
+              setNivel(null);
+              setApartado(null);
+            }}
+          >
+            Ver todos los efectos
+          </Button>
+        </div>
+      ) : null}
 
       {items.length === 0 ? (
         <div className="flex flex-col gap-2 rounded-card border border-border bg-surface p-6">
@@ -71,7 +117,7 @@ export function AnimationsGallery({ items }: { items: GalleryItem[] }) {
 
       {shown.map((a) => {
         const number = String(APARTADOS.findIndex((x) => x.id === a.id) + 1).padStart(2, "0");
-        const visible = items.filter((i) => i.category === a.id && (nivel === null || i.level === nivel));
+        const visible = matches.filter((i) => i.category === a.id);
         return (
           <section
             key={a.id}
@@ -124,7 +170,8 @@ export function AnimationsGallery({ items }: { items: GalleryItem[] }) {
             {upcoming.map((a) => (
               <li
                 key={a.id}
-                className="flex items-start gap-3 rounded-card border border-dashed border-border p-4"
+                id={a.id}
+                className="flex scroll-mt-24 items-start gap-3 rounded-card border border-dashed border-border p-4"
               >
                 <ApartadoIcon id={a.id} className="mt-1 text-text-muted" />
                 <div className="flex flex-col gap-1">

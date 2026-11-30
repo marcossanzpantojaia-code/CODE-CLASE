@@ -1,0 +1,35 @@
+{
+  "section": "animaciones",
+  "slug": "page-transition-pixels",
+  "title": "Mosaico de píxeles",
+  "summary": "Una rejilla de bloques cubre la página en orden disperso o diagonal y se retira para descubrir la siguiente.",
+  "category": "transiciones",
+  "tech": ["JavaScript", "Web Animations", "CSS Grid"],
+  "difficulty": 2,
+  "performance": "medio",
+  "status": "IMPLEMENTADO",
+  "knowledgeRefs": [
+    "knowledge/transitions/PIX-001-transicion-pixelada.md",
+    "knowledge/transitions/MASK-002-mascaras-svg-de-persianas-y-rejillas.md",
+    "knowledge/transitions/PT-001-transiciones-de-pagina-paralelas.md",
+    "knowledge/accessibility/A11Y-001-reduced-motion.md"
+  ],
+  "usedIn": [],
+  "brandParam": "color",
+  "params": [
+    { "id": "color", "label": "Color del mosaico", "type": "color", "default": "#9d6bff" },
+    { "id": "duration", "label": "Duración de la transición", "type": "range", "min": 0.6, "max": 2, "step": 0.1, "default": 1.2, "unit": "s" },
+    { "id": "columns", "label": "Columnas de píxeles", "type": "range", "min": 6, "max": 16, "step": 1, "default": 10, "unit": "columnas" },
+    { "id": "order", "label": "Orden de los bloques", "type": "select", "options": ["disperso", "diagonal"], "default": "disperso" }
+  ],
+  "tips": [
+    "Genera la rejilla una vez y reconstruye solo al cambiar su tamaño. No cambies el orden de los bloques en cada fotograma.",
+    "Un orden disperso fijo permite repetir exactamente la transición; una diagonal da una dirección clara a la navegación.",
+    "Solapa ligeramente los bloques para evitar costuras de un píxel cuando las celdas tienen tamaños fraccionarios.",
+    "Cambia la página solo cuando todos los bloques la hayan tapado. Durante la salida, el contenido nuevo ya debe estar listo.",
+    "Limita el número de bloques en móvil y ofrece un fundido con movimiento reducido.",
+    "Revisa los cambios rápidos de contraste antes de publicar: muchos bloques pueden producir una sensación de destello."
+  ],
+  "media": {},
+  "createdAt": "2026-11-29"
+}

@@ -1,0 +1,69 @@
+{
+  "section": "animaciones",
+  "slug": "scroll-zoom-parallax",
+  "title": "Zoom parallax de collage",
+  "summary": "Siete fotos forman un collage: al bajar, la central crece hasta llenar la pantalla y las demás se alejan a ritmos distintos.",
+  "category": "scroll",
+  "tech": ["CSS sticky", "JavaScript", "Web Animations"],
+  "difficulty": 2,
+  "performance": "medio",
+  "status": "IMPLEMENTADO",
+  "knowledgeRefs": [
+    "knowledge/scrolltrigger/ZOOM-001-zoom-parallax-sticky.md",
+    "knowledge/accessibility/A11Y-001-reduced-motion.md"
+  ],
+  "usedIn": [],
+  "params": [
+    {
+      "id": "background",
+      "label": "Color del fondo",
+      "type": "color",
+      "default": "#efe8dc"
+    },
+    {
+      "id": "accent",
+      "label": "Color de las fotos de apoyo y del sello",
+      "type": "color",
+      "default": "#a64728"
+    },
+    {
+      "id": "centerSize",
+      "label": "Tamaño inicial de la foto central",
+      "type": "range",
+      "min": 22,
+      "max": 32,
+      "step": 1,
+      "default": 25,
+      "unit": "%"
+    },
+    {
+      "id": "depth",
+      "label": "Intensidad de la dispersión",
+      "type": "range",
+      "min": 0.6,
+      "max": 1.4,
+      "step": 0.1,
+      "default": 1,
+      "unit": "×"
+    },
+    {
+      "id": "name",
+      "label": "Nombre en el collage",
+      "type": "text",
+      "default": "brota café"
+    }
+  ],
+  "brandParam": "accent",
+  "nameParam": "name",
+  "tips": [
+    "Escala la capa de pantalla completa desde su centro, no solo la foto: así las fotos descentradas se alejan solas.",
+    "Con una foto central del 25 % del ancho y del alto, la escala final es 4. Si cambias ese tamaño, recalcula la escala como 100 dividido entre el porcentaje.",
+    "Reparte un único progreso lineal entre las siete capas. Las escalas de referencia son 4, 5, 6, 5, 6, 8 y 9.",
+    "El recorrido de referencia mide 300vh y la escena sticky, 100vh. Evita overflow: hidden en sus ancestros; úsalo dentro de la escena.",
+    "La mayoría de las fotos exteriores desaparece en la primera mitad del recorrido: el final se dedica a entrar en la central.",
+    "Reserva la imagen de mayor resolución para el centro y revisa su nitidez al llenar la pantalla. Escalar siete imágenes grandes puede costar en móvil.",
+    "Con movimiento reducido, conserva el collage quieto y sustituye el zoom por un fundido breve al pulsar Reproducir."
+  ],
+  "media": {},
+  "createdAt": "2026-11-29"
+}

@@ -1,0 +1,52 @@
+[
+  {
+    "family": "Space Grotesk",
+    "weight": 700,
+    "version": "5.3.0",
+    "file": "space-grotesk-latin-700-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5.3.0/files/space-grotesk-latin-700-normal.woff2",
+    "license": "OFL-space-grotesk.txt",
+    "bytes": 12840,
+    "sha256": "35F8AEC56CFD5CBFDB03CC68733A54A0B05BB3617FFCD5FD332BADC0B045CA55"
+  },
+  {
+    "family": "Manrope",
+    "weight": 400,
+    "version": "5.3.0",
+    "file": "manrope-latin-400-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/npm/@fontsource/manrope@5.3.0/files/manrope-latin-400-normal.woff2",
+    "license": "OFL-manrope.txt",
+    "bytes": 14108,
+    "sha256": "849290EF12A2EEB9AF5C11924120D11AA4AE8B435ED3347D7FC8BC240C293CA3"
+  },
+  {
+    "family": "Manrope",
+    "weight": 700,
+    "version": "5.3.0",
+    "file": "manrope-latin-700-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/npm/@fontsource/manrope@5.3.0/files/manrope-latin-700-normal.woff2",
+    "license": "OFL-manrope.txt",
+    "bytes": 14212,
+    "sha256": "D2A12C85A831E4B5DB341767D0347FA3D1361D22A1FCB3E361A16B6C90080F71"
+  },
+  {
+    "family": "Cormorant Garamond",
+    "weight": 600,
+    "version": "5.3.0",
+    "file": "cormorant-garamond-latin-600-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5.3.0/files/cormorant-garamond-latin-600-normal.woff2",
+    "license": "OFL-cormorant-garamond.txt",
+    "bytes": 23396,
+    "sha256": "AE062B6D5AE308E7EDF61B28B07B9984BBB6E961B1F34D9B2C2F4389C33F21EA"
+  },
+  {
+    "family": "IBM Plex Mono",
+    "weight": 500,
+    "version": "5.3.0",
+    "file": "ibm-plex-mono-latin-500-normal.woff2",
+    "source": "https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.3.0/files/ibm-plex-mono-latin-500-normal.woff2",
+    "license": "OFL-ibm-plex-mono.txt",
+    "bytes": 14888,
+    "sha256": "01D285447409C8A588692162439A038B8CBD7871309EE20267B0D2D91C6E8E22"
+  }
+]

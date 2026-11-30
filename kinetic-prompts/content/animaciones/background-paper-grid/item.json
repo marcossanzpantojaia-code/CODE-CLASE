@@ -1,0 +1,66 @@
+{
+  "section": "animaciones",
+  "slug": "background-paper-grid",
+  "title": "Cuadrícula de papel",
+  "summary": "Una cuadrícula plana de papel con un resplandor suave que respira.",
+  "category": "fondos",
+  "tech": [
+    "CSS",
+    "Web Animations"
+  ],
+  "difficulty": 1,
+  "performance": "ligero",
+  "status": "IMPLEMENTADO",
+  "knowledgeRefs": [
+    "knowledge/css/CSS-005-tarjeta-futurista-hud.md",
+    "knowledge/accessibility/A11Y-001-reduced-motion.md"
+  ],
+  "usedIn": [],
+  "params": [
+    {
+      "id": "base",
+      "label": "Color del papel",
+      "type": "color",
+      "default": "#eae5da"
+    },
+    {
+      "id": "color",
+      "label": "Tinta de la cuadrícula",
+      "type": "color",
+      "default": "#607e68"
+    },
+    {
+      "id": "cell",
+      "label": "Tamaño de celda",
+      "type": "range",
+      "min": 20,
+      "max": 76,
+      "step": 2,
+      "unit": "px",
+      "default": 42
+    },
+    {
+      "id": "duration",
+      "label": "Duración del ciclo",
+      "type": "range",
+      "min": 4,
+      "max": 18,
+      "step": 0.5,
+      "unit": "s",
+      "default": 6
+    }
+  ],
+  "brandParam": "color",
+  "tips": [
+    "Construye la trama con dos líneas de un píxel que se repiten en horizontal y vertical.",
+    "Deja fija la cuadrícula. Un halo suave en otro plano cambia de escala y opacidad; los bordes siguen cubiertos.",
+    "Mantén la tinta con baja opacidad para que el texto siga siendo lo primero que se lee.",
+    "En modo de movimiento reducido, muestra una composición quieta y permite un fundido por clic."
+  ],
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  },
+  "createdAt": "2026-11-30"
+}

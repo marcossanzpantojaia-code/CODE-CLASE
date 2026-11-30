@@ -1,0 +1,34 @@
+{
+  "section": "animaciones",
+  "slug": "page-transition-staggered-bands",
+  "title": "Bandas escalonadas",
+  "summary": "Franjas horizontales de color entran con un desfase, cubren el cambio de página y salen por el lado opuesto, juntas o alternando sus direcciones.",
+  "category": "transiciones",
+  "tech": ["JavaScript", "Web Animations", "CSS"],
+  "difficulty": 2,
+  "performance": "ligero",
+  "status": "IMPLEMENTADO",
+  "knowledgeRefs": [
+    "knowledge/transitions/MASK-002-mascaras-svg-de-persianas-y-rejillas.md",
+    "knowledge/transitions/PT-001-transiciones-de-pagina-paralelas.md",
+    "knowledge/accessibility/A11Y-001-reduced-motion.md"
+  ],
+  "usedIn": [],
+  "brandParam": "color",
+  "params": [
+    { "id": "color", "label": "Color de las bandas", "type": "color", "default": "#b5452a" },
+    { "id": "duration", "label": "Duración de la transición", "type": "range", "min": 0.6, "max": 2, "step": 0.1, "default": 1.2, "unit": "s" },
+    { "id": "bands", "label": "Número de bandas", "type": "range", "min": 3, "max": 8, "step": 1, "default": 5, "unit": "bandas" },
+    { "id": "direction", "label": "Entrada de las bandas", "type": "select", "options": ["desde la izquierda", "desde la derecha", "alternadas"], "default": "alternadas" }
+  ],
+  "tips": [
+    "Solapa ligeramente las bandas para evitar líneas entre ellas cuando su altura no sea un número entero de píxeles.",
+    "Espera a que todas las bandas cubran la pantalla antes de cambiar el contenido: la primera en llegar no marca el momento del cambio.",
+    "Usa pocas bandas en móvil para que el escalonado se lea y mantén sus dimensiones fuera del trabajo de cada fotograma.",
+    "Prepara el contenido de destino antes de retirar la cobertura; conserva los enlaces normales si JavaScript falla.",
+    "Con movimiento reducido, sustituye los desplazamientos por un fundido breve y ofrece Reproducir.",
+    "Mueve el foco y anuncia el destino solo tras una acción real de la persona, nunca durante el bucle de la demo."
+  ],
+  "media": {},
+  "createdAt": "2026-11-29"
+}

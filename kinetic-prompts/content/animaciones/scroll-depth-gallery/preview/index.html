@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galería de planos · Kinetic Prompts</title>
+<script>if (new URLSearchParams(location.search).get("modo") === "capa") document.documentElement.classList.add("capa");</script>
+<style>
+  :root { --base: #182523; --color: #d5ab77; --paper: #f1e8d5; font: 16px/1.4 system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--base); color: var(--paper); }
+  .capa, .capa body { background: transparent; }
+  .montaje #escena { min-height: 100svh; }
+  #escena { position: relative; min-height: 100svh; isolation: isolate; padding: clamp(1rem, 4vw, 3.75rem); }
+  .animada:not(.lista):not(.capa) #recorrido { height: 340svh; }
+  .animada:not(.lista) #escena { position: sticky; top: 0; height: 100svh; overflow: clip; display: grid; grid-template-rows: auto 1fr auto; }
+  .ambiente { position: absolute; inset: 0; z-index: -2; background: var(--base); }
+  .ambiente span { position: absolute; inset: 0; opacity: 0; }
+  .ambiente span:nth-child(1) { opacity: 1; background: radial-gradient(ellipse at 64% 34%, #347477, transparent 72%); }
+  .ambiente span:nth-child(2) { background: radial-gradient(ellipse at 46% 54%, #7e402d, transparent 72%); }
+  .ambiente span:nth-child(3) { background: radial-gradient(ellipse at 40% 72%, #34485a, transparent 73%); }
+  header, footer { z-index: 4; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; }
+  h1 { margin: 0; font: 400 clamp(1.6rem, 4.5vw, 4.6rem)/.95 Georgia, serif; letter-spacing: -.055em; overflow-wrap: anywhere; }
+  .etiqueta { display: block; margin-bottom: .4rem; font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; }
+  .mandos { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; }
+  button, summary { min-height: 44px; display: inline-flex; align-items: center; padding: .48rem .75rem; border: 1px solid #f1e8d581; border-radius: 2rem; color: var(--paper); background: #111c1b; font: inherit; font-size: .78rem; cursor: pointer; }
+  :is(button,summary,input):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  button[disabled] { opacity: .45; cursor: default; }
+  button[aria-current] { background: var(--paper); color: #151d18; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .recursos { position: relative; }
+  .archivos { position: absolute; right: 0; top: calc(100% + .4rem); z-index: 5; width: min(18rem, 82vw); display: grid; gap: .7rem; padding: 1rem; border-radius: .7rem; border: 1px solid #f1e8d581; background: #111c1b; font-size: .85rem; }
+  input { width: 100%; font: inherit; }
+  .archivos small { line-height: 1.45; }
+  #planos { min-height: 0; position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; margin-block: 1.4rem; }
+  .animada:not(.lista) #planos { display: grid; place-items: center; perspective: 900px; transform-style: preserve-3d; margin-block: 0; }
+  figure { min-width: 0; margin: 0; color: var(--paper); }
+  .animada:not(.lista) figure { grid-area: 1 / 1; width: min(62vw, 80svh, 52rem); transform-origin: center center; }
+  .foto { display: block; width: 100%; height: auto; aspect-ratio: 1.36; object-fit: cover; object-position: var(--foco,50%) center; background: #5b6960; }
+  figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem; margin-top: .5rem; padding: .35rem .5rem; border-top: 1px solid var(--color); background: #111c1b; font-size: .8rem; }
+  figcaption strong { font: 400 clamp(1.05rem, 2vw, 1.7rem)/1.15 Georgia, serif; overflow-wrap: anywhere; }
+  footer > small { max-width: 32ch; }
+  #reloj { position: fixed; top: -2px; left: -2px; width: 1px; height: 1px; opacity: 0; }
+  .lista #capitulos, .lista #pausa, .capa :is(header,footer,.ambiente,figcaption) { display: none; }
+  .capa #escena { padding: 0; }
+  .capa #planos { width: 100%; }
+  @media(max-width: 540px) {
+    .animada:not(.lista) figure { width: min(72vw, 78svh); }
+    .animada:not(.lista) .foto { aspect-ratio: 1.12; }
+    header { align-items: start; }
+    .archivos { right: auto; left: 0; }
+    footer > small { display: none; }
+    .animada:not(.lista) figcaption span { display: none; }
+  }
+  @media(max-height: 460px) {
+    .animada:not(.lista) figure { width: min(54vw, 87svh); }
+    .animada:not(.lista) figcaption { font-size: .68rem; margin-top: .2rem; padding-top: .2rem; }
+  }
+</style>
+</head>
+<body>
+<main id="recorrido">
+  <section id="escena" aria-labelledby="nombre">
+    <div class="ambiente" aria-hidden="true"><span></span><span></span><span></span></div>
+    <header>
+      <div><span class="etiqueta">Atlas de espacios</span><h1 id="nombre">Tres formas de habitar.</h1></div>
+      <div class="mandos">
+        <button id="lista" type="button" aria-pressed="false">Vista en lista</button>
+        <details class="recursos">
+          <summary>Tus imágenes</summary>
+          <div class="archivos">
+            <label for="imagenes">Elegir hasta tres imágenes</label>
+            <input id="imagenes" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple>
+            <small>Se aplican a esta vista. Al recargar vuelven las muestras.</small>
+            <button type="button" id="restaurar">Restaurar muestras</button>
+            <output id="estado" aria-live="polite"></output>
+          </div>
+        </details>
+      </div>
+    </header>
+    <div id="planos">
+      <figure><img class="foto" src="recursos/marea.webp" alt="Arco de piedra clara al borde de un mar turquesa" width="1440" height="960" decoding="async"><figcaption><strong>Costa</strong><span>Piedra y agua</span></figcaption></figure>
+      <figure><img class="foto" src="recursos/arcilla.webp" alt="Pabellón de arcos de terracota con luz rasante" width="1440" height="960" decoding="async"><figcaption><strong>Arcilla</strong><span>Luz y relieve</span></figcaption></figure>
+      <figure><img class="foto" src="recursos/niebla.webp" alt="Pabellón de piedra junto a un lago bajo la niebla" width="1440" height="960" decoding="async"><figcaption><strong>Niebla</strong><span>Agua y reflejo</span></figcaption></figure>
+    </div>
+    <footer>
+      <small>Desplázate o elige una imagen.</small>
+      <div class="mandos" id="capitulos" role="group" aria-label="Imágenes">
+        <button type="button" data-indice="0" aria-label="Encuadrar Costa" aria-current="true">01</button>
+        <button type="button" data-indice="1" aria-label="Encuadrar Arcilla">02</button>
+        <button type="button" data-indice="2" aria-label="Encuadrar Niebla">03</button>
+      </div>
+      <div class="mandos"><button type="button" id="reproducir">Reproducir</button><button type="button" id="pausa" disabled>Pausar</button></div>
+    </footer>
+  </section>
+</main>
+<i id="reloj" aria-hidden="true"></i>
+<script src="imagenes.js"></script>
+<script src="escena.js"></script>
+</body>
+</html>

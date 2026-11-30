@@ -1,0 +1,78 @@
+{
+  "section": "animaciones",
+  "slug": "background-perspective-grid",
+  "title": "Horizonte infinito",
+  "summary": "Una rejilla luminosa avanza hacia el horizonte con perspectiva CSS, niebla estática y colores configurables.",
+  "category": "fondos",
+  "tech": [
+    "CSS 3D",
+    "Web Animations"
+  ],
+  "difficulty": 2,
+  "performance": "ligero",
+  "status": "IMPLEMENTADO",
+  "knowledgeRefs": [
+    "knowledge/css/CSS-005-tarjeta-futurista-hud.md",
+    "knowledge/threejs/CAM-003-camara-virtual-cinematografica.md",
+    "knowledge/accessibility/A11Y-001-reduced-motion.md"
+  ],
+  "usedIn": [],
+  "params": [
+    {
+      "type": "color",
+      "id": "base",
+      "label": "Color de fondo",
+      "default": "#0d1320"
+    },
+    {
+      "type": "color",
+      "id": "color",
+      "label": "Color de la rejilla",
+      "default": "#4d8daa"
+    },
+    {
+      "type": "color",
+      "id": "glow",
+      "label": "Luz del horizonte",
+      "default": "#5380d0"
+    },
+    {
+      "id": "duration",
+      "default": 10,
+      "type": "range",
+      "unit": "s",
+      "min": 6,
+      "step": 1,
+      "max": 20,
+      "label": "Duración del ciclo"
+    },
+    {
+      "id": "cell",
+      "default": 64,
+      "type": "range",
+      "unit": "px",
+      "min": 32,
+      "step": 8,
+      "max": 96,
+      "label": "Tamaño de las celdas"
+    },
+    {
+      "id": "tilt",
+      "default": 64,
+      "type": "range",
+      "unit": "grados",
+      "min": 50,
+      "step": 1,
+      "max": 75,
+      "label": "Inclinación del plano"
+    }
+  ],
+  "brandParam": "color",
+  "tips": [
+    "Desplaza una capa de líneas con transform en lugar de animar background-position.",
+    "La rejilla recorre exactamente una celda por ciclo para evitar un salto al repetir.",
+    "La perspectiva se reserva al fondo: mantén los textos fuera de ese plano y quietos."
+  ],
+  "media": {},
+  "createdAt": "2026-11-30"
+}

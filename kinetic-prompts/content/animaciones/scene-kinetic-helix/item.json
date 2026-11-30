@@ -1,0 +1,163 @@
+{
+  "section": "animaciones",
+  "slug": "scene-kinetic-helix",
+  "title": "Torre helicoidal",
+  "summary": "Láminas de cantos suaves que se ordenan en una espiral. Su torsión y separación dibujan una escultura en movimiento.",
+  "category": "3d-webgl",
+  "tech": [
+    "WebGL",
+    "Instancias",
+    "Geometría procedural"
+  ],
+  "difficulty": 3,
+  "performance": "medio",
+  "status": "IMPLEMENTADO",
+  "knowledgeRefs": [
+    "knowledge/threejs/INST-001-instancedmesh.md",
+    "knowledge/threejs/CAM-003-camara-virtual-cinematografica.md",
+    "knowledge/threejs/GL-006-webgl-gsap-scroll-una-sola-timeline.md",
+    "knowledge/threejs/CFG-001-configurador-producto-r3f.md",
+    "knowledge/threejs/PBR-001-materiales-pbr-color-y-tono.md",
+    "knowledge/threejs/LIGHT-001-sombras-e-iluminacion-threejs.md",
+    "knowledge/fondos/FONDO-003-olas-de-luz-shader-webgl.md",
+    "knowledge/accessibility/A11Y-001-reduced-motion.md"
+  ],
+  "usedIn": [],
+  "params": [
+    {
+      "id": "base",
+      "label": "Fondo de la escena",
+      "type": "color",
+      "default": "#101c1b"
+    },
+    {
+      "id": "color",
+      "label": "Color principal",
+      "type": "color",
+      "default": "#83b4a5"
+    },
+    {
+      "id": "secondary",
+      "label": "Color secundario",
+      "type": "color",
+      "default": "#dce7dc"
+    },
+    {
+      "id": "duration",
+      "label": "Duración del ciclo",
+      "type": "range",
+      "min": 8,
+      "max": 24,
+      "step": 1,
+      "default": 16,
+      "unit": "s"
+    },
+    {
+      "id": "zoom",
+      "label": "Encuadre",
+      "type": "range",
+      "min": 0.75,
+      "max": 1.25,
+      "step": 0.05,
+      "default": 1,
+      "unit": "×"
+    },
+    {
+      "id": "pose",
+      "label": "Orientación inicial",
+      "type": "range",
+      "min": 0,
+      "max": 360,
+      "step": 5,
+      "default": 0,
+      "unit": "grados"
+    },
+    {
+      "id": "roughness",
+      "label": "Rugosidad",
+      "type": "range",
+      "min": 0.1,
+      "max": 0.8,
+      "step": 0.05,
+      "default": 0.25,
+      "unit": "(0 a 1)"
+    },
+    {
+      "id": "finish",
+      "label": "Acabado",
+      "type": "select",
+      "default": "Metálico",
+      "options": [
+        "Metálico",
+        "Cerámico"
+      ]
+    },
+    {
+      "id": "count",
+      "label": "Número de láminas",
+      "type": "range",
+      "min": 12,
+      "max": 40,
+      "step": 1,
+      "default": 26,
+      "unit": "láminas"
+    },
+    {
+      "id": "width",
+      "label": "Anchura de las láminas",
+      "type": "range",
+      "min": 0.35,
+      "max": 0.8,
+      "step": 0.05,
+      "default": 0.65,
+      "unit": "unidades"
+    },
+    {
+      "id": "height",
+      "label": "Altura de la torre",
+      "type": "range",
+      "min": 1.2,
+      "max": 2.4,
+      "step": 0.1,
+      "default": 1.8,
+      "unit": "unidades"
+    },
+    {
+      "id": "twist",
+      "label": "Torsión de la torre",
+      "type": "range",
+      "min": 90,
+      "max": 540,
+      "step": 15,
+      "default": 270,
+      "unit": "grados"
+    },
+    {
+      "id": "amplitude",
+      "label": "Separación lateral",
+      "type": "range",
+      "min": 0,
+      "max": 0.5,
+      "step": 0.05,
+      "default": 0.15,
+      "unit": "unidades"
+    },
+    {
+      "id": "name",
+      "label": "Titular de ejemplo",
+      "type": "text",
+      "default": "Ideas que toman altura."
+    }
+  ],
+  "brandParam": "color",
+  "nameParam": "name",
+  "tips": [
+    "Elige una escena que acompañe tu contenido; el titular de muestra no define el sector de tu web.",
+    "Reutilizar una geometría reduce llamadas, pero el coste sigue dependiendo de láminas × vértices.",
+    "Conserva mesetas y un encuadre fijo para poder leer el volumen y el texto.",
+    "Con movimiento reducido, mantén la escena quieta y ofrece un fundido breve al pulsar Reproducir.",
+    "Mide en móvil real antes de aumentar la densidad; un presupuesto de píxeles no garantiza FPS."
+  ],
+  "media": {},
+  "createdAt": "2026-11-30"
+}

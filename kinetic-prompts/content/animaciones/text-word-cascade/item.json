@@ -1,0 +1,74 @@
+{
+  "section": "animaciones",
+  "slug": "text-word-cascade",
+  "title": "Cascada de palabras",
+  "summary": "Las palabras aparecen en secuencia con un ascenso corto y quedan alineadas al terminar.",
+  "category": "texto",
+  "tech": [
+    "CSS",
+    "Web Animations",
+    "JavaScript"
+  ],
+  "difficulty": 2,
+  "performance": "ligero",
+  "status": "IMPLEMENTADO",
+  "knowledgeRefs": [
+    "knowledge/animations/TXT-001-splittext.md",
+    "knowledge/accessibility/A11Y-001-reduced-motion.md"
+  ],
+  "usedIn": [],
+  "params": [
+    {
+      "id": "color",
+      "label": "Color del titular",
+      "type": "color",
+      "default": "#3d2b28"
+    },
+    {
+      "id": "background",
+      "label": "Fondo de la muestra",
+      "type": "color",
+      "default": "#deceb8"
+    },
+    {
+      "id": "name",
+      "label": "Titular",
+      "type": "text",
+      "default": "Cada palabra tiene peso."
+    },
+    {
+      "id": "duration",
+      "label": "Duración por palabra",
+      "type": "range",
+      "min": 0.35,
+      "max": 1,
+      "step": 0.01,
+      "unit": "s",
+      "default": 0.52
+    },
+    {
+      "id": "stagger",
+      "label": "Desfase entre palabras",
+      "type": "range",
+      "min": 0.04,
+      "max": 0.22,
+      "step": 0.01,
+      "unit": "s",
+      "default": 0.12
+    }
+  ],
+  "brandParam": "color",
+  "nameParam": "name",
+  "tips": [
+    "Separa palabras con nodos de texto seguros. El titular conserva un nombre accesible con la frase completa.",
+    "Deja que las palabras se distribuyan por el ancho disponible con espacios reales.",
+    "Limita la secuencia a las primeras doce palabras; las siguientes entran juntas.",
+    "En modo de movimiento reducido, muestra una composición quieta y permite un fundido por clic."
+  ],
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  },
+  "createdAt": "2026-11-30"
+}

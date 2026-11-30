@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Obturador de diafragma · Kinetic Prompts</title>
+<script>if (new URLSearchParams(location.search).get("modo") === "capa") document.documentElement.classList.add("capa");</script>
+<style>
+  :root { --color: #244d43; --paper: #eee8db; --ink: #272923; font: 16px/1.4 system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body { background: var(--paper); color: var(--ink); }
+  .pagina { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr auto; gap: 1rem; padding: clamp(1rem, 4vw, 4rem); overflow: auto; }
+  .pagina[hidden] { display: none; }
+  .pagina + .pagina { background: #182e28; color: #e9e4cb; }
+  header, footer { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+  .marca { font-weight: 800; font-size: 1.25rem; }
+  nav { display: flex; gap: .25rem; }
+  a, button { display: inline-flex; align-items: center; min-height: 44px; padding: .35rem .7rem; border-radius: 1.5rem; color: inherit; font: inherit; }
+  a { text-decoration: none; }
+  a[aria-current] { text-decoration: underline; text-underline-offset: .35em; }
+  :is(a,button):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .hero { align-self: center; display: grid; gap: 1rem; }
+  .detalle { font-size: .77rem; letter-spacing: .15em; text-transform: uppercase; }
+  h1 { margin: 0; font: 400 clamp(3rem, 10vw, 10rem)/.93 Georgia, serif; letter-spacing: -.075em; }
+  h1:focus { outline: none; }
+  .banda { width: min(84%, 70rem); height: 1px; background: currentColor; opacity: .45; }
+  footer { font-size: .8rem; margin-bottom: 3.25rem; }
+  #cobertura { position: fixed; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+  #sello { position: absolute; inset: 0; background: var(--color); opacity: 0; }
+  #iris { position: absolute; width: 225vmax; height: 225vmax; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .brazo, .hoja, .costura { position: absolute; inset: 0; }
+  .brazo { transform: rotate(var(--angulo)); }
+  .hoja {
+    clip-path: polygon(46% 0, 100% 0, 100% 100%, 55% 100%);
+    background: color-mix(in srgb, var(--color), #091511 var(--sombra));
+    transform: translateX(48%) rotate(-16deg);
+  }
+  .costura { clip-path: polygon(46% 0, 46.25% 0, 55.25% 100%, 55% 100%); background: #ffffff3b; }
+  #iris[hidden], .capa .pagina, .capa .controles { display: none; }
+  .capa body { background: transparent; }
+  .controles { display: flex; gap: .35rem; position: fixed; z-index: 3; right: .75rem; bottom: .75rem; }
+  button { background: var(--paper); color: var(--ink); border: 1px solid var(--ink); cursor: pointer; font-size: .82rem; }
+  button:disabled { opacity: .52; cursor: default; }
+  #reloj { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  @media(max-height: 420px) { .pagina { padding: .85rem; } h1 { font-size: clamp(2rem, 7vw, 4.5rem); } footer { visibility: hidden; } }
+</style>
+</head>
+<body>
+<section class="pagina" aria-labelledby="inicio">
+  <header><span class="marca">alba</span><nav aria-label="Principal"><a href="#inicio" aria-current="page">Inicio</a><a href="#proyectos">Proyectos</a></nav></header>
+  <div class="hero"><span class="detalle">Estudio Alba · diseño de interiores</span><h1 id="inicio" tabindex="-1">Espacios<br>que respiran.</h1><div class="banda" aria-hidden="true"></div></div>
+  <footer><span>Estudio independiente</span><span>Inicio</span></footer>
+</section>
+<section class="pagina" aria-labelledby="proyectos" hidden inert>
+  <header><span class="marca">alba</span><nav aria-label="Principal"><a href="#inicio">Inicio</a><a href="#proyectos" aria-current="page">Proyectos</a></nav></header>
+  <div class="hero"><span class="detalle">Colección de espacios</span><h1 id="proyectos" tabindex="-1">Proyectos.</h1><div class="banda" aria-hidden="true"></div></div>
+  <footer><span>Estudio independiente</span><span>Selección de proyectos</span></footer>
+</section>
+<div id="cobertura" aria-hidden="true"><div id="sello"></div><div id="iris"></div></div>
+<div class="controles"><button type="button" id="reproducir">Reproducir</button><button type="button" id="pausa" disabled>Pausar</button></div>
+<i id="reloj" aria-hidden="true"></i>
+<script src="escena.js"></script>
+</body>
+</html>

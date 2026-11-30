@@ -131,22 +131,25 @@ Los dos apartados están conectados. Cada web enumera las animaciones que usa, c
 
 ## Dirección estética
 
-La dirección es una «sala de proyección»: fondo oscuro y sobrio, la interfaz en segundo plano y los efectos como protagonistas. Todo el color y el movimiento llamativo lo ponen las vistas previas; la interfaz solo acompaña.
+*(Cambio del 2026-11-30, a petición del usuario, hecho con Codex e integrado por Claude: «cambia toda la estética» y portada con menú lateral según su captura. Sustituye a la «sala de proyección» oscura con acento morado del 2026-11-28.)*
 
-### Color (tema oscuro por defecto)
+La dirección es un estudio claro: página blanca, tinta casi negra y un acento bronce. Las demos se enseñan dentro de marcos oscuros (`--stage`), así que el color y el movimiento llamativo los siguen poniendo las vistas previas; la interfaz solo acompaña.
+
+### Color (tema claro)
 
 | Token | Valor | Uso |
 |---|---|---|
-| `--bg` | `#0E0F12` | Fondo de la página (grafito, no negro puro) |
-| `--surface` | `#16181D` | Tarjetas, paneles |
-| `--surface-2` | `#1F2229` | Bloque del prompt, inputs, menús |
-| `--border` | `#2A2E37` | Bordes de 1 px |
-| `--text` | `#ECEDEF` | Texto principal |
-| `--text-muted` | `#9095A0` | Texto secundario, metadatos |
-| `--accent` | `#9D6BFF` | Un único acento: botón Copiar, enlaces activos, foco. Morado desde el 2026-11-28, a petición del usuario (antes `#FF6B3D`, naranja). Texto `--bg` encima: 5,5:1 |
-| `--success` | `#3DD68C` | «Copiado», estado VALIDADO |
-| `--warning` | `#F5B841` | Límite de copias cerca |
-| `--danger` | `#F2555A` | Errores |
+| `--bg` | `#FFFFFF` | Fondo de la página |
+| `--surface` | `#FFFFFF` | Tarjetas, paneles (se separan por borde) |
+| `--surface-2` | `#F0F1EF` | Bloque del prompt, inputs, menús |
+| `--border` | `#DEDFE2` | Bordes de 1 px |
+| `--text` | `#20251F` | Texto principal |
+| `--text-muted` | `#62695F` | Texto secundario, metadatos |
+| `--accent` | `#87653E` | Un único acento (bronce): botón Copiar, enlaces activos, foco. Texto `--bg` (blanco) encima: 5,3:1 |
+| `--success` | `#197B50` | «Copiado», estado VALIDADO |
+| `--warning` | `#96620B` | Límite de copias cerca |
+| `--danger` | `#C3344A` | Errores |
+| `--stage` · `--on-stage` · `--stage-muted` | `#191724` · `#F7F5FC` · `#BDB7CE` | Marcos oscuros de las demos y su texto |
 
 El acento solo aparece en lo que se puede pulsar o en lo activo. Nunca se usa en fondos grandes ni degradados.
 
@@ -162,7 +165,7 @@ El acento solo aparece en lo que se puede pulsar o en lo activo. Nunca se usa en
 ### Espaciado, forma y rejilla
 
 - **Espaciado** en múltiplos de 4 px: 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 · 96.
-- **Radios:** 6 px en chips y botones, 12 px en tarjetas, 20 px en paneles grandes.
+- **Radios:** 12 px en chips y botones, 20 px en tarjetas, 28 px en paneles grandes (2026-11-30).
 - **Rejilla:** ancho máximo 1440 px; márgenes laterales de 24 px en escritorio y 16 px en móvil.
 - **Galería:**
   - 4 columnas por encima de 1280 px.

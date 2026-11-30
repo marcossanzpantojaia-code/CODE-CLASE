@@ -26,6 +26,7 @@ export function PreviewFrame({
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [initial] = useState(search); // la dirección no cambia: los cambios llegan por mensaje
+  const path = new URLSearchParams(initial).get("revision") === "1" ? "/revision/vista" : "/crear/vista";
   const latest = useRef(search);
 
   const post = (value: string) =>
@@ -44,7 +45,7 @@ export function PreviewFrame({
   return (
     <iframe
       ref={frame}
-      src={`/crear/vista?${initial}`}
+      src={`${path}?${initial}`}
       title={title}
       // Mientras carga, el documento inicial del marco es claro: con el mismo esquema no se pinta en blanco.
       className={cn("scheme-light", className)}

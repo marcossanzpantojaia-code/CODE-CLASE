@@ -1,0 +1,77 @@
+{
+  "section": "animaciones",
+  "slug": "background-silk-aurora",
+  "title": "Aurora de seda",
+  "summary": "Cuatro cintas suaves de luz se cruzan sobre un fondo oscuro, sin vídeo ni desenfoque animado.",
+  "category": "fondos",
+  "tech": [
+    "CSS",
+    "Web Animations"
+  ],
+  "difficulty": 2,
+  "performance": "ligero",
+  "status": "IMPLEMENTADO",
+  "knowledgeRefs": [
+    "knowledge/fondos/FONDO-001-manchas-de-color-en-movimiento-css.md",
+    "knowledge/accessibility/A11Y-001-reduced-motion.md"
+  ],
+  "usedIn": [],
+  "params": [
+    {
+      "type": "color",
+      "id": "base",
+      "label": "Color de fondo",
+      "default": "#0b1022"
+    },
+    {
+      "type": "color",
+      "id": "color",
+      "label": "Luz principal",
+      "default": "#a98aff"
+    },
+    {
+      "type": "color",
+      "id": "secondary",
+      "label": "Luz secundaria",
+      "default": "#2caaa8"
+    },
+    {
+      "id": "duration",
+      "default": 14,
+      "type": "range",
+      "unit": "s",
+      "min": 6,
+      "step": 1,
+      "max": 24,
+      "label": "Duración del ciclo"
+    },
+    {
+      "id": "intensity",
+      "default": 0.65,
+      "type": "range",
+      "unit": "(0 a 1)",
+      "min": 0.2,
+      "step": 0.05,
+      "max": 0.9,
+      "label": "Intensidad"
+    },
+    {
+      "id": "spread",
+      "default": 1,
+      "type": "range",
+      "unit": "×",
+      "min": 0.3,
+      "step": 0.1,
+      "max": 1.4,
+      "label": "Amplitud"
+    }
+  ],
+  "brandParam": "color",
+  "tips": [
+    "El difuminado está en el degradado: las cintas solo cambian transform y opacity.",
+    "Reserva una zona tranquila para el texto y revisa el contraste cuando pase la luz más clara.",
+    "Usa ciclos largos y conserva el control de pausa; con movimiento reducido, la escena queda quieta."
+  ],
+  "media": {},
+  "createdAt": "2026-11-30"
+}

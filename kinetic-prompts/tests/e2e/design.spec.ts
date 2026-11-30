@@ -130,7 +130,7 @@ test.describe("/design", () => {
       const style = getComputedStyle(el);
       return { width: style.outlineWidth, style: style.outlineStyle, color: style.outlineColor };
     });
-    expect(outline).toEqual({ width: "2px", style: "solid", color: "rgb(157, 107, 255)" }); // --accent #9d6bff
+    expect(outline).toEqual({ width: "2px", style: "solid", color: "rgb(135, 101, 62)" }); // --accent #87653e
   });
 
   test("con movimiento reducido las transiciones pasan a 100 ms y sin desplazamientos", async ({

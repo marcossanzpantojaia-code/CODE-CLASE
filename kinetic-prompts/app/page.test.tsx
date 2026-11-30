@@ -6,14 +6,19 @@ import { APARTADOS } from "@/lib/apartados";
 
 import Home from "./page";
 
-test("el inicio presenta la app, enlaza la galería y muestra todos los apartados", () => {
+test("el inicio presenta la app, enlaza la galería y el constructor y muestra todos los apartados", () => {
   render(
     <UIProviders>
       <Home />
     </UIProviders>,
   );
-  expect(screen.getByRole("heading", { level: 1, name: /Elige el efecto/ })).toBeDefined();
-  expect(screen.getByRole("link", { name: /Kinetic Prompts/ })).toBeDefined();
-  expect(screen.getByRole("link", { name: /Ver animaciones/ })).toBeDefined();
+  expect(screen.getByRole("heading", { level: 1, name: "KINETIC PROMPTS." })).toBeDefined();
+  expect(screen.getAllByRole("link", { name: /Kinetic Prompts/ }).length).toBeGreaterThan(0);
+  expect(screen.getByRole("link", { name: /Crear mi web/ }).getAttribute("href")).toBe("/crear");
+  expect(
+    screen
+      .getAllByRole("link", { name: /biblioteca/i })
+      .some((a) => a.getAttribute("href") === "/animaciones"),
+  ).toBe(true);
   for (const a of APARTADOS) expect(screen.getAllByText(a.label).length).toBeGreaterThan(0);
 });

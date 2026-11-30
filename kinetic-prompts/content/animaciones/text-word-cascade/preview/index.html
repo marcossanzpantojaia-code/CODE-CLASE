@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cascada de palabras · Kinetic Prompts</title>
+<script>
+(() => {
+  const query = new URLSearchParams(location.search);
+  if (query.get("modo") !== "capa") return;
+  const root = document.documentElement;
+  root.classList.add("capa");
+  const pair = query.get("pareja");
+  if (!pair) return;
+  const creative = [
+    "Space Grotesk + Manrope", "Manrope + Manrope",
+    "Cormorant Garamond + Manrope", "IBM Plex Mono + Manrope",
+  ];
+  const standard = [
+    "Libre Franklin + Libre Baskerville", "Alegreya + Alegreya Sans",
+    "DM Serif Display + DM Sans", "Fuentes del sistema",
+  ];
+  if (!creative.includes(pair) && !standard.includes(pair)) return;
+  root.dataset.pareja = pair;
+  const font = document.createElement("link");
+  font.rel = "stylesheet";
+  const family = creative.includes(pair) ? "typography-creative-pairs" : "typography-pairs";
+  font.href = "../../" + family + "/preview/fuentes/fuentes.css";
+  document.head.append(font);
+})();
+</script>
+<style>
+* { box-sizing: border-box; }
+:root { --base: #deceb8; --background: #deceb8; --color: #3d2b28; --ink: #3d2b28; --cell: 42px; }
+html, body { margin: 0; font-family: system-ui, sans-serif; }
+body { background: var(--background); color: var(--color); }
+#escena { position: relative; isolation: isolate; display: grid; min-height: 100svh; overflow: hidden; }
+.decorado { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+#efecto { position: absolute; }
+.muestra { min-width: 0; display: grid; grid-template-rows: auto 1fr auto; gap: clamp(.8rem, 3vh, 2.4rem); padding: clamp(1rem, 5.2vw, 5rem); }
+header, footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+header { font-size: .76rem; letter-spacing: .13em; text-transform: uppercase; }
+header span { padding: .45rem .7rem; border: 1px solid currentColor; border-radius: 2rem; }
+.composicion { align-self: center; justify-self: start; max-width: 100%; padding: clamp(.9rem, 2.5vw, 2.1rem); }
+h1 { margin: 0; line-height: 1.01; letter-spacing: -.055em; overflow-wrap: anywhere; }
+p { max-width: 35ch; margin: .9rem 0 0; line-height: 1.45; }
+.controles { display: flex; flex-wrap: wrap; gap: .5rem; }
+footer { font-size: .86rem; }
+button { min-height: 44px; padding: 0 .9rem; color: inherit; background: var(--background); border: 1px solid currentColor; border-radius: 2rem; font: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+button:disabled { opacity: .5; cursor: default; }
+#reloj { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+h1 { max-width: 13ch; font-weight: 760; font-size: clamp(2.75rem, 9vw, 7.6rem); }
+.palabra { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+.composicion { border-top: 1px solid currentColor; border-bottom: 1px solid currentColor; }
+h1.largo { font-size: clamp(1.75rem, 5.5vw, 4.6rem); }
+@media (max-height: 420px) {
+  .muestra { gap: .55rem; padding: 1rem; }
+  h1 { font-size: clamp(1.8rem, 5.1vw, 3.6rem); }
+  .composicion p, footer > span { display: none; }
+}
+.capa, .capa body { background: transparent; }
+.capa #escena { min-height: 100svh; }
+.capa .muestra { display: flex; align-items: end; padding: 0; }
+.capa header, .capa footer, .capa .decorado, .capa .composicion p { display: none; }
+.capa .composicion { align-self: end; width: 100%; padding: 0; border: 0; }
+.capa h1 { max-width: 100%; font: var(--peso-titulos, 700) clamp(1.5rem, 7vw, 4.85rem)/1.05 var(--fuente-titulos, system-ui, sans-serif); }
+.capa h1.largo { font-size: clamp(1rem, 4.25vw, 3.25rem); }
+</style>
+</head>
+<body>
+<main id="escena">
+  <div class="decorado" aria-hidden="true"></div>
+  <div class="muestra">
+    <header><span>Kinetic · Biblioteca</span><span>Ritmo tipográfico</span></header>
+    <div class="composicion">
+      <h1 id="titular">Cada palabra tiene peso.</h1>
+      <p>Un revelado editorial pensado para titulares cortos con personalidad.</p>
+    </div>
+    <footer>
+      <span>Cascada de palabras</span>
+      <div class="controles">
+        <button id="reproducir" type="button">Reproducir</button>
+        <button id="pausa" type="button" disabled>Pausar</button>
+      </div>
+    </footer>
+  </div>
+</main>
+<div id="reloj" aria-hidden="true"></div>
+<script type="application/json" id="ajustes">{"kind":"words","sample":"Cada palabra tiene peso.","params":[{"id":"color","type":"color","value":"#3d2b28"},{"id":"background","type":"color","value":"#deceb8"},{"id":"name","type":"text","value":"Cada palabra tiene peso."},{"id":"duration","type":"range","value":0.52,"min":0.35,"max":1},{"id":"stagger","type":"range","value":0.12,"min":0.04,"max":0.22}]}</script>
+<script src="reloj.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "section": "animaciones",
+  "slug": "typography-creative-pairs",
+  "title": "Tipografías con carácter",
+  "summary": "Cuatro direcciones nuevas para tu texto: geométrica, limpia, literaria y técnica, con fuentes locales y una entrada suave.",
+  "category": "tipografia",
+  "tech": ["CSS", "Fuentes web (WOFF2)", "Web Animations"],
+  "difficulty": 1,
+  "performance": "ligero",
+  "status": "IMPLEMENTADO",
+  "knowledgeRefs": ["knowledge/frontend/TYPE-003-parejas-tipograficas.md", "knowledge/frontend/TYPE-001-tipografia-web.md", "knowledge/accessibility/A11Y-001-reduced-motion.md"],
+  "usedIn": [],
+  "params": [
+    { "id": "pair", "label": "Pareja", "type": "select", "options": ["Space Grotesk + Manrope", "Manrope + Manrope", "Cormorant Garamond + Manrope", "IBM Plex Mono + Manrope"], "default": "Space Grotesk + Manrope" },
+    { "id": "textColor", "label": "Color del texto", "type": "color", "default": "#23251f" },
+    { "id": "background", "label": "Color de fondo", "type": "color", "default": "#f4f0e8" },
+    { "id": "accent", "label": "Color de acento", "type": "color", "default": "#87653e" },
+    { "id": "scale", "label": "Tamaño del titular", "type": "range", "min": 2, "max": 4.5, "step": 0.25, "default": 3.5, "unit": "× el texto" },
+    { "id": "duration", "label": "Duración del ciclo", "type": "range", "min": 3, "max": 8, "step": 0.5, "default": 5, "unit": "s" },
+    { "id": "name", "label": "Titular de ejemplo", "type": "text", "default": "Ideas con carácter." }
+  ],
+  "brandParam": "accent",
+  "nameParam": "name",
+  "tips": [
+    "Una sola familia puede bastar: Manrope separa titular y texto mediante tamaño y peso, sin mezclar más fuentes.",
+    "Si eliges una letra expresiva para el titular, acompáñala con una fuente sobria para los párrafos.",
+    "Asigna siempre el mismo papel a cada familia y cambia de fuente entre bloques, no dentro de una frase.",
+    "Carga solo los pesos que utilizas y comprueba con tu texto real las eñes, los acentos y los signos de apertura.",
+    "Las fuentes se sirven desde tu web; conserva sus licencias y evita cargar todas las parejas en una página que solo usa una.",
+    "El tamaño utiliza rem y unidades del contenedor. Comprueba el zoom y el encaje de los titulares largos en móvil."
+  ],
+  "media": {},
+  "createdAt": "2026-11-30"
+}

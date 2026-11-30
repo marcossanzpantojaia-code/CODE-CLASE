@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revelado editorial · Kinetic Prompts</title>
+<script>if (new URLSearchParams(location.search).get("modo") === "capa") document.documentElement.classList.add("capa");</script>
+<style>
+  :root { --base: #212620; --color: #d8b488; --ink: #f1e3c8; --focus: 50%; font: 16px/1.35 system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body { background: var(--base); color: var(--ink); }
+  #escena { position: relative; display: grid; gap: .85rem; grid-template-rows: auto 1fr auto; min-height: 100svh; padding: clamp(1rem, 4vw, 3rem); }
+  header, footer { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
+  footer { justify-content: flex-end; }
+  header a, header span { color: inherit; font-size: .76rem; letter-spacing: .13em; text-transform: uppercase; }
+  .composicion { display: grid; position: relative; align-self: center; grid-template-columns: minmax(0, .74fr) minmax(0, 1.5fr); align-items: center; }
+  .texto { z-index: 1; padding: .8rem 0; }
+  .indice { display: block; margin-bottom: .75rem; text-transform: uppercase; letter-spacing: .18em; font-size: .72rem; }
+  #titular { margin: 0; max-width: 10ch; overflow-wrap: anywhere; font: 400 clamp(2.55rem, 6.8vw, 7.75rem)/.92 Georgia, serif; letter-spacing: -.065em; }
+  #titular.largo { font-size: clamp(2rem, 4.8vw, 5.1rem); }
+  .subtitulo { margin: 1rem 0 0; max-width: 24ch; opacity: .86; font-size: .86rem; }
+  figure { min-width: 0; width: 100%; max-width: calc(64svh * 1.35); justify-self: end; margin: 0; }
+  .marco { position: relative; aspect-ratio: 1.35; overflow: clip; background: #895a47; }
+  #imagen { width: 100%; height: 100%; object-fit: cover; object-position: var(--focus) center; display: block; }
+  #matte, #borde { position: absolute; inset: 0; pointer-events: none; transform: translateY(-103%); }
+  #matte { background: var(--base); }
+  #borde { background: var(--color); }
+  figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .35rem; padding-top: .45rem; border-top: 1px solid var(--color); font-size: .75rem; }
+  button, summary { min-height: 44px; display: inline-flex; align-items: center; padding: .4rem .75rem; border: 1px solid var(--ink); border-radius: 2rem; color: var(--ink); background: var(--base); font: inherit; font-size: .78rem; cursor: pointer; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  :is(summary,button,input):focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  button:disabled { opacity: .46; cursor: default; }
+  .mandos { display: flex; flex-wrap: wrap; gap: .35rem; }
+  details { position: relative; }
+  .archivos { position: absolute; right: 0; top: calc(100% + .4rem); z-index: 5; width: min(17rem, 80vw); background: var(--base); border: 1px solid var(--ink); display: grid; gap: .5rem; padding: 1rem; border-radius: .65rem; font-size: .8rem; }
+  input { width: 100%; font: inherit; }
+  #reloj { position: fixed; width: 1px; height: 1px; left: -2px; top: -2px; opacity: 0; }
+  .capa body { background: transparent; }
+  .capa #escena { display: block; padding: 0; }
+  .capa .composicion { display: block; }
+  .capa figure { max-width: none; }
+  .capa :is(header,footer,.texto,figcaption) { display: none; }
+  .capa .marco { height: 100svh; }
+  @media(max-width: 600px) {
+    .composicion { grid-template-columns: 1fr; gap: .8rem; }
+    .texto { padding: .3rem 0; }
+    #titular { max-width: 12ch; }
+    .subtitulo { margin-top: .55rem; }
+  }
+  @media(max-height: 445px) {
+    #escena { padding: .9rem; gap: .4rem; }
+    .subtitulo { display: none; }
+    #titular { font-size: clamp(2rem, 6vw, 3.8rem); }
+    .marco { max-height: 54svh; }
+    .capa .marco { max-height: none; }
+  }
+</style>
+</head>
+<body>
+<main id="escena" aria-labelledby="titular">
+  <header>
+    <span>Archivo de formas</span>
+    <details>
+      <summary>Tu imagen</summary>
+      <div class="archivos">
+        <label for="archivo">Elegir imagen</label>
+        <input id="archivo" type="file" accept="image/jpeg,image/png,image/webp,image/avif">
+        <small>Se aplica a esta vista.</small>
+        <button type="button" id="restaurar">Restaurar muestra</button>
+        <output id="estado" aria-live="polite"></output>
+      </div>
+    </details>
+  </header>
+  <div class="composicion">
+    <div class="texto">
+      <span class="indice">Portada editorial</span>
+      <h1 id="titular">Materia y luz.</h1>
+      <p class="subtitulo">Un plano se retira y deja que la imagen ocupe el centro.</p>
+    </div>
+    <figure>
+      <div class="marco">
+        <img id="imagen" src="recursos/arcilla.webp" alt="Arcos de terracota iluminados de lado" width="1440" height="960" decoding="async">
+        <div id="borde" aria-hidden="true"></div><div id="matte" aria-hidden="true"></div>
+      </div>
+      <figcaption><span>Revelado editorial</span><span id="detalle">Luz rasante</span></figcaption>
+    </figure>
+  </div>
+  <footer><div class="mandos"><button type="button" id="reproducir">Reproducir</button><button type="button" id="pausa" disabled>Pausar</button></div></footer>
+</main>
+<i id="reloj" aria-hidden="true"></i>
+<script src="imagenes.js"></script>
+<script src="escena.js"></script>
+</body>
+</html>

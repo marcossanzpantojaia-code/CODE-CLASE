@@ -1,0 +1,95 @@
+{
+  "section": "animaciones",
+  "slug": "scene-sculptural-torus",
+  "title": "Anillo escultórico 3D",
+  "summary": "Un anillo con volumen real gira con reflejos metálicos estilizados; puedes cambiar color, grosor, deformación y rugosidad.",
+  "category": "3d-webgl",
+  "tech": [
+    "WebGL",
+    "GLSL",
+    "Geometría procedural"
+  ],
+  "difficulty": 3,
+  "performance": "medio",
+  "status": "IMPLEMENTADO",
+  "knowledgeRefs": [
+    "knowledge/fondos/FONDO-003-olas-de-luz-shader-webgl.md",
+    "knowledge/threejs/CAM-003-camara-virtual-cinematografica.md",
+    "knowledge/threejs/GL-006-webgl-gsap-scroll-una-sola-timeline.md",
+    "knowledge/threejs/PBR-001-materiales-pbr-color-y-tono.md",
+    "knowledge/animations/DEPTH-001-capas-sandwich-tipografia-objeto.md",
+    "knowledge/accessibility/A11Y-001-reduced-motion.md"
+  ],
+  "usedIn": [],
+  "params": [
+    {
+      "type": "color",
+      "id": "base",
+      "label": "Fondo de la escena",
+      "default": "#10121a"
+    },
+    {
+      "type": "color",
+      "id": "color",
+      "label": "Color del anillo",
+      "default": "#baa3ed"
+    },
+    {
+      "id": "duration",
+      "default": 12,
+      "type": "range",
+      "unit": "s",
+      "min": 6,
+      "step": 1,
+      "max": 20,
+      "label": "Duración del giro"
+    },
+    {
+      "id": "thickness",
+      "default": 0.25,
+      "type": "range",
+      "unit": "unidades",
+      "min": 0.16,
+      "step": 0.01,
+      "max": 0.34,
+      "label": "Grosor del anillo"
+    },
+    {
+      "id": "roughness",
+      "default": 0.28,
+      "type": "range",
+      "unit": "(0 a 1)",
+      "min": 0.1,
+      "step": 0.02,
+      "max": 0.8,
+      "label": "Rugosidad"
+    },
+    {
+      "id": "warp",
+      "default": 0.55,
+      "type": "range",
+      "unit": "(0 a 1)",
+      "min": 0,
+      "step": 0.05,
+      "max": 1,
+      "label": "Deformación"
+    },
+    {
+      "type": "text",
+      "id": "name",
+      "label": "Titular de ejemplo",
+      "default": "Ideas con volumen."
+    }
+  ],
+  "brandParam": "color",
+  "tips": [
+    "El volumen se calcula en 3D: no es una imagen girada ni un vídeo. Usa una sola escena y un reloj para el movimiento.",
+    "La resolución del canvas tiene un tope; una pantalla grande no debe multiplicar el coste sin límite.",
+    "El acabado metálico es una iluminación estilizada, no una simulación física completa de materiales.",
+    "Mantén el texto legible y el objeto fuera de las palabras clave, especialmente en móvil.",
+    "Sin WebGL se muestra una ilustración estática, y con movimiento reducido se conserva un encuadre fijo."
+  ],
+  "media": {},
+  "createdAt": "2026-11-30",
+  "nameParam": "name"
+}

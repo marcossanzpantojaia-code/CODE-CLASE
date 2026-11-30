@@ -1,0 +1,114 @@
+{
+  "section": "animaciones",
+  "slug": "micro-spotlight-card",
+  "title": "Tarjeta con foco de luz",
+  "summary": "Un foco acompaña al puntero sobre una tarjeta e ilumina su borde. El contenido y la acción se pueden sustituir por los de cualquier proyecto.",
+  "category": "microinteracciones",
+  "tech": [
+    "CSS",
+    "Web Animations",
+    "JavaScript"
+  ],
+  "difficulty": 2,
+  "performance": "ligero",
+  "status": "IMPLEMENTADO",
+  "knowledgeRefs": [
+    "knowledge/interactions/HOV-004-spotlight-tarjetas.md",
+    "knowledge/ux/UX-001-duracion-y-easing.md",
+    "knowledge/accessibility/A11Y-001-reduced-motion.md",
+    "knowledge/accessibility/A11Y-003-contraste-y-tamano-de-objetivo.md"
+  ],
+  "usedIn": [],
+  "params": [
+    {
+      "id": "base",
+      "label": "Fondo de la muestra",
+      "type": "color",
+      "default": "#f1eee8"
+    },
+    {
+      "id": "surface",
+      "label": "Superficie del elemento",
+      "type": "color",
+      "default": "#1c2824"
+    },
+    {
+      "id": "color",
+      "label": "Color del efecto",
+      "type": "color",
+      "default": "#a4c5ae"
+    },
+    {
+      "id": "ink",
+      "label": "Texto de la muestra",
+      "type": "color",
+      "default": "#222820"
+    },
+    {
+      "id": "name",
+      "label": "Titular de la muestra",
+      "type": "text",
+      "default": "Cada detalle cuenta."
+    },
+    {
+      "id": "label",
+      "label": "Texto de la acción",
+      "type": "text",
+      "default": "Descubrir"
+    },
+    {
+      "id": "duration",
+      "label": "Tiempo de respuesta",
+      "type": "range",
+      "min": 0.12,
+      "max": 0.4,
+      "step": 0.02,
+      "default": 0.28,
+      "unit": "s"
+    },
+    {
+      "id": "cardTitle",
+      "label": "Título de la tarjeta",
+      "type": "text",
+      "default": "Tu siguiente paso"
+    },
+    {
+      "id": "description",
+      "label": "Descripción de la tarjeta",
+      "type": "text",
+      "default": "Un espacio para presentar lo que haces."
+    },
+    {
+      "id": "radius",
+      "label": "Radio del foco",
+      "type": "range",
+      "min": 80,
+      "max": 240,
+      "step": 10,
+      "default": 150,
+      "unit": "px CSS"
+    },
+    {
+      "id": "intensity",
+      "label": "Intensidad de la luz",
+      "type": "range",
+      "min": 0.1,
+      "max": 0.5,
+      "step": 0.05,
+      "default": 0.3,
+      "unit": "(0 a 1)"
+    }
+  ],
+  "brandParam": "color",
+  "nameParam": "name",
+  "tips": [
+    "Aplica el efecto a un control que ya tenga sentido en la web; la demo no obliga a añadir una sección o un negocio.",
+    "Separa el estado visual de la acción real: una reserva o un envío solo se confirman después de su respuesta real.",
+    "Usa respuestas cortas de 100–400 ms y un retorno más discreto cuando el gesto se repita mucho.",
+    "El puntero fino puede activar el seguimiento; teclado y tacto deben conservar la acción sin depender de hover.",
+    "Conserva contraste y foco visibles en reposo y activación; la luz no puede ser la única pista de interacción.",
+    "La luz se suaviza automáticamente si su intensidad elegida dificulta el contraste del texto."
+  ],
+  "media": {},
+  "createdAt": "2026-11-30"
+}

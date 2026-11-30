@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuadrícula de papel · Kinetic Prompts</title>
+<script>
+(() => {
+  const query = new URLSearchParams(location.search);
+  if (query.get("modo") !== "capa") return;
+  const root = document.documentElement;
+  root.classList.add("capa");
+})();
+</script>
+<style>
+* { box-sizing: border-box; }
+:root { --base: #eae5da; --background: #eae5da; --color: #607e68; --ink: #252720; --cell: 42px; }
+html, body { margin: 0; font-family: system-ui, sans-serif; }
+body { background: var(--base); color: var(--ink); }
+#escena { position: relative; isolation: isolate; display: grid; min-height: 100svh; overflow: hidden; }
+.decorado { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+#efecto { position: absolute; }
+.muestra { min-width: 0; display: grid; grid-template-rows: auto 1fr auto; gap: clamp(.8rem, 3vh, 2.4rem); padding: clamp(1rem, 5.2vw, 5rem); }
+header, footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+header { font-size: .76rem; letter-spacing: .13em; text-transform: uppercase; }
+header span { padding: .45rem .7rem; border: 1px solid currentColor; border-radius: 2rem; background: var(--base); }
+.composicion { align-self: center; justify-self: start; max-width: 100%; padding: clamp(.9rem, 2.5vw, 2.1rem); background: var(--base); }
+h1 { margin: 0; line-height: 1.01; letter-spacing: -.055em; overflow-wrap: anywhere; }
+p { max-width: 35ch; margin: .9rem 0 0; line-height: 1.45; }
+.controles { display: flex; flex-wrap: wrap; gap: .5rem; }
+footer { font-size: .86rem; }
+button { min-height: 44px; padding: 0 .9rem; color: inherit; background: var(--base); border: 1px solid currentColor; border-radius: 2rem; font: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+button:disabled { opacity: .5; cursor: default; }
+#reloj { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.trama {
+  position: absolute; inset: 0; opacity: .32;
+  background-image: linear-gradient(var(--color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+  background-position: center;
+}
+#efecto { inset: -25%; opacity: .45; background: radial-gradient(ellipse at 75% 43%, var(--color), transparent 47%); }
+h1 { max-width: 9ch; font-family: Georgia, serif; font-weight: 400; font-size: clamp(2.8rem, 9vw, 7.6rem); }
+.composicion { align-self: start; border-inline-start: 1px solid currentColor; }
+@media (max-height: 420px) {
+  .muestra { gap: .55rem; padding: 1rem; }
+  h1 { font-size: clamp(1.8rem, 5.1vw, 3.6rem); }
+  .composicion p, footer > span { display: none; }
+}
+.capa .muestra { display: none; }
+</style>
+</head>
+<body>
+<main id="escena">
+  <div class="decorado" aria-hidden="true"><div class="trama"></div><div id="efecto"></div></div>
+  <div class="muestra">
+    <header><span>Kinetic · Biblioteca</span><span>Textura editorial</span></header>
+    <div class="composicion">
+      <h1 id="titular">Ideas en limpio.</h1>
+      <p>Dibuja una estructura suave detrás de cualquier portada.</p>
+    </div>
+    <footer>
+      <span>Cuadrícula de papel</span>
+      <div class="controles">
+        <button id="reproducir" type="button">Reproducir</button>
+        <button id="pausa" type="button" disabled>Pausar</button>
+      </div>
+    </footer>
+  </div>
+</main>
+<div id="reloj" aria-hidden="true"></div>
+<script type="application/json" id="ajustes">{"kind":"grid","sample":"Ideas en limpio.","params":[{"id":"base","type":"color","value":"#eae5da"},{"id":"color","type":"color","value":"#607e68"},{"id":"cell","type":"range","value":42,"min":20,"max":76},{"id":"duration","type":"range","value":6,"min":4,"max":18}]}</script>
+<script src="reloj.js"></script>
+</body>
+</html>

@@ -7,17 +7,51 @@ function watchConsole(page: Page) {
   return messages;
 }
 
+/**
+ * Abre un apartado del constructor como lo hace su enlace del índice (#paso-<id>).
+ * Se reintenta: si el #hash cambia justo mientras hidrata, el router de Next.js lo reescribe con la URL inicial.
+ */
+async function openStep(page: Page, id: string) {
+  await expect(async () => {
+    await page.evaluate((id) => (location.hash = `paso-${id}`), id);
+    await expect(page.locator(`#paso-${id}`)).toBeVisible({ timeout: 1000 });
+  }).toPass();
+}
+
+/** Elige una pieza (no «Ninguna») en un apartado de escena opcional. */
+async function pickFirst(page: Page, id: string) {
+  await openStep(page, id);
+  const region = page.locator("#constructor");
+  const option = region.locator('input[type="radio"]:not([value="ninguna"])').first();
+  await option.locator("xpath=ancestor::label[1]").click();
+  await expect(option).toBeChecked();
+}
+
+const BASE = ["Fondos", "Transiciones de página", "Tipografía", "Letras"];
+const OPCIONALES = ["heros", "objetos", "scroll", "microinteracciones"];
+
 test.describe("/crear", () => {
-  test("carga con una pieza ya elegida en cada apartado, sin errores ni scroll horizontal", async ({
+  test("abre en el índice de apartados: la base viene elegida y las escenas en «Ninguna», sin errores ni scroll horizontal", async ({
     page,
   }) => {
     const messages = watchConsole(page);
     await page.goto("/crear");
-    await expect(page.getByRole("heading", { level: 1, name: "Crea tu web por partes" })).toBeVisible();
-    const steps = page.locator("[data-paso]");
-    const n = await steps.count();
-    expect(n).toBeGreaterThanOrEqual(4);
-    for (let i = 0; i < n; i++) await expect(steps.nth(i).locator("input:checked")).toHaveCount(1);
+    await expect(page.getByRole("heading", { level: 1, name: /siente tuya/ })).toBeVisible();
+    const index = page.getByRole("navigation", { name: "Apartados del Constructor" });
+    await expect(index).toBeVisible();
+    // El resumen de «Tu web» lista solo la base; las escenas de ejemplo no se imponen.
+    const resumen = page.locator("[data-resumen] li > a > span:first-child");
+    await expect(resumen).toHaveText(BASE);
+    // Cada apartado se abre desde su enlace del índice y tiene exactamente una opción elegida.
+    for (const label of [...BASE, "Heros", "Scroll"]) {
+      await expect(async () => {
+        await index.getByRole("link", { name: label, exact: true }).click();
+        await expect(page.locator("#constructor")).toHaveAttribute("aria-label", label, { timeout: 1000 });
+      }).toPass();
+      await expect(page.locator('#constructor input[type="radio"]:checked')).toHaveCount(1);
+      await page.getByRole("link", { name: "Todos los apartados" }).click();
+      await expect(index).toBeVisible();
+    }
     await page.waitForLoadState("networkidle");
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
@@ -33,6 +67,7 @@ test.describe("/crear", () => {
     await page.goto("/crear");
     await page.getByLabel("Nombre del negocio (opcional)").fill("Café Norte");
     // Letras: ninguna. El resto, lo que venga elegido.
+    await openStep(page, "texto");
     await page.locator('[data-paso="texto"]').getByText("Ninguna", { exact: true }).click();
     await page.getByRole("complementary").getByRole("button", { name: "Copiar el prompt de mi web" }).click();
     const text = await page.evaluate(() => navigator.clipboard.readText());
@@ -41,11 +76,12 @@ test.describe("/crear", () => {
     expect(text).not.toMatch(/\{\{|<!--/);
     expect(text).not.toContain("Letras:");
     // El título de cada pieza elegida (segunda columna del resumen) está en el prompt.
-    const titles = await page.locator("[data-resumen] li > span:last-child").allTextContents();
-    for (const title of titles.filter((t) => t !== "Ninguna")) expect(text).toContain(title);
+    const titles = await page.locator("[data-resumen] li > a > span:last-child").allTextContents();
+    expect(titles.length).toBeGreaterThanOrEqual(3);
+    for (const title of titles) expect(text).toContain(title);
   });
 
-  test("las opciones de una pieza y el color de marca llegan al prompt y a las demos", async ({
+  test("las opciones de una pieza y el color de marca llegan al prompt y a la demo del apartado", async ({
     page,
     context,
   }) => {
@@ -54,12 +90,15 @@ test.describe("/crear", () => {
     const prompt = page.locator("[data-prompt-web]");
 
     // Opciones del fondo: cambiar su color de fondo por su campo hexadecimal.
+    await openStep(page, "fondos");
     const opciones = page.locator('[data-opciones="fondos"]');
     await opciones.locator("summary").click();
     const hex = opciones.getByLabel("Color de fondo", { exact: true });
     await hex.fill("#123456");
     await hex.blur();
     await expect(prompt).toContainText("#123456");
+    // El apartado abierto enseña en marcha la demo de su pieza elegida.
+    await expect(page.locator("#constructor iframe")).toHaveCount(1);
 
     // Color de marca con un botón: se aplica al momento a todas las piezas que lo tengan.
     const aside = page.getByRole("complementary");
@@ -80,20 +119,16 @@ test.describe("/crear", () => {
     );
     const text = (await prompt.textContent()) ?? "";
     expect(text.split("#a1b2c3").length - 1).toBeGreaterThanOrEqual(3);
-
-    // Las demos de las piezas elegidas, en marcha.
-    const demos = page.locator("[data-en-marcha] iframe");
-    await expect(demos).toHaveCount(
-      await page.locator("[data-resumen] li").filter({ hasNotText: "Ninguna" }).count(),
-    );
   });
 
-  test("«Ver mi web montada» junta las piezas en una página y la transición cambia de página", async ({
+  test("con todas las escenas elegidas, «Ver mi web montada» junta 7 capas y la transición cambia de página", async ({
     page,
   }) => {
     const messages = watchConsole(page);
     await page.goto("/crear");
     await page.getByLabel("Nombre del negocio (opcional)").fill("Café Norte");
+    // Una pieza por apartado: las escenas opcionales se eligen a mano.
+    for (const id of OPCIONALES) await pickFirst(page, id);
     await page.getByRole("button", { name: "Ver la vista previa de tu web en grande" }).click();
     await page.locator("[data-ver-montada]").click();
     await expect(page).toHaveURL(/\/crear\/vista\?/);
@@ -174,6 +209,7 @@ test.describe("/crear", () => {
 
   test("avisa si el titular no se lee sobre el fondo y lo arregla con un clic", async ({ page }) => {
     await page.goto("/crear");
+    await openStep(page, "texto");
     const aviso = page.locator('[data-paso="texto"] ~ [data-aviso-contraste]');
     await expect(aviso).toHaveCount(0);
     // El titular por líneas es oscuro y todos los fondos tienen base oscura.
@@ -186,6 +222,7 @@ test.describe("/crear", () => {
 
   test("el nombre del negocio va al rótulo de la cortina, salvo si se cambia a mano", async ({ page }) => {
     await page.goto("/crear");
+    await openStep(page, "transiciones");
     await page.locator('[data-paso="transiciones"]').getByText("Cortina con borde curvo").click();
     const opciones = page.locator('[data-opciones="transiciones"]');
     await opciones.locator("summary").click();
@@ -201,6 +238,7 @@ test.describe("/crear", () => {
   test("las piezas se eligen con el teclado (grupo de radios)", async ({ page, isMobile }) => {
     test.skip(isMobile, "El teclado se prueba en escritorio.");
     await page.goto("/crear");
+    await openStep(page, "fondos");
     const group = page.locator('[data-paso="fondos"]');
     await group.locator("input:checked").focus();
     await page.keyboard.press("ArrowRight");
@@ -209,7 +247,7 @@ test.describe("/crear", () => {
 
   test("el inicio y la cabecera llevan al constructor", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Crear mi web por partes" }).click();
+    await page.getByRole("link", { name: "Crear mi web", exact: true }).click();
     await expect(page).toHaveURL(/\/crear$/);
     await expect(page.getByRole("link", { name: "Crear web" })).toHaveAttribute("aria-current", "page");
   });

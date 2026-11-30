@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luz de ventana · Kinetic Prompts</title>
+<script>
+(() => {
+  const query = new URLSearchParams(location.search);
+  if (query.get("modo") !== "capa") return;
+  const root = document.documentElement;
+  root.classList.add("capa");
+})();
+</script>
+<style>
+* { box-sizing: border-box; }
+:root { --base: #202b26; --background: #202b26; --color: #e2c888; --ink: #f7f1dd; --cell: 42px; }
+html, body { margin: 0; font-family: system-ui, sans-serif; }
+body { background: var(--base); color: var(--ink); }
+#escena { position: relative; isolation: isolate; display: grid; min-height: 100svh; overflow: hidden; }
+.decorado { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+#efecto { position: absolute; }
+.muestra { min-width: 0; display: grid; grid-template-rows: auto 1fr auto; gap: clamp(.8rem, 3vh, 2.4rem); padding: clamp(1rem, 5.2vw, 5rem); }
+header, footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+header { font-size: .76rem; letter-spacing: .13em; text-transform: uppercase; }
+header span { padding: .45rem .7rem; border: 1px solid currentColor; border-radius: 2rem; background: var(--base); }
+.composicion { align-self: center; justify-self: start; max-width: 100%; padding: clamp(.9rem, 2.5vw, 2.1rem); background: var(--base); }
+h1 { margin: 0; line-height: 1.01; letter-spacing: -.055em; overflow-wrap: anywhere; }
+p { max-width: 35ch; margin: .9rem 0 0; line-height: 1.45; }
+.controles { display: flex; flex-wrap: wrap; gap: .5rem; }
+footer { font-size: .86rem; }
+button { min-height: 44px; padding: 0 .9rem; color: inherit; background: var(--base); border: 1px solid currentColor; border-radius: 2rem; font: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+button:disabled { opacity: .5; cursor: default; }
+#reloj { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+#efecto {
+  inset: 0 -176px;
+  background: linear-gradient(117deg,
+    transparent 36%, var(--luz-tenue) 43%, var(--luz) 47%, var(--luz) 50%, transparent 52%,
+    transparent 53%, var(--luz) 55%, var(--luz) 58%, transparent 60%,
+    transparent 61%, var(--luz) 63%, var(--luz) 66%, var(--luz-tenue) 70%, transparent 79%);
+}
+:root { --luz: color-mix(in srgb, var(--color) 52%, transparent); --luz-tenue: color-mix(in srgb, var(--color) 15%, transparent); }
+h1 { max-width: 11ch; font-size: clamp(3rem, 8.8vw, 7.3rem); font-weight: 600; }
+@media (max-height: 420px) {
+  .muestra { gap: .55rem; padding: 1rem; }
+  h1 { font-size: clamp(1.8rem, 5.1vw, 3.6rem); }
+  .composicion p, footer > span { display: none; }
+}
+.capa .muestra { display: none; }
+</style>
+</head>
+<body>
+<main id="escena">
+  <div class="decorado" aria-hidden="true"><div id="efecto"></div></div>
+  <div class="muestra">
+    <header><span>Kinetic · Biblioteca</span><span>Luz ambiental</span></header>
+    <div class="composicion">
+      <h1 id="titular">La luz cambia todo.</h1>
+      <p>Tres franjas cálidas, como una ventana al final de la tarde.</p>
+    </div>
+    <footer>
+      <span>Luz de ventana</span>
+      <div class="controles">
+        <button id="reproducir" type="button">Reproducir</button>
+        <button id="pausa" type="button" disabled>Pausar</button>
+      </div>
+    </footer>
+  </div>
+</main>
+<div id="reloj" aria-hidden="true"></div>
+<script type="application/json" id="ajustes">{"kind":"window","sample":"La luz cambia todo.","params":[{"id":"base","type":"color","value":"#202b26"},{"id":"color","type":"color","value":"#e2c888"},{"id":"distance","type":"range","value":64,"min":16,"max":160},{"id":"duration","type":"range","value":6,"min":4,"max":18}]}</script>
+<script src="reloj.js"></script>
+</body>
+</html>

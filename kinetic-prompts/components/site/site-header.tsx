@@ -2,56 +2,50 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-
 import { cn } from "@/lib/cn";
+import { KineticMark } from "./kinetic-mark";
 
-const link =
-  "rounded-control px-3 py-2 text-14 font-medium whitespace-nowrap outline-none transition-colors duration-(--dur-hover) ease-kp kp-hover:text-text kp-focus:outline-(length:--focus-w) kp-focus:outline-offset-2 kp-focus:outline-accent kp-focus:outline-solid";
+const navLink =
+  "px-2 py-2 text-14 font-medium underline-offset-4 transition-colors duration-(--dur-hover) ease-kp outline-none kp-focus:outline-2 kp-focus:outline-offset-2 kp-focus:outline-accent kp-hover:text-accent kp-hover:underline kp-active:text-accent-press";
 
-/** Cabecera fija de 64 px. Al hacer scroll se vuelve translúcida con desenfoque de 12 px (única translucidez permitida). */
 export function SiteHeader({ count }: { count: number }) {
   const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
+  // Dentro de la vista de revisión (solo en desarrollo) se sigue en ella; en el resto, al constructor publicado.
+  const builder = pathname.startsWith("/revision") ? "/revision" : "/crear";
   return (
-    <header
-      data-scrolled={scrolled || undefined}
-      className="sticky top-0 z-30 h-16 border-b border-transparent transition-colors duration-(--dur-ui) ease-kp data-scrolled:border-border data-scrolled:bg-bg/80 data-scrolled:backdrop-blur-header"
-    >
+    <header className="sticky top-0 z-30 h-16 border-b border-border bg-bg">
       <div className="mx-auto flex h-full max-w-page items-center justify-between gap-4 px-4 md:px-6">
         <Link
           href="/"
-          className="flex items-center gap-2 rounded-control font-display text-16 font-bold tracking-display text-text outline-none kp-focus:outline-(length:--focus-w) kp-focus:outline-offset-2 kp-focus:outline-accent kp-focus:outline-solid"
+          aria-label="Kinetic Prompts"
+          className="flex items-center gap-3 rounded-control outline-none kp-focus:outline-2 kp-focus:outline-offset-2 kp-focus:outline-accent"
         >
-          <span
-            aria-hidden="true"
-            className="grid size-8 place-items-center rounded-control bg-accent font-mono text-14 text-on-accent"
-          >
-            K
+          <span aria-hidden="true" className="grid size-8 place-items-center text-accent">
+            <KineticMark className="size-6" />
           </span>
-          {/* En pantallas estrechas solo la «K»: el nombre sigue ahí para los lectores de pantalla. */}
-          <span className="max-sm:sr-only">Kinetic Prompts</span>
+          <span className="font-display text-20 tracking-display text-text max-sm:sr-only">
+            Kinetic <span className="font-normal">Prompts</span>
+          </span>
         </Link>
-        <nav aria-label="Principal" className="flex items-center gap-1">
+        <nav aria-label="Principal" className="flex items-center gap-1 sm:gap-2">
+          <Link
+            href="/"
+            aria-current={pathname === "/" ? "page" : undefined}
+            className={cn(navLink, pathname === "/" ? "text-accent" : "text-text-muted")}
+          >
+            Inicio
+          </Link>
           <Link
             href="/animaciones"
             aria-current={pathname === "/animaciones" ? "page" : undefined}
-            className={cn(link, pathname === "/animaciones" ? "bg-surface-2 text-text" : "text-text-muted")}
+            className={cn(navLink, pathname === "/animaciones" ? "text-accent" : "text-text-muted")}
           >
-            Animaciones <span className="font-mono text-12 text-text-muted">{count}</span>
+            Biblioteca <span className="sr-only">de {count} efectos</span>
           </Link>
           <Link
-            href="/crear"
-            aria-current={pathname === "/crear" ? "page" : undefined}
-            className={cn(link, pathname === "/crear" ? "bg-surface-2 text-text" : "text-text-muted")}
+            href={builder}
+            aria-current={pathname === builder ? "page" : undefined}
+            className={cn(navLink, pathname === builder ? "text-accent" : "text-text")}
           >
             Crear web
           </Link>

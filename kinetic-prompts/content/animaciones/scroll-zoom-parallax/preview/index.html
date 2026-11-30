@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Zoom parallax de collage · demo</title>
+    <script>
+      if (new URLSearchParams(location.search).get("modo") === "capa") document.documentElement.classList.add("capa");
+    </script>
+    <style>
+      /* Identidad de la demo: independiente de los tokens de la interfaz. */
+      :root {
+        --fondo: #efe8dc; --tinta: #191815; --acento: #a64728; --sobre-acento: #ffffff;
+        --central: 25%; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; background: var(--fondo); color: var(--tinta); }
+      html { scroll-behavior: auto; }
+      body { scrollbar-width: none; }
+      body::-webkit-scrollbar { display: none; }
+      #recorrido { height: 300vh; }
+      .escena { position: sticky; top: 0; width: 100%; height: 100vh; overflow: hidden; }
+      /* Se escala la capa ENTERA, con origen en el centro de la pantalla; las fotos
+         descentradas se alejan sin animar sus posiciones ni su tamaño de layout. */
+      .capa-zoom { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; transform-origin: 50% 50%; pointer-events: none; }
+      .foto { position: relative; flex: none; margin: 0; width: var(--ancho); height: var(--alto); left: var(--x); top: var(--y); overflow: hidden; background: #d4c1a1; }
+      .foto img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 7%; }
+      .foto.llena img { object-fit: cover; padding: 0; }
+      .central .foto { width: var(--central); height: var(--central); left: 0; top: 0; }
+      .arcilla { background: var(--acento); }
+      .oscura { background: #292d25; }
+      .crema { background: #e5d6b9; }
+      .cabecera, .pie { position: absolute; left: 5%; right: 5%; z-index: 10; display: flex; justify-content: space-between; gap: 16px; pointer-events: none; }
+      .cabecera { top: 4%; align-items: baseline; }
+      h1 { margin: 0; min-width: 0; max-width: 100%; overflow-wrap: anywhere; font-size: clamp(1rem, 2.1vw, 2rem); letter-spacing: -0.05em; }
+      .edicion { font-size: clamp(0.65rem, 1.1vw, 0.85rem); text-transform: uppercase; letter-spacing: 0.12em; }
+      .pie { bottom: 4%; align-items: end; }
+      .pie p { margin: 0; max-width: 26ch; font-size: clamp(0.75rem, 1.3vw, 1rem); line-height: 1.4; }
+      .sello { display: inline-block; padding: 8px 12px; background: var(--acento); color: var(--sobre-acento); font-size: 0.75rem; }
+      .alternativa { position: absolute; inset: 0; z-index: 5; opacity: 0; pointer-events: none; }
+      .alternativa img { width: 100%; height: 100%; object-fit: cover; }
+      #reproducir { position: fixed; z-index: 20; right: 16px; bottom: 16px; min-height: 44px; padding: 10px 18px; border: 2px solid var(--tinta); border-radius: 24px; background: var(--fondo); color: var(--tinta); font: inherit; cursor: pointer; }
+      #reproducir:hover { opacity: 0.85; }
+      #reproducir:active { opacity: 0.7; }
+      #reproducir:focus-visible { outline: 2px solid var(--tinta); outline-offset: 4px; }
+      #reproducir[hidden] { display: none; }
+      #reloj { position: fixed; left: -2px; top: -2px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+      .solo-lector { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      html.capa, html.capa body { background: transparent; }
+      .capa .cabecera, .capa .pie { display: none; }
+      .reducido #recorrido { height: 100vh; }
+      .reducido .escena { position: relative; }
+      .reducido .pie { bottom: 80px; }
+      @media (prefers-reduced-motion: reduce) {
+        #recorrido { height: 100vh; }
+        .escena { position: relative; }
+      }
+      @media (max-width: 599px) {
+        .cabecera { flex-direction: column; gap: 4px; }
+        .pie { align-items: start; flex-direction: column; gap: 8px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="recorrido" aria-label="Collage de café con zoom al hacer scroll" aria-describedby="descripcion">
+      <p id="descripcion" class="solo-lector">Siete imágenes de café, tazas y jarras forman un collage. Al bajar, los granos del centro llenan la pantalla y las otras imágenes se alejan.</p>
+      <div class="escena">
+        <header class="cabecera"><h1 id="nombre">brota café</h1><span class="edicion">Un origen, muchos momentos</span></header>
+        <div class="capa-zoom central" data-escala="4">
+          <figure class="foto llena"><img src="recursos/granos.webp" width="1600" height="1001" alt="Granos de café tostado" decoding="async" /></figure>
+        </div>
+        <div class="capa-zoom" data-escala="5">
+          <figure class="foto crema" style="--x:-30%;--y:-24%;--ancho:22%;--alto:27%"><img src="recursos/taza.webp" width="900" height="744" alt="Taza de cerámica con café" decoding="async" /></figure>
+        </div>
+        <div class="capa-zoom" data-escala="6">
+          <figure class="foto arcilla" style="--x:0%;--y:-30%;--ancho:20%;--alto:22%"><img src="recursos/jarra.webp" width="900" height="670" alt="Jarra de cerámica sobre arcilla" decoding="async" /></figure>
+        </div>
+        <div class="capa-zoom" data-escala="5">
+          <figure class="foto llena" style="--x:29%;--y:-20%;--ancho:24%;--alto:30%"><img src="recursos/granos.webp" width="1600" height="1001" alt="" decoding="async" /></figure>
+        </div>
+        <div class="capa-zoom" data-escala="6">
+          <figure class="foto oscura" style="--x:-27%;--y:19%;--ancho:26%;--alto:25%"><img src="recursos/jarra.webp" width="900" height="670" alt="Jarra de cerámica sobre fondo oscuro" decoding="async" /></figure>
+        </div>
+        <div class="capa-zoom" data-escala="8">
+          <figure class="foto crema" style="--x:3%;--y:29%;--ancho:22%;--alto:23%"><img src="recursos/taza.webp" width="900" height="744" alt="" decoding="async" /></figure>
+        </div>
+        <div class="capa-zoom" data-escala="9">
+          <figure class="foto arcilla" style="--x:31%;--y:23%;--ancho:23%;--alto:26%"><img src="recursos/taza.webp" width="900" height="744" alt="" decoding="async" /></figure>
+        </div>
+        <div class="alternativa" aria-hidden="true"><img src="recursos/granos.webp" width="1600" height="1001" alt="" decoding="async" /></div>
+        <div class="pie"><p>Acércate al origen.<br />Desplázate para explorar.</p><span class="sello">Colección · 01 / 07</span></div>
+      </div>
+    </main>
+    <button id="reproducir" type="button" aria-pressed="false" hidden>Reproducir</button>
+    <i id="reloj" aria-hidden="true"></i>
+    <script>
+      (() => {
+        "use strict";
+        const params = { background: "#efe8dc", accent: "#a64728", centerSize: 25, depth: 1, name: "brota café" };
+        const limits = { centerSize: [22, 32], depth: [0.6, 1.4] };
+        const root = document.documentElement;
+        const recorrido = document.getElementById("recorrido");
+        const escena = document.querySelector(".escena");
+        const layers = [...document.querySelectorAll(".capa-zoom")];
+        const labels = [...document.querySelectorAll(".cabecera, .pie")];
+        const alternative = document.querySelector(".alternativa");
+        const button = document.getElementById("reproducir");
+        const reloj = document.getElementById("reloj");
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+        const autoplay = new URLSearchParams(location.search).get("loop") !== "0";
+        const controller = new AbortController();
+        const { signal } = controller;
+        const clamp = (v) => Math.max(0, Math.min(1, v));
+        let clock = null, fade = null, raf = 0, progress = 0;
+        let mode = "scroll", expanded = false, disposed = false;
+        let geometry = { top: 0, travel: 1 };
+
+        function measure() {
+          geometry = {
+            top: recorrido.getBoundingClientRect().top + scrollY,
+            travel: Math.max(1, recorrido.offsetHeight - escena.offsetHeight),
+          };
+        }
+
+        function paint(p) {
+          progress = reduced.matches ? 0 : clamp(p);
+          layers.forEach((layer, i) => {
+            const end = i === 0 ? 100 / params.centerSize : 1 + (Number(layer.dataset.escala) - 1) * params.depth;
+            layer.style.transform = `scale(${1 + (end - 1) * progress})`;
+          });
+          labels.forEach((label) => { label.style.opacity = String(1 - clamp(progress / 0.3)); });
+        }
+
+        function stopClock() {
+          cancelAnimationFrame(raf);
+          raf = 0;
+          if (clock) clock.cancel();
+          clock = null;
+        }
+
+        /* Única fuente temporal: opacidad de #reloj (WAAPI). El validador puede
+           pausarla y fijar currentTime; el RAF solo refleja ese valor en scroll y escalas. */
+        function tick() {
+          if (disposed || !clock) return;
+          const p = Number(getComputedStyle(reloj).opacity);
+          scrollTo(0, geometry.top + geometry.travel * p);
+          paint(p);
+          if (clock.playState === "finished") { stopClock(); mode = "scroll"; return; }
+          raf = requestAnimationFrame(tick);
+        }
+
+        function replay() {
+          stopClock();
+          if (reduced.matches || disposed) return;
+          mode = "reloj";
+          measure();
+          scrollTo(0, geometry.top);
+          paint(0);
+          // 0,6 s de reposo + 3,4 s de ida + 0,6 s de meseta + 1,4 s de vuelta.
+          clock = reloj.animate([
+            { opacity: 0, offset: 0 },
+            { opacity: 0, offset: 0.6 / 6 },
+            { opacity: 1, offset: 4 / 6 },
+            { opacity: 1, offset: 4.6 / 6 },
+            { opacity: 0, offset: 1 },
+          ], { duration: 6000, iterations: autoplay ? Infinity : 1, fill: "forwards", easing: "linear" });
+          raf = requestAnimationFrame(tick);
+        }
+
+        function followScroll() {
+          if (mode === "scroll" && !reduced.matches) paint((scrollY - geometry.top) / geometry.travel);
+        }
+
+        function takeScroll() {
+          stopClock();
+          mode = "scroll";
+          followScroll();
+        }
+
+        function ink(hex) {
+          const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+            .map((v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+          const light = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          return 1.05 / (light + 0.05) >= (light + 0.05) / 0.05 ? "#ffffff" : "#000000";
+        }
+
+        function applyParams(next) {
+          if (!next || typeof next !== "object" || Array.isArray(next)) return;
+          for (const key of ["background", "accent"])
+            if (typeof next[key] === "string" && /^#[0-9a-f]{6}$/i.test(next[key])) params[key] = next[key];
+          for (const key of ["centerSize", "depth"])
+            if (typeof next[key] === "number" && Number.isFinite(next[key]))
+              params[key] = Math.min(limits[key][1], Math.max(limits[key][0], next[key]));
+          if (typeof next.name === "string" && next.name.trim()) params.name = next.name.trim().slice(0, 48);
+          root.style.setProperty("--fondo", params.background);
+          root.style.setProperty("--tinta", ink(params.background));
+          root.style.setProperty("--acento", params.accent);
+          root.style.setProperty("--sobre-acento", ink(params.accent));
+          root.style.setProperty("--central", `${params.centerSize}%`);
+          document.getElementById("nombre").textContent = params.name;
+          paint(progress);
+        }
+
+        function syncMotion() {
+          stopClock();
+          if (fade) fade.cancel();
+          fade = null;
+          expanded = false;
+          alternative.style.opacity = "0";
+          button.setAttribute("aria-pressed", "false");
+          root.classList.toggle("reducido", reduced.matches);
+          button.hidden = !reduced.matches;
+          mode = "scroll";
+          measure();
+          if (reduced.matches) { scrollTo(0, 0); paint(0); }
+          else if (autoplay) replay();
+          else followScroll();
+        }
+
+        button.addEventListener("click", () => {
+          if (!reduced.matches) return;
+          const from = getComputedStyle(alternative).opacity;
+          if (fade) fade.cancel();
+          expanded = !expanded;
+          alternative.style.opacity = expanded ? "1" : "0";
+          fade = alternative.animate([{ opacity: from }, { opacity: expanded ? 1 : 0 }], { duration: 160, easing: "linear" });
+          button.setAttribute("aria-pressed", String(expanded));
+        }, { signal });
+        addEventListener("message", (event) => {
+          const data = event.data;
+          if (!data || typeof data !== "object" || Array.isArray(data) || typeof data.type !== "string") return;
+          if (data.type === "kp:params") applyParams(data.params);
+          if (data.type === "kp:replay") replay();
+        }, { signal });
+        addEventListener("wheel", takeScroll, { passive: true, signal });
+        addEventListener("touchstart", takeScroll, { passive: true, signal });
+        addEventListener("pointerdown", (event) => { if (event.target !== button) takeScroll(); }, { signal });
+        addEventListener("keydown", (event) => {
+          if (event.target === button) return;
+          if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", " ", "Home", "End"].includes(event.key)) takeScroll();
+        }, { signal });
+        addEventListener("scroll", followScroll, { passive: true, signal });
+        addEventListener("resize", () => { measure(); if (mode === "scroll") followScroll(); }, { signal });
+        reduced.addEventListener("change", syncMotion, { signal });
+        addEventListener("pagehide", () => {
+          disposed = true;
+          stopClock();
+          if (fade) fade.cancel();
+          controller.abort();
+        }, { once: true });
+        applyParams({});
+        // Los mensajes tempranos ya se escuchan; la carga de imágenes no reinicia un replay recibido.
+        measure();
+        root.classList.toggle("reducido", reduced.matches);
+        button.hidden = !reduced.matches;
+        Promise.all([...document.images].map((img) => img.decode().catch(() => {}))).then(() => {
+          if (!disposed && !clock) syncMotion();
+        });
+      })();
+    </script>
+  </body>
+</html>

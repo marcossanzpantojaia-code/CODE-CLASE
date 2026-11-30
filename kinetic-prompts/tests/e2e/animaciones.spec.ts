@@ -16,7 +16,7 @@ test.describe("/animaciones", () => {
   test("muestra las animaciones publicadas sin errores ni scroll horizontal", async ({ page }) => {
     const messages = watchConsole(page);
     await page.goto("/animaciones");
-    await expect(page.getByRole("heading", { level: 1, name: "Animaciones" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /así lo quiero/ })).toBeVisible();
     await expect(page.locator("[data-galeria] > li")).toHaveCount(published.length);
     await page.waitForLoadState("networkidle");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -118,7 +118,7 @@ test.describe("/animaciones", () => {
 
   test("el inicio lleva a la galería", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Ver animaciones" }).click();
+    await page.getByRole("link", { name: "Ver la biblioteca" }).click();
     await expect(page).toHaveURL(/\/animaciones$/);
   });
 });

@@ -1,0 +1,94 @@
+{
+  "section": "animaciones",
+  "slug": "scroll-depth-gallery",
+  "title": "Galería de planos",
+  "summary": "Tres imágenes avanzan hacia un foco central con perspectiva, pausas de lectura y luz ambiental.",
+  "category": "scroll",
+  "tech": [
+    "CSS 3D",
+    "Scroll",
+    "Web Animations"
+  ],
+  "difficulty": 3,
+  "performance": "medio",
+  "status": "IMPLEMENTADO",
+  "knowledgeRefs": [
+    "knowledge/threejs/CAM-003-camara-virtual-cinematografica.md",
+    "knowledge/animations/MOT-001-gramatica-de-escena-por-scroll.md",
+    "knowledge/accessibility/A11Y-001-reduced-motion.md"
+  ],
+  "usedIn": [],
+  "params": [
+    {
+      "id": "base",
+      "label": "Fondo de la galería",
+      "type": "color",
+      "default": "#182523"
+    },
+    {
+      "id": "color",
+      "label": "Color de las líneas",
+      "type": "color",
+      "default": "#d5ab77"
+    },
+    {
+      "id": "duration",
+      "label": "Duración de la demo",
+      "type": "range",
+      "default": 7,
+      "min": 5,
+      "max": 12,
+      "step": 0.5,
+      "unit": "s"
+    },
+    {
+      "id": "depth",
+      "label": "Separación en profundidad",
+      "type": "range",
+      "default": 0.9,
+      "min": 0.35,
+      "max": 1.4,
+      "step": 0.05,
+      "unit": "×"
+    },
+    {
+      "id": "tilt",
+      "label": "Giro lateral",
+      "type": "range",
+      "default": 13,
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "unit": "°"
+    },
+    {
+      "id": "focusX",
+      "label": "Punto de interés horizontal",
+      "type": "range",
+      "default": 50,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "id": "name",
+      "label": "Título de la galería",
+      "type": "text",
+      "default": "Tres formas de habitar."
+    }
+  ],
+  "brandParam": "color",
+  "nameParam": "name",
+  "tips": [
+    "Usa fotos, ilustraciones o capturas propias en el orden de lectura del proyecto.",
+    "Deja mesetas legibles en los tres encuadres y usa una lista con el mismo contenido para movimiento reducido.",
+    "Usa perspectiva nativa de CSS y desplazamientos en el eje Z en tres planos."
+  ],
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  },
+  "createdAt": "2026-11-30"
+}

@@ -1,0 +1,10 @@
+@font-face { font-family: "Space Grotesk"; src: url("space-grotesk-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Manrope"; src: url("manrope-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Manrope"; src: url("manrope-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Cormorant Garamond"; src: url("cormorant-garamond-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("ibm-plex-mono-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+
+[data-pareja="Space Grotesk + Manrope"] { --fuente-titulos: "Space Grotesk", sans-serif; --peso-titulos: 700; --fuente-texto: "Manrope", sans-serif; }
+[data-pareja="Manrope + Manrope"] { --fuente-titulos: "Manrope", sans-serif; --peso-titulos: 700; --fuente-texto: "Manrope", sans-serif; }
+[data-pareja="Cormorant Garamond + Manrope"] { --fuente-titulos: "Cormorant Garamond", Georgia, serif; --peso-titulos: 600; --fuente-texto: "Manrope", sans-serif; }
+[data-pareja="IBM Plex Mono + Manrope"] { --fuente-titulos: "IBM Plex Mono", monospace; --peso-titulos: 500; --fuente-texto: "Manrope", sans-serif; }

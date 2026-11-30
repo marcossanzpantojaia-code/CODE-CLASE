@@ -28,16 +28,16 @@ describe("tokens de color", () => {
       "--warning": token("--warning"),
       "--danger": token("--danger"),
     }).toEqual({
-      "--bg": "#0e0f12",
-      "--surface": "#16181d",
-      "--surface-2": "#1f2229",
-      "--border": "#2a2e37",
-      "--text": "#ecedef",
-      "--text-muted": "#9095a0",
-      "--accent": "#9d6bff",
-      "--success": "#3dd68c",
-      "--warning": "#f5b841",
-      "--danger": "#f2555a",
+      "--bg": "#ffffff",
+      "--surface": "#ffffff",
+      "--surface-2": "#f0f1ef",
+      "--border": "#dedfe2",
+      "--text": "#20251f",
+      "--text-muted": "#62695f",
+      "--accent": "#87653e",
+      "--success": "#197b50",
+      "--warning": "#96620b",
+      "--danger": "#c3344a",
     });
   });
 
@@ -54,15 +54,20 @@ describe("tokens de color", () => {
     },
   );
 
-  test("el texto sobre el acento es --bg y el blanco no serviría", () => {
+  test("el texto sobre el acento es --bg (blanco) y se lee a 4,5:1", () => {
     expect(token("--on-accent")).toBe("var(--bg)");
-    expect(contrastRatio("#ffffff", token("--accent"))).toBeLessThan(MIN_TEXT_CONTRAST);
+    expect(contrastRatio(token("--bg"), token("--accent"))).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+  });
+
+  test("el texto de los marcos oscuros de las demos se lee a 4,5:1", () => {
+    for (const fg of ["--on-stage", "--stage-muted"])
+      expect(contrastRatio(token(fg), token("--stage"))).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
   });
 });
 
 describe("tokens de forma y movimiento", () => {
   test("radios, escala tipográfica y easing del plan", () => {
-    expect([token("--r-control"), token("--r-card"), token("--r-panel")]).toEqual(["6px", "12px", "20px"]);
+    expect([token("--r-control"), token("--r-card"), token("--r-panel")]).toEqual(["12px", "20px", "28px"]);
     const scale = ["12", "14", "16", "20", "28", "40", "64"].map((n) => parseFloat(token(`--fs-${n}`)) * 16);
     expect(scale).toEqual([12, 14, 16, 20, 28, 40, 64]);
     expect(token("--ease")).toBe("cubic-bezier(0.2, 0.8, 0.2, 1)");

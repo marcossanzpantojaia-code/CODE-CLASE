@@ -5,6 +5,8 @@
  */
 import { contrastRatio, MIN_TEXT_CONTRAST } from "./contrast";
 import { type ParamValue, renderPrompt, selectStack, type StackId } from "./prompt-render";
+import { TEXT_MOTIONS, type TextStyle } from "./text-style";
+import { adaptationPrompt, boardPrompt, type Adaptation, type BoardDesign } from "./creative-project";
 
 export type BuilderPiece = {
   slug: string;
@@ -14,7 +16,15 @@ export type BuilderPiece = {
   values: Record<string, ParamValue>;
 };
 
-export type Brief = { name?: string; sector?: string };
+export type Brief = {
+  name?: string;
+  sector?: string;
+  text?: string;
+  textStyle?: TextStyle;
+  pair?: string;
+  adaptation?: Adaptation;
+  board?: BoardDesign;
+};
 
 /** Orden de montaje: la tipografía (la base de todo) primero, la transición de página al final. */
 export const BUILD_ORDER = [
@@ -65,8 +75,10 @@ export function composeWebPrompt({
   );
   const name = brief.name?.trim();
   const sector = brief.sector?.trim();
+  const text = brief.text?.trim();
   const hasPageTransition = ordered.some((p) => p.category === "transiciones");
   const hasBackground = ordered.some((p) => p.category === "fondos");
+  const hasMicro = ordered.some((p) => p.category === "microinteracciones");
 
   const out: string[] = [
     `# Prompt de mi web${name ? `: ${name}` : ""}`,
@@ -78,7 +90,15 @@ export function composeWebPrompt({
     name
       ? `- Negocio: ${name}${sector ? ` (${sector})` : ""}.`
       : "- Negocio: usa el nombre y el contenido que ya tenga el proyecto.",
+    ...(!name && sector ? [`- Sector: ${sector}.`] : []),
     `- Proyecto: ${STACK_NAMES[stack]}.`,
+    ...(text && brief.textStyle && !brief.board?.enabled
+      ? [
+          `- Texto principal personalizado (literal): ${JSON.stringify(brief.text)}.`,
+          `- Presentación del texto: ${describeTextStyle(brief.pair ?? "Fuentes del sistema", brief.textStyle)}.`,
+          "- El texto personalizado tiene prioridad como titular del inicio; conserva el nombre del negocio en la navegación. Los efectos de Letras se reservan para los otros textos de la web.",
+        ]
+      : []),
     "- Piezas, en el orden en que se montan:",
     ...ordered.map((p, i) => `  ${i + 1}. ${p.categoryLabel}: ${p.title}.`),
     "",
@@ -90,6 +110,13 @@ export function composeWebPrompt({
     "",
     "## 3. Reglas de convivencia",
     "",
+    "- **Contenido del negocio, con prioridad sobre las maquetas de las piezas:** las imágenes, productos, marcas y textos de las demos solo explican el movimiento. No determinan el sector de la web ni obligan a añadir una sección. Reutiliza el contenido y la estructura del proyecto; aplica cada efecto elegido donde encaje.",
+    "- **Recursos propios:** sustituye los recursos de ejemplo (como café, granos, tazas o jarras) por imágenes y productos del negocio. No añadas una cafetería ni contenido sobre café por elegir una animación. Si faltan recursos adecuados, pide los del negocio o deja marcadores neutros identificados; no incorpores los de la demo como contenido definitivo.",
+    ...(hasMicro
+      ? [
+          "- **Microinteracciones adaptadas a la idea del cliente:** aplica el gesto elegido a botones, enlaces o tarjetas existentes donde tenga sentido. Conserva textos, destinos, formularios y acciones reales del proyecto; elegir una microinteracción no obliga a añadir una sección de contacto ni una acción nueva. No simules compras, reservas, envíos o éxitos: comunica el resultado solo tras su respuesta real.",
+        ]
+      : []),
     "- **Capas:** el fondo va por debajo de todo el contenido; las capas de transición de página, por encima de todo. El contenido queda entre medias y nunca se tapa sin querer.",
     ...(hasPageTransition
       ? ["- **Una sola transición de página** para toda la web: si el proyecto ya tiene otra, sustitúyela."]
@@ -105,10 +132,25 @@ export function composeWebPrompt({
     "",
   ];
 
+  if (brief.board)
+    out.push(
+      ...boardPrompt({
+        ...brief.board,
+        nodes: brief.board.nodes.map((node) =>
+          node.kind === "animation" && !ordered.some((piece) => piece.slug === node.slug)
+            ? { ...node, slug: "" }
+            : node,
+        ),
+      }),
+    );
+
   ordered.forEach((piece, i) => {
     out.push(
       `## ${i + 4}. Pieza ${i + 1} · ${piece.categoryLabel}: ${piece.title}`,
       "",
+      ...(brief.adaptation?.sourceSlug === piece.slug
+        ? adaptationPrompt(brief.adaptation, piece.title, piece.values)
+        : []),
       embedPiece(piece, stack),
       "",
     );
@@ -124,6 +166,36 @@ export function composeWebPrompt({
     "- La consola no muestra errores ni avisos.",
   );
   return out.join("\n");
+}
+
+function describeTextStyle(pair: string, style: TextStyle): string {
+  return `pareja ${pair}; color ${style.color}; alineación ${style.alignment === "center" ? "centrada" : "a la izquierda"}; ${TEXT_MOTIONS.find((option) => option.value === style.motion)?.label.toLowerCase()}`;
+}
+
+/** Prompt independiente del editor de texto; la misma configuración se lleva al prompt de la web. */
+export function composeTextPrompt({
+  text,
+  pair,
+  style,
+  stack,
+}: {
+  text: string;
+  pair: string;
+  style: TextStyle;
+  stack: StackId;
+}): string {
+  return [
+    "# Texto personalizado para mi web",
+    "",
+    `Integra un bloque de texto en ${STACK_NAMES[stack]}. Revisa primero la estructura y los estilos existentes.`,
+    `Contenido literal: ${JSON.stringify(text)}. Conserva las mayúsculas, los acentos, los signos y los saltos de línea. No reescribas el contenido.`,
+    `Estética: ${describeTextStyle(pair, style)}. Usa la primera familia de la pareja para el titular y la segunda para el texto de apoyo. Si se eligen fuentes del sistema, prioriza SF Pro del sistema en Apple e Inter como alternativa cuando esté disponible.`,
+    "Reutiliza las fuentes del proyecto o carga solo las necesarias con su licencia y font-display: swap. Usa tamaños en rem y ajusta el texto en móvil sin recortes ni desbordamiento horizontal.",
+    style.motion === "quieto"
+      ? "Muestra el texto sin animaciones."
+      : `Anima ${style.motion === "fundido" ? "solo opacity de 0 a 1" : "opacity de 0 a 1 y transform desde translateY(8px) hasta translateY(0)"} durante 600 ms con cubic-bezier(0.2, 0.8, 0.2, 1). Con prefers-reduced-motion, muestra el texto quieto y completo.`,
+    "Inserta el contenido como texto, nunca mediante innerHTML. Mantén una jerarquía semántica correcta y comprueba el contraste de al menos 4,5:1 sobre el fondo real.",
+  ].join("\n\n");
 }
 
 /** Valores por defecto de los parámetros de una pieza (lo que copia el constructor en su primera versión). */

@@ -1,0 +1,151 @@
+{
+  "section": "animaciones",
+  "slug": "scene-orbital-satellites",
+  "title": "Órbitas de satélites",
+  "summary": "Un núcleo y pequeñas esferas que lo rodean en tres planos. Profundidad real y una cadencia tranquila.",
+  "category": "3d-webgl",
+  "tech": [
+    "WebGL",
+    "Geometría procedural",
+    "Instancias"
+  ],
+  "difficulty": 3,
+  "performance": "medio",
+  "status": "IMPLEMENTADO",
+  "knowledgeRefs": [
+    "knowledge/threejs/INST-001-instancedmesh.md",
+    "knowledge/threejs/CAM-003-camara-virtual-cinematografica.md",
+    "knowledge/threejs/GL-006-webgl-gsap-scroll-una-sola-timeline.md",
+    "knowledge/threejs/CFG-001-configurador-producto-r3f.md",
+    "knowledge/fondos/FONDO-003-olas-de-luz-shader-webgl.md",
+    "knowledge/accessibility/A11Y-001-reduced-motion.md"
+  ],
+  "usedIn": [],
+  "params": [
+    {
+      "type": "color",
+      "label": "Fondo de la escena",
+      "default": "#111b22",
+      "id": "base"
+    },
+    {
+      "type": "color",
+      "label": "Color principal",
+      "default": "#c6d8df",
+      "id": "color"
+    },
+    {
+      "type": "color",
+      "label": "Color secundario",
+      "default": "#dd9f83",
+      "id": "secondary"
+    },
+    {
+      "unit": "s",
+      "min": 8,
+      "label": "Duración del ciclo",
+      "default": 16,
+      "id": "duration",
+      "step": 1,
+      "type": "range",
+      "max": 24
+    },
+    {
+      "unit": "×",
+      "min": 0.75,
+      "label": "Encuadre",
+      "default": 1,
+      "id": "zoom",
+      "step": 0.05,
+      "type": "range",
+      "max": 1.25
+    },
+    {
+      "unit": "grados",
+      "min": 0,
+      "label": "Orientación inicial",
+      "default": 0,
+      "id": "pose",
+      "step": 5,
+      "type": "range",
+      "max": 360
+    },
+    {
+      "unit": "(0 a 1)",
+      "min": 0.1,
+      "label": "Rugosidad",
+      "default": 0.3,
+      "id": "roughness",
+      "step": 0.05,
+      "type": "range",
+      "max": 0.8
+    },
+    {
+      "options": [
+        "Metálico",
+        "Cerámico"
+      ],
+      "type": "select",
+      "label": "Acabado",
+      "default": "Cerámico",
+      "id": "finish"
+    },
+    {
+      "unit": "satélites",
+      "min": 6,
+      "label": "Número de satélites",
+      "default": 15,
+      "id": "count",
+      "step": 1,
+      "type": "range",
+      "max": 24
+    },
+    {
+      "unit": "unidades",
+      "min": 0.8,
+      "label": "Radio de las órbitas",
+      "default": 1.2,
+      "id": "radius",
+      "step": 0.05,
+      "type": "range",
+      "max": 1.6
+    },
+    {
+      "unit": "unidades",
+      "min": 0.06,
+      "label": "Tamaño de los satélites",
+      "default": 0.13,
+      "id": "size",
+      "step": 0.01,
+      "type": "range",
+      "max": 0.18
+    },
+    {
+      "unit": "grados",
+      "min": 10,
+      "label": "Inclinación de las órbitas",
+      "default": 40,
+      "id": "inclination",
+      "step": 1,
+      "type": "range",
+      "max": 70
+    },
+    {
+      "type": "text",
+      "label": "Titular de ejemplo",
+      "default": "Todo está conectado.",
+      "id": "name"
+    }
+  ],
+  "brandParam": "color",
+  "nameParam": "name",
+  "tips": [
+    "Elige una sola escena 3D para que aporte a tu contenido; los textos de la demo son ejemplos.",
+    "Cambia forma, color y encuadre desde los controles: la malla y el material se actualizan sin descargar modelos.",
+    "La cámara se mantiene fija y el movimiento depende de un reloj único, con pausa y alternativa reducida.",
+    "El acabado es una interpretación estilizada, sin simulación física de metal o cerámica.",
+    "Comprueba el rendimiento en móvil real; el presupuesto de píxeles no garantiza una tasa de fotogramas."
+  ],
+  "media": {},
+  "createdAt": "2026-11-30"
+}

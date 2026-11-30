@@ -1,0 +1,94 @@
+{
+  "section": "animaciones",
+  "slug": "hero-editorial-reveal",
+  "title": "Revelado editorial",
+  "summary": "Una imagen se descubre bajo dos velos mientras la cámara se asienta y entra el titular.",
+  "category": "heros",
+  "tech": [
+    "CSS",
+    "Web Animations",
+    "JavaScript"
+  ],
+  "difficulty": 2,
+  "performance": "ligero",
+  "status": "IMPLEMENTADO",
+  "knowledgeRefs": [
+    "knowledge/animations/EDIT-001-edicion-de-transiciones-de-motion-design-a-la-web.md",
+    "knowledge/threejs/CAM-003-camara-virtual-cinematografica.md",
+    "knowledge/accessibility/A11Y-001-reduced-motion.md"
+  ],
+  "usedIn": [],
+  "params": [
+    {
+      "id": "base",
+      "label": "Color del fondo",
+      "type": "color",
+      "default": "#212620"
+    },
+    {
+      "id": "color",
+      "label": "Color del borde",
+      "type": "color",
+      "default": "#d8b488"
+    },
+    {
+      "id": "duration",
+      "label": "Duración del revelado",
+      "type": "range",
+      "default": 1.35,
+      "min": 0.8,
+      "max": 2.3,
+      "step": 0.05,
+      "unit": "s"
+    },
+    {
+      "id": "zoom",
+      "label": "Escala inicial de la imagen",
+      "type": "range",
+      "default": 1.12,
+      "min": 1.02,
+      "max": 1.24,
+      "step": 0.01,
+      "unit": "×"
+    },
+    {
+      "id": "focusX",
+      "label": "Punto de interés horizontal",
+      "type": "range",
+      "default": 50,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "id": "direction",
+      "label": "Dirección del revelado",
+      "type": "select",
+      "default": "Vertical",
+      "options": [
+        "Vertical",
+        "Horizontal"
+      ]
+    },
+    {
+      "id": "name",
+      "label": "Titular de portada",
+      "type": "text",
+      "default": "Materia y luz."
+    }
+  ],
+  "brandParam": "color",
+  "nameParam": "name",
+  "tips": [
+    "Deja la foto dentro de un marco fijo con recorte para separar composición y movimiento.",
+    "Retira el plano mate antes del borde de color y deja entrar el titular con un pequeño desfase.",
+    "Mantén la fotografía quieta y completamente visible como alternativa reducida."
+  ],
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  },
+  "createdAt": "2026-11-30"
+}

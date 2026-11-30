@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tipografías con carácter · demo</title>
+  <script>if(new URLSearchParams(location.search).get('modo')==='capa')document.documentElement.classList.add('capa');</script>
+  <link rel="stylesheet" href="fuentes/fuentes.css">
+  <style>
+    *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--fondo,#f4f0e8);color:var(--tinta,#23251f)}
+    body{--fondo:#f4f0e8;--tinta:#23251f;--acento:#87653e;--escala:3.5;font-family:var(--fuente-texto,system-ui);font-weight:400}
+    #hoja{container-type:inline-size;display:flex;min-height:100svh;flex-direction:column;gap:1.5rem;padding:clamp(1.25rem,4vw,3.5rem);background:var(--fondo)}
+    .cabecera,.pie{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;font-size:.75rem}
+    .cabecera{border-bottom:1px solid currentColor;padding-bottom:1rem}.marca{color:var(--acento);font-weight:400;letter-spacing:.08em}
+    #muestra{display:flex;flex:1;flex-direction:column;justify-content:center;gap:1.5rem;padding-block:2rem}
+    .etiqueta{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--acento)}
+    h1{max-width:15ch;margin:0;font-family:var(--fuente-titulos,system-ui);font-weight:var(--peso-titulos,700);font-size:clamp(2rem,calc(1rem + 7cqi),calc(var(--escala)*1rem));line-height:1.02;letter-spacing:-.035em;overflow-wrap:anywhere;text-wrap:balance}
+    p{margin:0;max-width:52ch;line-height:1.6}#cuerpo{font-family:var(--fuente-texto,system-ui);font-size:1rem}.glifos{font-size:.875rem;color:var(--acento);overflow-wrap:anywhere}
+    .pie{border-top:1px solid currentColor;padding-top:1rem}.controles{display:flex;gap:.5rem}button{min-height:2.75rem;border:1px solid currentColor;border-radius:999px;padding:.5rem 1rem;font:inherit;color:inherit;background:transparent;cursor:pointer}button:disabled{opacity:.5;cursor:default}button:focus-visible{outline:2px solid var(--acento);outline-offset:3px}button:hover:not(:disabled){background:var(--tinta);color:var(--fondo)}
+    #reloj{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+    .capa,.capa body,.capa #hoja{background:transparent}.capa .cabecera,.capa .pie{display:none}.capa #hoja{min-height:100%;padding:1rem}.capa #muestra{padding:0}
+  </style>
+</head>
+<body data-pareja="Space Grotesk + Manrope">
+  <main id="hoja">
+    <header class="cabecera"><span class="marca">ESTUDIO DE TIPOGRAFÍA</span><span id="pareja">Space Grotesk + Manrope</span></header>
+    <section id="muestra" aria-label="Muestra tipográfica">
+      <p class="etiqueta">Tu idea, con otra voz</p>
+      <h1 id="titular">Ideas con carácter.</h1>
+      <p id="cuerpo">Una letra abre el camino. La otra acompaña la lectura. Elige una combinación que cuente tu historia sin perder claridad.</p>
+      <p class="glifos">Ññ · Áé Íó Úü · ¿Ideas? ¡Sí! · 0123456789</p>
+    </section>
+    <footer class="pie"><span>Fuentes locales · El contenido es un ejemplo</span><div class="controles"><button id="reproducir" type="button">Reproducir</button><button id="pausa" type="button" disabled>Pausar</button></div></footer>
+  </main>
+  <div id="reloj" aria-hidden="true"></div>
+  <script>
+    (()=>{
+      const pairs=['Space Grotesk + Manrope','Manrope + Manrope','Cormorant Garamond + Manrope','IBM Plex Mono + Manrope'];
+      const params={pair:pairs[0],textColor:'#23251f',background:'#f4f0e8',accent:'#87653e',scale:3.5,duration:5,name:'Ideas con carácter.'};
+      const q=new URLSearchParams(location.search),auto=q.get('loop')!=='0'&&!document.documentElement.classList.contains('capa');
+      const reduce=matchMedia('(prefers-reduced-motion: reduce)'),abort=new AbortController();
+      const muestra=document.getElementById('muestra'),reloj=document.getElementById('reloj'),pause=document.getElementById('pausa');
+      let clock=null,raf=0,reducedRun=false;
+      function paint(t){
+        let alpha=1,y=0;
+        if(reducedRun){alpha=Math.abs(2*t-1)}
+        else if(t>.55&&t<.68){alpha=1-(t-.55)/.13}
+        else if(t>=.68&&t<.9){const k=(t-.68)/.22;alpha=k;y=(1-k)*16}
+        muestra.style.opacity=String(Math.max(0,Math.min(1,alpha)));
+        muestra.style.transform=y?`translateY(${y}px)`:'none';
+      }
+      function frame(){if(!clock||clock.playState!=='running')return;paint(Number(getComputedStyle(reloj).opacity));raf=requestAnimationFrame(frame)}
+      function stop(){cancelAnimationFrame(raf);raf=0;clock?.cancel();clock=null;pause.disabled=true;pause.textContent='Pausar';reducedRun=false;paint(0)}
+      function play(manual=false){
+        stop();if(reduce.matches&&!manual)return;
+        reducedRun=reduce.matches;
+        clock=reloj.animate([{opacity:0},{opacity:1}],{duration:reducedRun?320:params.duration*1000,iterations:auto&&!manual&&!reducedRun?Infinity:1,easing:'linear',fill:'forwards'});
+        const active=clock;pause.disabled=reducedRun;
+        clock.finished.then(()=>{if(clock===active){cancelAnimationFrame(raf);paint(1);pause.disabled=true}}).catch(()=>{});
+        frame();
+      }
+      function apply(raw){
+        if(!raw||typeof raw!=='object'||Array.isArray(raw))return;
+        if(typeof raw.pair==='string'&&pairs.includes(raw.pair))params.pair=raw.pair;
+        for(const key of ['textColor','background','accent'])if(typeof raw[key]==='string'&&/^#[0-9a-f]{6}$/i.test(raw[key]))params[key]=raw[key];
+        for(const [key,min,max]of [['scale',2,4.5],['duration',3,8]])if(typeof raw[key]==='number'&&Number.isFinite(raw[key]))params[key]=Math.min(max,Math.max(min,raw[key]));
+        if(typeof raw.name==='string')params.name=raw.name.slice(0,80);
+        document.body.dataset.pareja=params.pair;document.getElementById('pareja').textContent=params.pair;document.getElementById('titular').textContent=params.name;
+        for(const [css,key]of [['--tinta','textColor'],['--fondo','background'],['--acento','accent'],['--escala','scale']])document.body.style.setProperty(css,String(params[key]));
+        stop();if(auto&&!reduce.matches)play();
+      }
+      document.getElementById('reproducir').addEventListener('click',()=>play(true),{signal:abort.signal});
+      pause.addEventListener('click',()=>{if(!clock)return;if(clock.playState==='paused'){clock.play();pause.textContent='Pausar';frame()}else{clock.pause();cancelAnimationFrame(raf);pause.textContent='Continuar'}},{signal:abort.signal});
+      window.addEventListener('message',event=>{if(event.data?.type==='kp:params')apply(event.data.params);else if(event.data?.type==='kp:replay')play()},{signal:abort.signal});
+      reduce.addEventListener('change',()=>{stop();if(auto&&!reduce.matches)play()},{signal:abort.signal});
+      window.addEventListener('pagehide',()=>{stop();abort.abort()},{once:true});
+      apply(params);
+    })();
+  </script>
+</body>
+</html>
+
+
