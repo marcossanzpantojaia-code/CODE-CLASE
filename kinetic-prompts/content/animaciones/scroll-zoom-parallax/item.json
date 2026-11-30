@@ -4,10 +4,14 @@
   "title": "Zoom parallax de collage",
   "summary": "Siete fotos forman un collage: al bajar, la central crece hasta llenar la pantalla y las demás se alejan a ritmos distintos.",
   "category": "scroll",
-  "tech": ["CSS sticky", "JavaScript", "Web Animations"],
+  "tech": [
+    "CSS sticky",
+    "JavaScript",
+    "Web Animations"
+  ],
   "difficulty": 2,
   "performance": "medio",
-  "status": "IMPLEMENTADO",
+  "status": "VALIDADO",
   "knowledgeRefs": [
     "knowledge/scrolltrigger/ZOOM-001-zoom-parallax-sticky.md",
     "knowledge/accessibility/A11Y-001-reduced-motion.md"
@@ -64,6 +68,10 @@
     "Reserva la imagen de mayor resolución para el centro y revisa su nitidez al llenar la pantalla. Escalar siete imágenes grandes puede costar en móvil.",
     "Con movimiento reducido, conserva el collage quieto y sustituye el zoom por un fundido breve al pulsar Reproducir."
   ],
-  "media": {},
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  },
   "createdAt": "2026-11-29"
 }

@@ -1,5 +1,6 @@
-// Medidas propuestas para Claude. No ejecutadas.
-export const config = { freezeAt: 6000, poster: { at: 8000 }, video: { start: 2, seconds: 6 } };
+// Medidas de Codex, ejecutadas por Claude.
+// 4 s del morph: miles de puntos en movimiento no bajan de 600 KB en 6 s (774 KB) ni en 4,5 s (628 KB) con CRF 44.
+export const config = { freezeAt: 6000, poster: { at: 8000 }, video: { start: 2, seconds: 4 } };
 export const checks = [
   { name: 'La densidad y el búfer reales se reducen en móvil', async run(page, { base }) {
     const results = [];

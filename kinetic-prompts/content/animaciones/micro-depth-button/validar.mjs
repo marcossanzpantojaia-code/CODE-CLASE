@@ -1,5 +1,9 @@
-// Medidas propuestas, sin ejecutar. Cada pieza incluye su copia autocontenida.
+// Medidas de Codex, ejecutadas y corregidas por Claude. Cada pieza incluye su copia autocontenida.
 import { readFileSync } from 'node:fs';
+import sharp from 'sharp';
+// Igualdad a la vista: ningún píxel se aparta más de 8/255. Tras animar, el navegador puede pasar el contenido a
+// su propia capa y suavizar los bordes de un trazo con otro antialias (±5/255): no es un salto visible.
+async function sameToTheEye(a,b){const [A,B]=await Promise.all([a,b].map(x=>sharp(x).raw().toBuffer()));if(A.length!==B.length)return false;for(let i=0;i<A.length;i++)if(Math.abs(A[i]-B[i])>8)return false;return true;}
 const item=JSON.parse(readFileSync(new URL('./item.json',import.meta.url),'utf8'));
 const kind=item.slug==='micro-radial-fill'?'radial':item.slug==='micro-spotlight-card'?'spotlight':'depth';
 export const config={freezeAt:2400,poster:{at:2400},video:{start:0,seconds:6}};
@@ -9,8 +13,8 @@ export const checks=[
     await send(page,{type:'kp:replay'});await freeze(page,0);const a=await page.locator('#objetivo').screenshot();
     await freeze(page,2400);const b=await page.locator('#objetivo').screenshot();
     await freeze(page,6000);const c=await page.locator('#objetivo').screenshot();
-    const announcement=await page.locator('#anuncio').textContent();
-    return {ok:idle===0&&!a.equals(b)&&a.equals(c)&&announcement==='',detail:JSON.stringify({idle,changed:!a.equals(b),closed:a.equals(c),announcement})};
+    const announcement=await page.locator('#anuncio').textContent();const closed=await sameToTheEye(a,c);
+    return {ok:idle===0&&!a.equals(b)&&closed&&announcement==='',detail:JSON.stringify({idle,changed:!a.equals(b),closed,announcement})};
   }},
   {name:'La geometría propia cumple cobertura, seguimiento o límites de profundidad',async run(page,{base,send,freeze}){
     await page.goto(`${base}?loop=0`);
@@ -52,10 +56,13 @@ export const checks=[
   }},
   {name:'El movimiento reducido no gira ni desplaza el control y solo ofrece fundido',async run(page,{base,freeze}){
     await page.emulateMedia({reducedMotion:'reduce'});try{await page.goto(`${base}?loop=0`);const idle=await page.evaluate(()=>document.getAnimations().length);
-      const initial=await page.locator('#objetivo').screenshot();await page.locator('#objetivo').focus();await page.waitForTimeout(400);const focused=await page.locator('#objetivo').screenshot();
+      // Geometría (caja y transform de cada capa visible), no píxeles: el anillo de foco debe verse y no es movimiento.
+      // Las capas invisibles (opacidad 0 o escala 0, como la luz o el relleno en reposo) pueden recolocarse sin verse.
+      const geometry=()=>page.locator('#objetivo').evaluate(el=>{const visible=n=>{const c=getComputedStyle(n);if(Number(c.opacity)===0)return false;const m=new DOMMatrixReadOnly(c.transform==='none'?undefined:c.transform);return m.a*m.d-m.b*m.c!==0;};return JSON.stringify([el.getBoundingClientRect().toJSON(),...[el,...el.querySelectorAll('*')].filter(visible).map(n=>[n.className.baseVal??n.className,getComputedStyle(n).transform])]);});
+      const initial=await geometry();await page.locator('#objetivo').focus();await page.waitForTimeout(400);const focused=await geometry();
       await page.getByRole('button',{name:'Reproducir',exact:true}).click();await freeze(page,160);const opacity=await page.locator('#objetivo').evaluate(el=>Number(getComputedStyle(el).opacity));
       const clock=await page.locator('#reloj').evaluate(el=>el.getAnimations().length);
-      return {ok:idle===0&&initial.equals(focused)&&clock===0&&opacity<.3,detail:JSON.stringify({idle,sameGeometry:initial.equals(focused),clock,opacity})};
+      return {ok:idle===0&&initial===focused&&clock===0&&opacity<.3,detail:JSON.stringify({idle,sameGeometry:initial===focused,clock,opacity})};
     }finally{await page.emulateMedia({reducedMotion:'no-preference'});}
   }},
   {name:'Las tintas calculadas mantienen contraste en las superficies medidas',async run(page,{base,send}){

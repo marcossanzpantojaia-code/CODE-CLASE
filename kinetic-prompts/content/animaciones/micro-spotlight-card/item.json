@@ -11,7 +11,7 @@
   ],
   "difficulty": 2,
   "performance": "ligero",
-  "status": "IMPLEMENTADO",
+  "status": "VALIDADO",
   "knowledgeRefs": [
     "knowledge/interactions/HOV-004-spotlight-tarjetas.md",
     "knowledge/ux/UX-001-duracion-y-easing.md",
@@ -109,6 +109,10 @@
     "Conserva contraste y foco visibles en reposo y activación; la luz no puede ser la única pista de interacción.",
     "La luz se suaviza automáticamente si su intensidad elegida dificulta el contraste del texto."
   ],
-  "media": {},
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  },
   "createdAt": "2026-11-30"
 }

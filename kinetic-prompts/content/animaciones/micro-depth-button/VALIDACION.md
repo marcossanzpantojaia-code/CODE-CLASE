@@ -21,7 +21,7 @@ Fecha: 2026-11-30 · Herramienta: scripts/validar-animacion.mjs (Playwright + Ch
 | kp:params cambia «Profundidad de las capas» | ✓ | depth = 24 |
 | La muestra cambia el render y cierra sobre el estado inicial sin activar acciones | ✓ | {"idle":0,"changed":true,"closed":true,"announcement":""} |
 | La geometría propia cumple cobertura, seguimiento o límites de profundidad | ✓ | {"stable":true,"angle":5.531115995435679,"z":16,"neutral":0} |
-| El teclado activa el botón nativo sin navegación ni confirmación ficticia | ✓ | {"role":"BUTTON","type":"button","first":"Muestra activada: «Descubrir». Sin acciones externas.","second":"Muestra activada: «Descubrir». Sin acciones externas.","url":"http://127.0.0.1:35731/index.html?loop=0"} |
+| El teclado activa el botón nativo sin navegación ni confirmación ficticia | ✓ | {"role":"BUTTON","type":"button","first":"Muestra activada: «Descubrir». Sin acciones externas.","second":"Muestra activada: «Descubrir». Sin acciones externas.","url":"http://127.0.0.1:34087/index.html?loop=0"} |
 | Los textos configurados son literales y el nombre accesible no se duplica | ✓ | {"title":"<Tu idea & tú>","children":0,"labels":["Ver <opción> & seguir"],"accessible":"Ver <opción> & seguir"} |
 | A 390 px y en miniatura mantiene ancho y objetivo de al menos 44 px con etiqueta larga | ✓ | [{"width":390,"targetWidth":310,"targetHeight":90,"elementWidth":310},{"width":390,"targetWidth":310,"targetHeight":90,"elementWidth":310}] |
 | El movimiento reducido no gira ni desplaza el control y solo ofrece fundido | ✓ | {"idle":0,"sameGeometry":true,"clock":0,"opacity":0.2} |
@@ -32,11 +32,11 @@ Fecha: 2026-11-30 · Herramienta: scripts/validar-animacion.mjs (Playwright + Ch
 | El prompt tiene las 9 secciones de la plantilla en orden | ✓ |  |
 | Cada {{variable}} existe en params y cada parámetro sale en el prompt | ✓ |  |
 | Vídeo WebM de 4–8 s | ✓ | 6.00 s |
-| Vídeo WebM < 600 KB | ✓ | 66 KB |
-| Vídeo MP4 (Safari) < 600 KB | ✓ | 56 KB |
+| Vídeo WebM < 600 KB | ✓ | 67 KB |
+| Vídeo MP4 (Safari) < 600 KB | ✓ | 61 KB |
 | Póster WebP < 80 KB | ✓ | 17 KB |
 
-Pesos: loop.webm 66 KB · loop.mp4 56 KB · poster.webp 17 KB
+Pesos: loop.webm 67 KB · loop.mp4 61 KB · poster.webp 17 KB
 Calidad de compresión: CRF 38 (WebM) y 27 (MP4).
 
 Comprobado ejecutando la demo en Chromium. No comprobado aquí: Safari y Firefox (pendiente de prueba manual).

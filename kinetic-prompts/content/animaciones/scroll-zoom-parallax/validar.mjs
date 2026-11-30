@@ -1,4 +1,4 @@
-// Comprobaciones propias propuestas. No ejecutadas por Codex.
+// Comprobaciones propias de Codex, ejecutadas por Claude (27 de 27 en verde).
 // El reloj recorre p=0→1 entre 600 y 4000 ms y vuelve entre 4600 y 6000 ms.
 const at = (p) => 600 + p * 3400;
 const back = (p) => 4600 + (1 - p) * 1400;
@@ -6,7 +6,7 @@ const reference = [4, 5, 6, 5, 6, 8, 9];
 
 export const config = {
   freezeAt: at(0.2), // Todavía hay fotos exteriores y rótulos: los parámetros tienen efecto visible.
-  poster: { at: at(0.08) },
+  poster: { at: 300 }, // Reposo inicial (p=0): el collage entero con sus rótulos, sin fundidos a medias.
   video: { start: 0, seconds: 6 },
 };
 

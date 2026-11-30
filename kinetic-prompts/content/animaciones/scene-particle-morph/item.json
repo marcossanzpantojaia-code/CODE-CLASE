@@ -11,7 +11,7 @@
   ],
   "difficulty": 3,
   "performance": "medio",
-  "status": "IMPLEMENTADO",
+  "status": "VALIDADO",
   "knowledgeRefs": [
     "knowledge/recetas/REC-002-transformacion-por-particulas.md",
     "knowledge/threejs/CAM-003-camara-virtual-cinematografica.md",
@@ -126,6 +126,10 @@
     "Con movimiento reducido, mantén la escena quieta y ofrece un fundido breve al pulsar Reproducir.",
     "Mide en móvil real antes de aumentar la densidad; un presupuesto de píxeles no garantiza FPS."
   ],
-  "media": {},
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  },
   "createdAt": "2026-11-30"
 }
