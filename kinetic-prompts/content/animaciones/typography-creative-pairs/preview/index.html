@@ -39,7 +39,7 @@
       const q=new URLSearchParams(location.search),auto=q.get('loop')!=='0'&&!document.documentElement.classList.contains('capa');
       const reduce=matchMedia('(prefers-reduced-motion: reduce)'),abort=new AbortController();
       const muestra=document.getElementById('muestra'),reloj=document.getElementById('reloj'),pause=document.getElementById('pausa');
-      let clock=null,raf=0,reducedRun=false;
+      let clock=null,raf=0,reducedRun=false,held=false;
       function paint(t){
         let alpha=1,y=0;
         if(reducedRun){alpha=Math.abs(2*t-1)}
@@ -48,8 +48,9 @@
         muestra.style.opacity=String(Math.max(0,Math.min(1,alpha)));
         muestra.style.transform=y?`translateY(${y}px)`:'none';
       }
-      function frame(){if(!clock||clock.playState!=='running')return;paint(Number(getComputedStyle(reloj).opacity));raf=requestAnimationFrame(frame)}
-      function stop(){cancelAnimationFrame(raf);raf=0;clock?.cancel();clock=null;pause.disabled=true;pause.textContent='Pausar';reducedRun=false;paint(0)}
+      // Sigue leyendo el reloj aunque se pause desde fuera (validador): solo lo paran la pausa del usuario y el final.
+      function frame(){if(!clock||held||clock.playState==='finished')return;paint(Number(getComputedStyle(reloj).opacity));raf=requestAnimationFrame(frame)}
+      function stop(){cancelAnimationFrame(raf);raf=0;clock?.cancel();clock=null;held=false;pause.disabled=true;pause.textContent='Pausar';reducedRun=false;paint(0)}
       function play(manual=false){
         stop();if(reduce.matches&&!manual)return;
         reducedRun=reduce.matches;
@@ -69,7 +70,7 @@
         stop();if(auto&&!reduce.matches)play();
       }
       document.getElementById('reproducir').addEventListener('click',()=>play(true),{signal:abort.signal});
-      pause.addEventListener('click',()=>{if(!clock)return;if(clock.playState==='paused'){clock.play();pause.textContent='Pausar';frame()}else{clock.pause();cancelAnimationFrame(raf);pause.textContent='Continuar'}},{signal:abort.signal});
+      pause.addEventListener('click',()=>{if(!clock)return;if(held){held=false;clock.play();pause.textContent='Pausar';frame()}else{held=true;clock.pause();cancelAnimationFrame(raf);pause.textContent='Continuar'}},{signal:abort.signal});
       window.addEventListener('message',event=>{if(event.data?.type==='kp:params')apply(event.data.params);else if(event.data?.type==='kp:replay')play()},{signal:abort.signal});
       reduce.addEventListener('change',()=>{stop();if(auto&&!reduce.matches)play()},{signal:abort.signal});
       window.addEventListener('pagehide',()=>{stop();abort.abort()},{once:true});

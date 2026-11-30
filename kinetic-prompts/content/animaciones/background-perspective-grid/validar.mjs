@@ -1,10 +1,11 @@
-// Comprobaciones propias propuestas; no se han ejecutado.
+// Comprobaciones propias (de Codex, ejecutadas y corregidas por Claude).
 export const config = { freezeAt: 2500, poster: { at: 1200 }, video: { start: 0, seconds: 5 } };
 export const checks = [
   { name: 'Una cuarta parte del ciclo desplaza la malla un cuarto de celda', async run(page, { base, send, freeze }) {
     await page.goto(`${base}?loop=0`); await send(page, { type: 'kp:params', params: { cell: 64, duration: 10 } }); await send(page, { type: 'kp:replay' }); await freeze(page, 2500);
     const result = await page.locator('.malla').evaluate((el) => ({ y: new DOMMatrixReadOnly(getComputedStyle(el).transform).m42, tile: getComputedStyle(el).backgroundSize }));
-    return { ok: Math.abs(result.y - 16) < 0.2 && result.tile === '64px 64px', detail: JSON.stringify(result) };
+    // La malla son dos degradados (líneas horizontales y verticales): backgroundSize sale una vez por capa.
+    return { ok: Math.abs(result.y - 16) < 0.2 && result.tile.split(', ').every((t) => t === '64px 64px'), detail: JSON.stringify(result) };
   } },
   { name: 'La perspectiva es real y las capas desplazadas no usan filtros', async run(page, { base }) {
     await page.goto(`${base}?loop=0`); const result = await page.evaluate(() => ({ perspective: getComputedStyle(document.querySelector('.plano')).perspective, matrix: getComputedStyle(document.querySelector('.inclinacion')).transform, filter: getComputedStyle(document.querySelector('.malla')).filter }));
