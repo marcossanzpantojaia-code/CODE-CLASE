@@ -21,49 +21,44 @@ Lo que pide el dueño del proyecto, con sus palabras:
 - **Todo efecto se puede cambiar de color.**
 - Imágenes reales (generadas por el dueño con ChatGPT) en lugar de dibujos.
 - Letra estilo iOS 16 (SF Pro del sistema, Inter de respaldo). Interfaz en **español**.
-- Color de acento de la app: **morado `#9D6BFF`**.
+- Estética (2026-11-30, a petición del dueño): estudio claro en tinta y **acento bronce `#87653E`**, portada con menú lateral; las demos se enseñan en marcos oscuros (`--stage`).
 
 ## 2. Qué hay hecho
 
-**Páginas:** `/` (inicio), `/animaciones` (galería por apartados con panel de cada efecto), `/crear` (constructor), `/crear/vista` (la web montada con las piezas elegidas), `/design` (sistema de diseño).
+**Páginas:** `/` (inicio con menú lateral), `/animaciones` (biblioteca con búsqueda y panel de cada efecto), `/crear` (constructor), `/crear/vista` (la web montada), `/design` (sistema de diseño). Solo en desarrollo: `/revision` y `/revision/vista`, que añaden las piezas en IMPLEMENTADO para revisarlas.
 
 **Constructor (`/crear`):**
 
-- Un paso por apartado, con la primera pieza ya elegida. Cada pieza tiene sus opciones.
-- Nombre y sector del negocio; el nombre llega también a los textos de las piezas (`nameParam`).
-- Color de marca con botones, que se aplica al momento al color principal de cada pieza (`brandParam`).
-- «Tu proyecto»: Next.js, Astro o HTML.
-- Miniatura **en vivo** de la web montada, «Ver en grande» a pantalla completa y «Copiar el prompt de mi web».
-- Aviso si el titular no llega a 4,5:1 sobre el fondo, con arreglo de un clic.
-- `lib/compose.ts` compone el prompt: brief, orden de montaje (`BUILD_ORDER`: tipografía primero, transición de página al final), reglas de convivencia y una sección por pieza.
+- Tres espacios: **Constructor**, **Pizarra** (colocar textos, botones y animaciones en cajas) y **Arquitecto final** (adapta un recurso propio a un movimiento de la biblioteca; guía local sin clave, IA opcional apagada sin `OPENAI_API_KEY`).
+- El Constructor abre en un índice de apartados (`#paso-<id>`), más «Dirección visual» y «Tu texto». Se abre un apartado cada vez.
+- Base de partida fija y legible: Constelación, Cortina, Pareja de tipografías y Texto que se descifra. Heros, Scroll, Objetos, Microinteracciones y 3D empiezan en «Ninguna»: las demos enseñan movimientos, no imponen un negocio.
+- Una pieza por apartado. Con todas las escenas elegidas, la web montada tiene **7 capas**.
+- Nombre y sector del negocio; el nombre llega a los textos de las piezas (`nameParam`). Color de marca con botones (`brandParam`). «Tu proyecto»: Next.js, Astro o HTML.
+- Miniatura en vivo, «Ver en grande» y «Copiar el prompt de mi web». Aviso si el titular no llega a 4,5:1 sobre el fondo, con arreglo de un clic.
+- `lib/compose.ts` compone el prompt: brief, orden de montaje, reglas de convivencia y una sección por pieza.
 
-**Piezas (16, todas VALIDADO en Chromium):**
+**Piezas: 43, todas VALIDADO en Chromium** (16 hechas por Claude y 27 de Codex, validadas y corregidas por Claude el 2026-11-30):
 
-| Apartado                | Pieza (slug)                                                          | Nivel | Fichas de origen             |
-| ----------------------- | --------------------------------------------------------------------- | ----- | ---------------------------- |
-| Fondos                  | `background-color-blobs` · Manchas de color en movimiento             | 1     | FONDO-001                    |
-| Fondos                  | `background-particles-constellation` · Constelación de partículas     | 2     | FONDO-002                    |
-| Fondos                  | `background-light-waves` · Olas de luz (WebGL)                        | 3     | FONDO-003                    |
-| Transiciones de página  | `page-transition-fade` · Fundido nativo                               | 1     | CSS-002                      |
-| Transiciones de página  | `page-transition-blinds` · Persianas desde el centro                  | 2     | MASK-002                     |
-| Transiciones de página  | `page-transition-curtain` · Cortina con borde curvo                   | 2     | MENU-001                     |
-| Transiciones de página  | `page-transition-card-expand` · Tarjeta que se convierte en página    | 3     | FLIP-001                     |
-| Transiciones de objetos | `object-transition-morph` · Forma que se transforma                   | 1     | MORPH-001                    |
-| Transiciones de objetos | `object-transition-pour` · Objeto que une dos secciones               | 3     | REC-001, CONT-001, AIIMG-001 |
-| Transiciones de objetos | `object-transition-fixed-product` · Producto fijo, entorno que cambia | 3     | REC-003, DEPTH-001           |
-| Tipografía              | `typography-pairs` · Pareja de tipografías                            | 1     | TYPE-003                     |
-| Letras                  | `text-scramble` · Texto que se descifra                               | 1     | TXT-003                      |
-| Letras                  | `text-line-reveal` · Titular que emerge por líneas                    | 2     | TXT-002, TXT-001             |
-| Heros                   | `hero-logo-mask` · Logotipo que se abre                               | 2     | MASK-001                     |
-| Scroll                  | `scroll-stacking-cards` · Tarjetas que se apilan                      | 1     | CARD-001                     |
-| Microinteracciones      | `micro-magnetic-button` · Botón magnético                             | 1     | HOV-001                      |
+| Apartado                    | Piezas                                                                                                                                                                                                                                                 |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Fondos (7)                  | Manchas de color, Cuadrícula de papel, Luz de ventana, Constelación de partículas, Horizonte infinito, Aurora de seda, Olas de luz (WebGL)                                                                                                             |
+| Transiciones de página (12) | Apertura circular, Fundido nativo, Persianas, Cortina con borde curvo, Barrido diagonal, Relevo editorial, Cartel cinético, Mosaico de píxeles, Bandas escalonadas, Tarjeta que se convierte en página, Díptico en profundidad, Obturador de diafragma |
+| Transiciones de objetos (3) | Forma que se transforma, Producto fijo y entorno que cambia, Objeto que une dos secciones                                                                                                                                                              |
+| Tipografía (2)              | Pareja de tipografías, Tipografías con carácter                                                                                                                                                                                                        |
+| Letras (4)                  | Texto que se descifra, Entrada suave del titular, Titular que emerge por líneas, Cascada de palabras                                                                                                                                                   |
+| Heros (2)                   | Logotipo que se abre, Revelado editorial                                                                                                                                                                                                               |
+| Scroll (3)                  | Tarjetas que se apilan, Zoom parallax de collage, Galería de planos                                                                                                                                                                                    |
+| Microinteracciones (4)      | Botón magnético, Relleno radial, Botón con profundidad 3D, Tarjeta con foco de luz                                                                                                                                                                     |
+| 3D / WebGL (6)              | Torre helicoidal, Cinta de Möbius, Órbitas de satélites, Núcleo de partículas, Anillo escultórico, Monolitos en onda                                                                                                                                   |
+
+Cada slug, su nivel y sus fichas están en `content/animaciones/<slug>/item.json` y en `knowledge/RESEARCH_PROGRESS.md`.
 
 **Pendiente:**
 
-- El apartado 3D/WebGL está vacío.
-- Más piezas para el resto de apartados: zoom parallax (ZOOM-001), transformación por partículas (REC-002), una animación de texto avanzada.
-- Probar en Safari, Firefox, móvil y GPU reales.
-- Medir el contraste de los fondos en su peor momento.
+- Probar en Safari, Firefox, móviles y GPU reales (todo está validado solo en Chromium; las escenas 3D, sin GPU real).
+- Medir el contraste de los fondos animados en su peor momento.
+- Zoom parallax a 390 px: los marcos se estiran y el pie roza una foto.
+- Antes de activar la IA del Arquitecto en producción: autenticación y cuotas persistentes.
 - Revisión humana de la calidad visual de las piezas cinematográficas.
 
 ## 3. Stack y comandos
@@ -164,7 +159,7 @@ Detalle en `.claude/skills/kp-design-system/SKILL.md`. Lo vigila `styles/guardia
 
 - Solo tokens de `styles/tokens.css` (clases de Tailwind de `app/globals.css`). **Prohibidos** los colores sueltos (un hex solo en una línea marcada con `kp-permitir-hex`, y solo para contenido del usuario), los tamaños arbitrarios, las sombras, los degradados y los emojis en la interfaz.
 - Espaciado en la escala {0, 1, 2, 3, 4, 6, 8, 12, 16, 24}.
-- Un único acento (`--accent`, morado) solo en lo pulsable o activo.
+- Un único acento (`--accent`, bronce) solo en lo pulsable o activo.
 - Todo componente tiene reposo, hover, foco visible (anillo de 2 px), activo, deshabilitado y cargando.
 - Las demos de `content/` tienen identidad propia: no usan los tokens de la app.
 

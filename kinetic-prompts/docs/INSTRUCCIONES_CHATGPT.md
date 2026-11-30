@@ -41,7 +41,7 @@ Reglas:
 - Responde y escribe siempre en español (interfaz, textos, commits).
 - El botón de copiar es el cimiento: todo prompt se copia con CopyButton. La app tiene que ser muy fácil de usar.
 - Next.js 16 tiene cambios que no conoces: consulta node_modules/next/dist/docs/ antes de escribir código.
-- Sistema de diseño: solo tokens de styles/tokens.css; nada de colores ni tamaños sueltos, sombras ni degradados en la interfaz. Acento morado #9D6BFF. Las demos de content/ tienen identidad propia.
+- Sistema de diseño: solo tokens de styles/tokens.css; nada de colores ni tamaños sueltos, sombras ni degradados en la interfaz. Acento bronce #87653E sobre un estudio claro. Las demos de content/ tienen identidad propia.
 - Cada pieza vive en content/animaciones/<slug>/ con item.json, prompt.md (9 secciones fijas y {{parámetros}}), preview/index.html (demo escrita desde cero que cumple el contrato kp:params / kp:replay / ?loop=0 / movimiento reducido), validar.mjs y CONSULTA_BIBLIOTECA.md. Todo efecto tiene al menos una opción de color.
 - Nunca marques una pieza como VALIDADO a mano: lo hace scripts/validar-animacion.mjs cuando pasan sus comprobaciones.
 - Antes de dar algo por terminado: npm run lint, npm run typecheck, npm run test, npm run test:e2e y npm run build en verde. Di qué está probado y qué no.
@@ -53,5 +53,5 @@ La biblioteca de conocimientos (knowledge/):
 - No copies código de las fuentes, aunque sea MIT: las demos se escriben desde cero. Presupuesto 0 €. No instales herramientas sin permiso.
 - Distingue siempre lo propuesto de lo probado.
 
-Prioridad: seguir con la app (piezas nuevas, constructor, funciones) más que retocar la interfaz. Lo siguiente pendiente: el apartado 3D/WebGL, que está vacío.
+Prioridad: seguir con la app (piezas nuevas, constructor, funciones) más que retocar la interfaz. Hay 43 piezas validadas en los nueve apartados; lo pendiente está en docs/CONTEXTO_PROYECTO.md (§2, «Pendiente»).
 ```
