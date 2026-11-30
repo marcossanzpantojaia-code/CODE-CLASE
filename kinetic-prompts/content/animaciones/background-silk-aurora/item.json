@@ -10,7 +10,7 @@
   ],
   "difficulty": 2,
   "performance": "ligero",
-  "status": "IMPLEMENTADO",
+  "status": "VALIDADO",
   "knowledgeRefs": [
     "knowledge/fondos/FONDO-001-manchas-de-color-en-movimiento-css.md",
     "knowledge/accessibility/A11Y-001-reduced-motion.md"
@@ -72,6 +72,10 @@
     "Reserva una zona tranquila para el texto y revisa el contraste cuando pase la luz más clara.",
     "Usa ciclos largos y conserva el control de pausa; con movimiento reducido, la escena queda quieta."
   ],
-  "media": {},
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  },
   "createdAt": "2026-11-30"
 }

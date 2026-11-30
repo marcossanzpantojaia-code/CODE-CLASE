@@ -4,10 +4,14 @@
   "title": "Apertura circular",
   "summary": "Un círculo de color crece desde el centro o una esquina, tapa la pantalla y se contrae para mostrar la página siguiente.",
   "category": "transiciones",
-  "tech": ["JavaScript", "Web Animations", "CSS"],
+  "tech": [
+    "JavaScript",
+    "Web Animations",
+    "CSS"
+  ],
   "difficulty": 1,
   "performance": "ligero",
-  "status": "IMPLEMENTADO",
+  "status": "VALIDADO",
   "knowledgeRefs": [
     "knowledge/transitions/MASK-001-revelado-mascara-logo.md",
     "knowledge/transitions/PT-001-transiciones-de-pagina-paralelas.md",
@@ -16,9 +20,32 @@
   "usedIn": [],
   "brandParam": "color",
   "params": [
-    { "id": "color", "label": "Color del círculo", "type": "color", "default": "#e4572e" },
-    { "id": "duration", "label": "Duración de la transición", "type": "range", "min": 0.6, "max": 2, "step": 0.1, "default": 0.9, "unit": "s" },
-    { "id": "origin", "label": "Punto de apertura", "type": "select", "options": ["centro", "esquina inferior"], "default": "centro" }
+    {
+      "id": "color",
+      "label": "Color del círculo",
+      "type": "color",
+      "default": "#e4572e"
+    },
+    {
+      "id": "duration",
+      "label": "Duración de la transición",
+      "type": "range",
+      "min": 0.6,
+      "max": 2,
+      "step": 0.1,
+      "default": 0.9,
+      "unit": "s"
+    },
+    {
+      "id": "origin",
+      "label": "Punto de apertura",
+      "type": "select",
+      "options": [
+        "centro",
+        "esquina inferior"
+      ],
+      "default": "centro"
+    }
   ],
   "tips": [
     "El radio debe alcanzar la esquina más lejana: recalcula el diámetro cuando cambie el tamaño de la pantalla.",
@@ -28,6 +55,10 @@
     "Con movimiento reducido, sustituye la gran expansión por un fundido breve y conserva el contenido accesible.",
     "El bucle de la demo nunca debe robar el foco: muévelo al titular de destino solo después de una acción de la persona."
   ],
-  "media": {},
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  },
   "createdAt": "2026-11-29"
 }

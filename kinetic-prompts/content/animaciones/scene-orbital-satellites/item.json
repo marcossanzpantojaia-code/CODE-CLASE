@@ -11,7 +11,7 @@
   ],
   "difficulty": 3,
   "performance": "medio",
-  "status": "IMPLEMENTADO",
+  "status": "VALIDADO",
   "knowledgeRefs": [
     "knowledge/threejs/INST-001-instancedmesh.md",
     "knowledge/threejs/CAM-003-camara-virtual-cinematografica.md",
@@ -146,6 +146,10 @@
     "El acabado es una interpretación estilizada, sin simulación física de metal o cerámica.",
     "Comprueba el rendimiento en móvil real; el presupuesto de píxeles no garantiza una tasa de fotogramas."
   ],
-  "media": {},
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  },
   "createdAt": "2026-11-30"
 }

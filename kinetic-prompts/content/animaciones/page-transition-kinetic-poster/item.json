@@ -4,10 +4,14 @@
   "title": "Cartel cinético",
   "summary": "Un cartel de marca entra con giro y escala, revela su titular en tres tiempos y atraviesa la pantalla para descubrir la siguiente página.",
   "category": "transiciones",
-  "tech": ["Web Animations", "Tipografía", "CSS"],
+  "tech": [
+    "Web Animations",
+    "Tipografía",
+    "CSS"
+  ],
   "difficulty": 2,
   "performance": "ligero",
-  "status": "IMPLEMENTADO",
+  "status": "VALIDADO",
   "knowledgeRefs": [
     "knowledge/transitions/SECT-001-transicion-seccion-perspectiva.md",
     "knowledge/animations/EDIT-001-edicion-de-transiciones-de-motion-design-a-la-web.md",
@@ -17,10 +21,38 @@
   "brandParam": "color",
   "nameParam": "name",
   "params": [
-    { "id": "color", "label": "Color del cartel", "type": "color", "default": "#ff6844" },
-    { "id": "duration", "label": "Duración completa", "type": "range", "min": 0.6, "max": 2, "step": 0.1, "default": 1.8, "unit": "s" },
-    { "id": "angle", "label": "Giro del cartel", "type": "range", "min": 0, "max": 12, "step": 1, "default": 7, "unit": "°" },
-    { "id": "name", "label": "Palabra protagonista", "type": "text", "default": "IDEAS" }
+    {
+      "id": "color",
+      "label": "Color del cartel",
+      "type": "color",
+      "default": "#ff6844"
+    },
+    {
+      "id": "duration",
+      "label": "Duración completa",
+      "type": "range",
+      "min": 0.6,
+      "max": 2,
+      "step": 0.1,
+      "default": 1.8,
+      "unit": "s"
+    },
+    {
+      "id": "angle",
+      "label": "Giro del cartel",
+      "type": "range",
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "default": 7,
+      "unit": "°"
+    },
+    {
+      "id": "name",
+      "label": "Palabra protagonista",
+      "type": "text",
+      "default": "IDEAS"
+    }
   ],
   "tips": [
     "Usa un solo movimiento principal de escala y giro; el texto y los detalles pueden reaccionar con pequeños desfases.",
@@ -29,6 +61,10 @@
     "El giro es decorativo: elimínalo con movimiento reducido y conserva solo un fundido.",
     "Usa una palabra breve de tu marca. El ajuste de tamaño debe conservar la forma de las letras y evitar recortes."
   ],
-  "media": {},
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  },
   "createdAt": "2026-11-30"
 }

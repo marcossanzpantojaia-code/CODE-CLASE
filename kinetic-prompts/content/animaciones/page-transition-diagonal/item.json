@@ -4,10 +4,14 @@
   "title": "Barrido diagonal",
   "summary": "Un panel de color con el borde inclinado atraviesa la pantalla, tapa el cambio de página y continúa su recorrido hasta salir.",
   "category": "transiciones",
-  "tech": ["JavaScript", "Web Animations", "CSS"],
+  "tech": [
+    "JavaScript",
+    "Web Animations",
+    "CSS"
+  ],
   "difficulty": 2,
   "performance": "ligero",
-  "status": "IMPLEMENTADO",
+  "status": "VALIDADO",
   "knowledgeRefs": [
     "knowledge/transitions/MASK-002-mascaras-svg-de-persianas-y-rejillas.md",
     "knowledge/transitions/PT-001-transiciones-de-pagina-paralelas.md",
@@ -16,10 +20,42 @@
   "usedIn": [],
   "brandParam": "color",
   "params": [
-    { "id": "color", "label": "Color del barrido", "type": "color", "default": "#1d8f91" },
-    { "id": "duration", "label": "Duración de la transición", "type": "range", "min": 0.6, "max": 2, "step": 0.1, "default": 1, "unit": "s" },
-    { "id": "angle", "label": "Inclinación del borde", "type": "range", "min": -25, "max": 25, "step": 1, "default": 12, "unit": "°" },
-    { "id": "direction", "label": "Dirección", "type": "select", "options": ["hacia la derecha", "hacia la izquierda"], "default": "hacia la derecha" }
+    {
+      "id": "color",
+      "label": "Color del barrido",
+      "type": "color",
+      "default": "#1d8f91"
+    },
+    {
+      "id": "duration",
+      "label": "Duración de la transición",
+      "type": "range",
+      "min": 0.6,
+      "max": 2,
+      "step": 0.1,
+      "default": 1,
+      "unit": "s"
+    },
+    {
+      "id": "angle",
+      "label": "Inclinación del borde",
+      "type": "range",
+      "min": -25,
+      "max": 25,
+      "step": 1,
+      "default": 12,
+      "unit": "°"
+    },
+    {
+      "id": "direction",
+      "label": "Dirección",
+      "type": "select",
+      "options": [
+        "hacia la derecha",
+        "hacia la izquierda"
+      ],
+      "default": "hacia la derecha"
+    }
   ],
   "tips": [
     "Cambia la página solo cuando la capa la haya tapado por completo; el contenido de destino debe estar listo antes de retirarla.",
@@ -29,6 +65,10 @@
     "Con movimiento reducido, sustituye el barrido grande por un fundido breve.",
     "Conserva los enlaces normales y mueve el foco al destino solo después de una acción real de la persona."
   ],
-  "media": {},
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  },
   "createdAt": "2026-11-29"
 }

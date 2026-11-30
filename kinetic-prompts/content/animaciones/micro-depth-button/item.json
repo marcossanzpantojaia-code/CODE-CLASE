@@ -11,7 +11,7 @@
   ],
   "difficulty": 2,
   "performance": "ligero",
-  "status": "IMPLEMENTADO",
+  "status": "VALIDADO",
   "knowledgeRefs": [
     "knowledge/interactions/BTN-001-botones-con-microinteraccion.md",
     "knowledge/ux/UX-001-duracion-y-easing.md",
@@ -96,6 +96,10 @@
     "El puntero fino puede activar el seguimiento; teclado y tacto deben conservar la acción sin depender de hover.",
     "Conserva contraste y foco visibles en reposo y activación; la luz no puede ser la única pista de interacción."
   ],
-  "media": {},
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  },
   "createdAt": "2026-11-30"
 }

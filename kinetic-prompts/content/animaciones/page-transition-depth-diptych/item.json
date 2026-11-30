@@ -4,10 +4,14 @@
   "title": "Díptico en profundidad",
   "summary": "Dos planos con perspectiva 3D se cierran como un díptico, reúnen tipografía y un sello central y se abren para revelar el destino.",
   "category": "transiciones",
-  "tech": ["CSS 3D", "Web Animations", "JavaScript"],
+  "tech": [
+    "CSS 3D",
+    "Web Animations",
+    "JavaScript"
+  ],
   "difficulty": 3,
   "performance": "medio",
-  "status": "IMPLEMENTADO",
+  "status": "VALIDADO",
   "knowledgeRefs": [
     "knowledge/transitions/SECT-001-transicion-seccion-perspectiva.md",
     "knowledge/animations/EDIT-001-edicion-de-transiciones-de-motion-design-a-la-web.md",
@@ -17,11 +21,44 @@
   "brandParam": "color",
   "nameParam": "name",
   "params": [
-    { "id": "color", "label": "Color de marca", "type": "color", "default": "#9388e8" },
-    { "id": "paper", "label": "Color del segundo plano", "type": "color", "default": "#eee9df" },
-    { "id": "duration", "label": "Duración completa", "type": "range", "min": 0.6, "max": 2, "step": 0.1, "default": 1.6, "unit": "s" },
-    { "id": "depth", "label": "Profundidad", "type": "range", "min": 0.8, "max": 2.2, "step": 0.1, "default": 1.2, "unit": "×" },
-    { "id": "name", "label": "Palabra del primer plano", "type": "text", "default": "OTRA" }
+    {
+      "id": "color",
+      "label": "Color de marca",
+      "type": "color",
+      "default": "#9388e8"
+    },
+    {
+      "id": "paper",
+      "label": "Color del segundo plano",
+      "type": "color",
+      "default": "#eee9df"
+    },
+    {
+      "id": "duration",
+      "label": "Duración completa",
+      "type": "range",
+      "min": 0.6,
+      "max": 2,
+      "step": 0.1,
+      "default": 1.6,
+      "unit": "s"
+    },
+    {
+      "id": "depth",
+      "label": "Profundidad",
+      "type": "range",
+      "min": 0.8,
+      "max": 2.2,
+      "step": 0.1,
+      "default": 1.2,
+      "unit": "×"
+    },
+    {
+      "id": "name",
+      "label": "Palabra del primer plano",
+      "type": "text",
+      "default": "OTRA"
+    }
   ],
   "tips": [
     "Da a ambos planos un centro de perspectiva común para que el cierre se lea como una sola escena.",
@@ -30,6 +67,10 @@
     "Cambia de página solo con los dos planos cerrados; vigila especialmente la unión central y los bordes.",
     "Con movimiento reducido, elimina la perspectiva animada y usa un fundido breve."
   ],
-  "media": {},
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  },
   "createdAt": "2026-11-30"
 }

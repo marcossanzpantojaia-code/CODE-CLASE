@@ -10,7 +10,7 @@
   ],
   "difficulty": 1,
   "performance": "ligero",
-  "status": "IMPLEMENTADO",
+  "status": "VALIDADO",
   "knowledgeRefs": [
     "knowledge/fondos/FONDO-001-manchas-de-color-en-movimiento-css.md",
     "knowledge/accessibility/A11Y-001-reduced-motion.md"

@@ -11,7 +11,7 @@
   ],
   "difficulty": 3,
   "performance": "medio",
-  "status": "IMPLEMENTADO",
+  "status": "VALIDADO",
   "knowledgeRefs": [
     "knowledge/fondos/FONDO-003-olas-de-luz-shader-webgl.md",
     "knowledge/threejs/CAM-003-camara-virtual-cinematografica.md",
@@ -89,7 +89,11 @@
     "Mantén el texto legible y el objeto fuera de las palabras clave, especialmente en móvil.",
     "Sin WebGL se muestra una ilustración estática, y con movimiento reducido se conserva un encuadre fijo."
   ],
-  "media": {},
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  },
   "createdAt": "2026-11-30",
   "nameParam": "name"
 }

@@ -11,7 +11,7 @@
   ],
   "difficulty": 3,
   "performance": "medio",
-  "status": "IMPLEMENTADO",
+  "status": "VALIDADO",
   "knowledgeRefs": [
     "knowledge/threejs/CAM-003-camara-virtual-cinematografica.md",
     "knowledge/animations/MOT-001-gramatica-de-escena-por-scroll.md",
