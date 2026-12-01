@@ -1,0 +1,38 @@
+{
+  "section": "animaciones",
+  "slug": "background-solid",
+  "title": "Color liso",
+  "summary": "Un fondo de un solo color, quieto, que deja todo el protagonismo al contenido.",
+  "category": "fondos",
+  "tech": [
+    "CSS"
+  ],
+  "difficulty": 1,
+  "performance": "ligero",
+  "status": "VALIDADO",
+  "still": true,
+  "knowledgeRefs": [
+    "knowledge/fondos/FONDO-004-fondos-quietos-css.md",
+    "knowledge/testing/TEST-003-contraste-sobre-fondos-compuestos.md",
+    "knowledge/accessibility/A11Y-003-contraste-y-tamano-de-objetivo.md"
+  ],
+  "usedIn": [],
+  "params": [
+    {
+      "id": "base",
+      "label": "Color del fondo",
+      "type": "color",
+      "default": "#1f2a37"
+    }
+  ],
+  "brandParam": "base",
+  "tips": [
+    "Un color liso es el fondo más ligero que existe: no pesa nada y no distrae.",
+    "Elige el texto (claro u oscuro) que llegue a 4,5:1 sobre ese color.",
+    "Usa el mismo color en la meta theme-color para que la barra del navegador móvil haga juego."
+  ],
+  "media": {
+    "poster": "media/poster.webp"
+  },
+  "createdAt": "2026-12-01"
+}

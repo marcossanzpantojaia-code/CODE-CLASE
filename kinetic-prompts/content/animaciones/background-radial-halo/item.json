@@ -1,0 +1,66 @@
+{
+  "section": "animaciones",
+  "slug": "background-radial-halo",
+  "title": "Halo de luz",
+  "summary": "Una luz suave quieta en una zona de la pantalla, sobre un fondo oscuro, sin animación.",
+  "category": "fondos",
+  "tech": [
+    "CSS"
+  ],
+  "difficulty": 1,
+  "performance": "ligero",
+  "status": "VALIDADO",
+  "still": true,
+  "knowledgeRefs": [
+    "knowledge/fondos/FONDO-004-fondos-quietos-css.md",
+    "knowledge/testing/TEST-003-contraste-sobre-fondos-compuestos.md",
+    "knowledge/accessibility/A11Y-003-contraste-y-tamano-de-objetivo.md"
+  ],
+  "usedIn": [],
+  "params": [
+    {
+      "id": "base",
+      "label": "Color del fondo",
+      "type": "color",
+      "default": "#0e1014"
+    },
+    {
+      "id": "color",
+      "label": "Color de la luz",
+      "type": "color",
+      "default": "#6d5dfc"
+    },
+    {
+      "id": "position",
+      "label": "Posición de la luz",
+      "type": "select",
+      "default": "Arriba a la derecha",
+      "options": [
+        "Arriba a la derecha",
+        "Arriba",
+        "Centro",
+        "Abajo a la izquierda"
+      ]
+    },
+    {
+      "id": "size",
+      "label": "Tamaño de la luz",
+      "type": "range",
+      "min": 40,
+      "max": 120,
+      "step": 5,
+      "unit": "%",
+      "default": 75
+    }
+  ],
+  "brandParam": "color",
+  "tips": [
+    "Usa una elipse con dos porcentajes para que el halo crezca con la pantalla: un círculo no admite un solo porcentaje.",
+    "Haz que la luz se funda a transparente antes del 100 % (por ejemplo en el 70 %): así no se ve el borde.",
+    "Coloca la luz lejos del texto o comprueba el contraste sobre su centro."
+  ],
+  "media": {
+    "poster": "media/poster.webp"
+  },
+  "createdAt": "2026-12-01"
+}

@@ -9,6 +9,9 @@
 // (document.getAnimations()). Comprobaciones propias de cada demo: content/animaciones/<slug>/validar.mjs
 // (opcional), que exporta `config` ({ video: { start, seconds }, poster: { at }, freezeAt }) y
 // `checks` (lista de { name, run(page, helpers) → { ok, detail } }).
+//
+// Fondos quietos (`"still": true` en item.json): no tienen animación. En lugar de las comprobaciones de
+// animación, repetición y «Reproducir», demuestran que no se mueve nada; y en vez de vídeo llevan solo póster.
 import { execFileSync } from "node:child_process";
 import {
   createReadStream,
@@ -53,6 +56,7 @@ const config = {
   ...(extra.config ?? {}),
 };
 
+const still = item.still === true;
 const LIMITS = { video: 600 * 1024, poster: 80 * 1024, minSeconds: 4, maxSeconds: 8 };
 const SECTIONS = [
   "Objetivo visual",
@@ -165,9 +169,11 @@ try {
       );
     mkdirSync(capturesDir, { recursive: true });
     await page.screenshot({ path: join(capturesDir, `reposo-${viewport.width}.png`) });
-    await send(page, { type: "kp:replay" });
-    await freeze(page, config.poster.at);
-    await page.screenshot({ path: join(capturesDir, `transicion-${viewport.width}.png`) });
+    if (!still) {
+      await send(page, { type: "kp:replay" });
+      await freeze(page, config.poster.at);
+      await page.screenshot({ path: join(capturesDir, `transicion-${viewport.width}.png`) });
+    }
     record(
       `Consola sin errores ni avisos a ${viewport.width} px`,
       ownProblems.length === 0,
@@ -185,31 +191,44 @@ try {
     await send(page, { type: "kp:replay" });
     await freeze(page, config.freezeAt);
     const baseline = await page.screenshot();
-    const props = await page.evaluate(() => [
-      ...new Set(
-        document.getAnimations().flatMap((a) => a.effect.getKeyframes().flatMap((k) => Object.keys(k))),
-      ),
-    ]);
-    const forbidden = props.filter(
-      (p) => !["transform", "opacity", "offset", "easing", "composite", "computedOffset"].includes(p),
-    );
-    record(
-      "Solo se animan transform y opacity",
-      props.length > 0 && forbidden.length === 0,
-      `propiedades: ${props.join(", ") || "ninguna animación"}`,
-    );
+    if (still) {
+      // Un fondo quieto: ninguna animación (WAAPI, CSS) y el mismo fotograma pasado un tiempo (nada de rAF).
+      const before = await page.evaluate(() => document.getAnimations().length);
+      await page.waitForTimeout(1500);
+      const later = await page.screenshot();
+      const after = await page.evaluate(() => document.getAnimations().length);
+      record(
+        "Fondo quieto: ninguna animación y el mismo fotograma con el tiempo",
+        before === 0 && after === 0 && Buffer.compare(baseline, later) === 0,
+        `${before + after} animaciones; fotograma ${Buffer.compare(baseline, later) === 0 ? "idéntico" : "distinto"} a los 1,5 s`,
+      );
+    } else {
+      const props = await page.evaluate(() => [
+        ...new Set(
+          document.getAnimations().flatMap((a) => a.effect.getKeyframes().flatMap((k) => Object.keys(k))),
+        ),
+      ]);
+      const forbidden = props.filter(
+        (p) => !["transform", "opacity", "offset", "easing", "composite", "computedOffset"].includes(p),
+      );
+      record(
+        "Solo se animan transform y opacity",
+        props.length > 0 && forbidden.length === 0,
+        `propiedades: ${props.join(", ") || "ninguna animación"}`,
+      );
 
-    // kp:replay a mitad de una transición vuelve al mismo fotograma que la primera vez.
-    await page.evaluate(() => document.getAnimations().forEach((a) => a.play()));
-    await page.waitForTimeout(300);
-    await send(page, { type: "kp:replay" });
-    await freeze(page, config.freezeAt);
-    const again = await page.screenshot();
-    record(
-      "kp:replay reinicia la animación",
-      Buffer.compare(baseline, again) === 0,
-      "mismo fotograma tras reiniciar",
-    );
+      // kp:replay a mitad de una transición vuelve al mismo fotograma que la primera vez.
+      await page.evaluate(() => document.getAnimations().forEach((a) => a.play()));
+      await page.waitForTimeout(300);
+      await send(page, { type: "kp:replay" });
+      await freeze(page, config.freezeAt);
+      const again = await page.screenshot();
+      record(
+        "kp:replay reinicia la animación",
+        Buffer.compare(baseline, again) === 0,
+        "mismo fotograma tras reiniciar",
+      );
+    }
 
     for (const p of item.params) {
       const value = alternative(p);
@@ -245,13 +264,15 @@ try {
       () => document.getAnimations().filter((a) => a.playState === "running").length,
     );
     const play = page.getByRole("button", { name: "Reproducir" });
-    const playVisible = await play.isVisible().catch(() => false);
+    const playVisible = !still && (await play.isVisible().catch(() => false));
     record(
-      "Con movimiento reducido queda en pausa",
+      still
+        ? "Con movimiento reducido no hay nada en marcha (fondo quieto)"
+        : "Con movimiento reducido queda en pausa",
       running === 0,
       `${running} animaciones en marcha tras 3 s`,
     );
-    record("Con movimiento reducido ofrece «Reproducir»", playVisible);
+    if (!still) record("Con movimiento reducido ofrece «Reproducir»", playVisible);
     if (playVisible) {
       await play.click();
       await page.waitForTimeout(40); // antes de que acabe un fundido corto
@@ -306,8 +327,23 @@ try {
     );
   }
 
-  /* Vídeo y póster */
-  {
+  /* Vídeo y póster (un fondo quieto, solo póster) */
+  if (still) {
+    rmSync(join(mediaDir, "loop.webm"), { force: true });
+    rmSync(join(mediaDir, "loop.mp4"), { force: true });
+    mkdirSync(mediaDir, { recursive: true });
+    const posterContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const posterPage = await posterContext.newPage();
+    await posterPage.goto(`${base}?loop=0`, { waitUntil: "load" });
+    await posterPage.waitForTimeout(300);
+    const png = await posterPage.screenshot();
+    await sharp(png).webp({ quality: 80 }).toFile(join(mediaDir, "poster.webp"));
+    await posterContext.close();
+    const poster = statSync(join(mediaDir, "poster.webp")).size;
+    const kb = (b) => `${(b / 1024).toFixed(0)} KB`;
+    record("Póster WebP < 80 KB (fondo quieto: sin vídeo)", poster < LIMITS.poster, kb(poster));
+    config.weights = { "poster.webp": kb(poster) };
+  } else {
     rmSync(join(capturesDir, "video"), { recursive: true, force: true });
     const size = { width: 1280, height: 800 };
     const context = await browser.newContext({
@@ -428,7 +464,9 @@ if (writeStatus) {
   item.status = status;
   if (status === "VALIDADO") delete item.statusReason;
   else item.statusReason = failed.map((f) => `${f.name}${f.detail ? ` (${f.detail})` : ""}`).join("; ");
-  item.media = { video: "media/loop.webm", videoMp4: "media/loop.mp4", poster: "media/poster.webp" };
+  item.media = still
+    ? { poster: "media/poster.webp" }
+    : { video: "media/loop.webm", videoMp4: "media/loop.mp4", poster: "media/poster.webp" };
   writeFileSync(itemPath, `${JSON.stringify(item, null, 2)}\n`);
 }
 console.log(

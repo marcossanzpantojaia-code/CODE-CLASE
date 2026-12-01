@@ -1,0 +1,83 @@
+{
+  "section": "animaciones",
+  "slug": "background-light-beams",
+  "title": "Haces de luz",
+  "summary": "Haces de luz diagonales con bordes suaves y grano sobre un fondo oscuro, quietos.",
+  "category": "fondos",
+  "tech": [
+    "CSS",
+    "SVG"
+  ],
+  "difficulty": 2,
+  "performance": "ligero",
+  "status": "VALIDADO",
+  "still": true,
+  "knowledgeRefs": [
+    "knowledge/fondos/FONDO-004-fondos-quietos-css.md",
+    "knowledge/testing/TEST-003-contraste-sobre-fondos-compuestos.md",
+    "knowledge/accessibility/A11Y-003-contraste-y-tamano-de-objetivo.md"
+  ],
+  "usedIn": [],
+  "params": [
+    {
+      "id": "base",
+      "label": "Color del fondo",
+      "type": "color",
+      "default": "#07080b"
+    },
+    {
+      "id": "color",
+      "label": "Color de la luz",
+      "type": "color",
+      "default": "#d61f3c"
+    },
+    {
+      "id": "secondary",
+      "label": "Color de los bordes",
+      "type": "color",
+      "default": "#17698a"
+    },
+    {
+      "id": "count",
+      "label": "Número de haces",
+      "type": "range",
+      "min": 4,
+      "max": 9,
+      "step": 1,
+      "unit": "haces",
+      "default": 7
+    },
+    {
+      "id": "angle",
+      "label": "Inclinación",
+      "type": "range",
+      "min": 25,
+      "max": 65,
+      "step": 5,
+      "unit": "°",
+      "default": 40
+    },
+    {
+      "id": "grain",
+      "label": "Intensidad del grano",
+      "type": "range",
+      "min": 4,
+      "max": 30,
+      "step": 1,
+      "unit": "%",
+      "default": 18
+    }
+  ],
+  "brandParam": "color",
+  "tips": [
+    "Cada haz es un rectángulo con un degradado lineal de lado a lado (transparente en los bordes): el borde suave sale del degradado, sin filter: blur().",
+    "Una máscara con un degradado vertical difumina los extremos de cada haz; con -webkit-mask-image para Safari.",
+    "Gira el contenedor entero, no cada haz: un solo transform fija la inclinación.",
+    "El grano en modo overlay solo se nota sobre la luz: el negro sigue limpio.",
+    "El titular tiene que llegar a 4,5:1 también sobre el centro del haz más claro."
+  ],
+  "media": {
+    "poster": "media/poster.webp"
+  },
+  "createdAt": "2026-12-01"
+}

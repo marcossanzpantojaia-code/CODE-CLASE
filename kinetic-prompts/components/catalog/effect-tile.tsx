@@ -85,7 +85,7 @@ export function EffectTile({
             "kp-hover:translate-y-(--lift) kp-hover:border-border-strong kp-active:scale-(--press-scale)",
             focusRing,
           )}
-          aria-label={`${item.title}, nivel ${item.levelLabel.toLowerCase()}: ver opciones y prompt`}
+          aria-label={`${item.title}, nivel ${item.levelLabel.toLowerCase()}${item.still ? ", sin movimiento" : ""}: ver opciones y prompt`}
           aria-describedby={summaryId}
           onPointerEnter={(e) => e.pointerType === "mouse" && start()}
           onPointerLeave={(e) => e.pointerType === "mouse" && end()}
@@ -126,6 +126,7 @@ export function EffectTile({
             <span className="absolute top-3 left-3 flex items-center gap-2 rounded-control border border-border bg-surface px-2 py-1 text-12 font-medium text-text">
               <LevelDots level={item.level} />
               {item.levelLabel}
+              {item.still ? " · Sin movimiento" : null}
             </span>
             <span
               className="absolute right-3 bottom-3 flex items-center gap-2 rounded-control border border-border bg-surface px-3 py-2 text-14 font-medium text-text"

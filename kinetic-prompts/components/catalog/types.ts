@@ -26,4 +26,6 @@ export type GalleryItem = {
   poster?: string;
   video?: string;
   videoMp4?: string;
+  /** Fondo quieto, sin animación (solo póster). */
+  still?: boolean;
 };

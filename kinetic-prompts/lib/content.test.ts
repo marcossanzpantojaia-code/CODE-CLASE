@@ -29,14 +29,20 @@ describe("catálogo de Animaciones (content/animaciones)", () => {
     for (const ref of item.knowledgeRefs) expect(existsSync(join(process.cwd(), ref)), ref).toBe(true);
   });
 
-  test("lo publicado tiene vídeo y póster dentro de los límites", () => {
+  test("lo publicado tiene vídeo y póster dentro de los límites (los fondos quietos, solo póster)", () => {
     for (const item of getPublishedAnimations()) {
       const dir = join(process.cwd(), "content", "animaciones", item.slug);
+      if (item.still)
+        expect(item.media.video, `${item.slug}: un fondo quieto no lleva vídeo`).toBeUndefined();
       for (const [file, max] of [
-        [item.media.video, 600 * 1024],
-        [item.media.videoMp4, 600 * 1024],
-        [item.media.poster, 80 * 1024],
-      ] as const) {
+        ...(item.still
+          ? []
+          : ([
+              [item.media.video, 600 * 1024],
+              [item.media.videoMp4, 600 * 1024],
+            ] as const)),
+        [item.media.poster, 80 * 1024] as const,
+      ]) {
         expect(file, `${item.slug}: falta un archivo de media`).toBeTruthy();
         expect(statSync(join(dir, file!)).size).toBeLessThan(max);
       }

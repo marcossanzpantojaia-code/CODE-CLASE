@@ -1,0 +1,55 @@
+{
+  "section": "animaciones",
+  "slug": "background-soft-gradient",
+  "title": "Degradado suave",
+  "summary": "Un degradado lineal quieto entre dos colores, mezclados en oklab para que el centro no se ensucie.",
+  "category": "fondos",
+  "tech": [
+    "CSS"
+  ],
+  "difficulty": 1,
+  "performance": "ligero",
+  "status": "VALIDADO",
+  "still": true,
+  "knowledgeRefs": [
+    "knowledge/fondos/FONDO-004-fondos-quietos-css.md",
+    "knowledge/testing/TEST-003-contraste-sobre-fondos-compuestos.md",
+    "knowledge/accessibility/A11Y-003-contraste-y-tamano-de-objetivo.md"
+  ],
+  "usedIn": [],
+  "params": [
+    {
+      "id": "base",
+      "label": "Color de inicio",
+      "type": "color",
+      "default": "#0f1b2d"
+    },
+    {
+      "id": "color",
+      "label": "Color final",
+      "type": "color",
+      "default": "#3d6ea8"
+    },
+    {
+      "id": "angle",
+      "label": "Dirección",
+      "type": "range",
+      "min": 0,
+      "max": 360,
+      "step": 5,
+      "unit": "°",
+      "default": 160
+    }
+  ],
+  "brandParam": "color",
+  "tips": [
+    "Declara la mezcla en oklab (`in oklab`) para que el centro del degradado no salga gris o apagado.",
+    "Con colores en variables CSS, el respaldo para navegadores antiguos va en @supports: repetir la declaración no sirve.",
+    "Mide el contraste del texto en los dos extremos del degradado, no solo en uno.",
+    "Si se ven bandas en un degradado largo y oscuro, un grano muy leve encima las disimula."
+  ],
+  "media": {
+    "poster": "media/poster.webp"
+  },
+  "createdAt": "2026-12-01"
+}

@@ -54,6 +54,8 @@ export type AnimationItem = {
   usedIn: string[];
   params: Param[];
   media: { video?: string; videoMp4?: string; poster?: string };
+  /** Fondo quieto: sin animación. Se valida que no se mueve y lleva solo póster, sin vídeo. */
+  still?: boolean;
   createdAt: string;
   demo?: boolean;
   /** Parámetro de color que toma el color de marca en el constructor (opcional). */
@@ -148,6 +150,7 @@ export function parseAnimation(raw: unknown, promptTemplate: string, file: strin
   if (!Array.isArray(d.params)) fail(file, "params debe ser una lista");
   const params = d.params.map((p) => parseParam(p, file));
   if (!d.media || typeof d.media !== "object") fail(file, "falta media");
+  if (d.still !== undefined && typeof d.still !== "boolean") fail(file, "still debe ser true o false");
   if (d.brandParam !== undefined && !params.some((p) => p.id === d.brandParam && p.type === "color"))
     fail(file, `brandParam (${String(d.brandParam)}) debe ser un parámetro de color`);
   if (d.nameParam !== undefined && !params.some((p) => p.id === d.nameParam && p.type === "text"))

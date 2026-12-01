@@ -10,6 +10,8 @@ function watchConsole(page: Page) {
 }
 
 const published = getPublishedAnimations();
+// Las pruebas que recorren todo el catálogo crecen con él: unos 1,5 s por pieza, y nunca menos de 30 s.
+const catalogTimeout = Math.max(30_000, published.length * 1_500);
 const blinds = published.find((i) => i.slug === "page-transition-blinds")!;
 
 test.describe("/animaciones", () => {
@@ -71,6 +73,7 @@ test.describe("/animaciones", () => {
     page,
     context,
   }) => {
+    test.setTimeout(catalogTimeout);
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/animaciones");
     for (const item of published) {
@@ -86,6 +89,7 @@ test.describe("/animaciones", () => {
   });
 
   test("en el panel, cada demo carga todas sus imágenes y fuentes", async ({ page }) => {
+    test.setTimeout(catalogTimeout);
     await page.goto("/animaciones");
     for (const item of published) {
       await page.getByRole("button", { name: new RegExp(`^${item.title}, nivel`) }).click();

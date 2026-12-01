@@ -648,9 +648,11 @@ export function WebBuilder({
                       className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-3"
                       data-paso={step.id}
                     >
-                      {items
-                        .filter((i) => i.category === step.id)
-                        .map((item) => (
+                      {(() => {
+                        const list = items.filter((i) => i.category === step.id);
+                        const quiet = list.filter((i) => i.still);
+                        const moving = list.filter((i) => !i.still);
+                        const option = (item: GalleryItem) => (
                           <PieceOption
                             key={item.slug}
                             name={step.id}
@@ -658,10 +660,25 @@ export function WebBuilder({
                             checked={choice[step.id] === item.slug}
                             onSelect={() => choose(step.id, item)}
                             title={item.title}
-                            meta={`Nivel ${item.levelLabel.toLowerCase()} · ${item.tech.slice(0, 2).join(" · ")}`}
+                            meta={`${item.still ? "Sin movimiento · " : ""}Nivel ${item.levelLabel.toLowerCase()} · ${item.tech.slice(0, 2).join(" · ")}`}
                             poster={item.poster}
                           />
-                        ))}
+                        );
+                        // Los fondos simples (quietos) van primero y con su rótulo, para encontrarlos de un vistazo.
+                        const heading = (text: string) => (
+                          <p className="col-span-full text-14 font-medium text-text-muted">{text}</p>
+                        );
+                        return quiet.length && moving.length ? (
+                          <>
+                            {heading("Simples, sin movimiento")}
+                            {quiet.map(option)}
+                            {heading("Con movimiento")}
+                            {moving.map(option)}
+                          </>
+                        ) : (
+                          list.map(option)
+                        );
+                      })()}
                       <PieceOption
                         name={step.id}
                         value={NONE}

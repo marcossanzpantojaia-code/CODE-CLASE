@@ -30,6 +30,7 @@ export function toGalleryItem(item: AnimationItem): GalleryItem {
     poster: item.media.poster ? contentUrl(item, item.media.poster) : undefined,
     video: item.media.video ? contentUrl(item, item.media.video) : undefined,
     videoMp4: item.media.videoMp4 ? contentUrl(item, item.media.videoMp4) : undefined,
+    ...(item.still ? { still: true } : {}),
   };
 }
 

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Haces de luz · demo</title>
+    <script>
+      if (new URLSearchParams(location.search).get("modo") === "capa") document.documentElement.classList.add("capa");
+    </script>
+    <style>
+      /* Identidad de la demo: independiente de los tokens de la interfaz. Fondo quieto: no hay animación. */
+      :root { --tinta: #ffffff; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; color: var(--tinta); }
+      #fondo { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+      #fondo{background-color:var(--base);overflow:hidden}.haces{position:absolute;left:50%;top:50%;width:170vmax;height:170vmax;display:flex;justify-content:center;align-items:center;transform:translate(-50%,-50%) rotate(calc(var(--angulo) * -1))}.haz{flex:none;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 34%,#000 66%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 34%,#000 66%,transparent)}#fondo::after{content:"";position:absolute;inset:0;background-image:var(--grano-img);background-size:200px 200px;opacity:var(--grano);mix-blend-mode:overlay}
+      .contenido { position: relative; z-index: 1; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding: clamp(1.5rem, 5vw, 4rem); }
+      header, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; }
+      h1 { margin: 0; max-width: 14ch; font-size: clamp(2.5rem, 1.5rem + 5vw, 6rem); line-height: 1.02; letter-spacing: -0.045em; overflow-wrap: anywhere; }
+      .contenido p { margin: 1rem 0 0; max-width: 40ch; font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem); line-height: 1.5; }
+      html.capa, html.capa body { background: transparent; }
+      .capa .contenido { display: none; }
+    </style>
+  </head>
+  <body>
+    <div id="fondo" aria-hidden="true"></div>
+    <main class="contenido">
+      <header><span>Kinetic · Fondos simples</span><span>Luz en diagonal</span></header>
+      <div>
+        <h1>Ideas con luz propia.</h1>
+        <p>Haces diagonales con bordes suaves y grano: carácter sin movimiento.</p>
+      </div>
+      <footer><span>Haces de luz</span><span>Sin movimiento · CSS · SVG</span></footer>
+    </main>
+    <script>
+      (() => {
+        "use strict";
+        const p = {"base": "#07080b", "color": "#d61f3c", "secondary": "#17698a", "count": 7, "angle": 40, "grain": 18};
+        const SPEC = {"base": "color", "color": "color", "secondary": "color", "count": [4, 9], "angle": [25, 65], "grain": [4, 30]};
+        const root = document.documentElement;
+        const HEX = /^#[0-9a-f]{6}$/i;
+        const lum = (hex) => {
+          const [r, g, b] = [1, 3, 5]
+            .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+            .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+        // Tinta del texto de muestra: la clara o la oscura, la que mejor se lea en el peor punto del fondo.
+        const setInk = (colors) => {
+          const worst = (ink) => Math.min(...colors.map((c) => ratio(ink, c)));
+          root.style.setProperty("--tinta", worst("#ffffff") >= worst("#14161a") ? "#ffffff" : "#14161a");
+        };
+        function paint() {
+          const SLOTS = [[5, 42, -14, 0], [8, 58, 10, 2.2], [6, 66, -18, -1.2], [12, 92, -2, 1.6], [9, 84, 12, -0.8], [11, 78, -8, 1.8], [6, 62, 16, -1], [8, 54, -12, 2], [5, 40, 8, 1.4]]; const ORDER = [4, 3, 5, 2, 6, 1, 7, 0, 8]; const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const mix = (a, b, t) => '#' + rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * t).toString(16).padStart(2, '0')).join(''); const fondo = document.getElementById('fondo'); let haces = fondo.querySelector('.haces'); if (!haces) { haces = document.createElement('div'); haces.className = 'haces'; fondo.append(haces); } /* Haces fijos (sin azar), agrupados en el centro: los de dentro, del color de la luz; los de fuera, con el color de los bordes. */ haces.replaceChildren(...ORDER.slice(0, p.count).sort((a, b) => a - b).map((i) => { const [w, h, y, gap] = SLOTS[i]; const far = Math.abs(i - 4) / 4; const tone = mix(p.color, p.secondary, far > 0.6 ? 0.55 : 0); const edge = far > 0.4 ? p.secondary : tone; const el = document.createElement('div'); el.className = 'haz'; el.style.width = w + 'vmax'; el.style.height = h + 'vmax'; el.style.transform = `translateY(${y}vmax)`; el.style.marginLeft = `${gap}vmax`; el.style.background = `linear-gradient(90deg, transparent, ${edge} 16%, ${tone} 40%, ${tone} 64%, transparent)`; return el; })); const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.4 0 0 0 -0.35'/></filter><rect width='100%' height='100%' filter='url(#g)'/></svg>`; root.style.setProperty('--base', p.base); root.style.setProperty('--color', p.color); root.style.setProperty('--secondary', p.secondary); root.style.setProperty('--angulo', p.angle + 'deg'); root.style.setProperty('--grano', String(p.grain / 100)); root.style.setProperty('--grano-img', `url("data:image/svg+xml,${encodeURIComponent(svg)}")`); setInk([p.base, p.color, p.secondary]);
+        }
+        function apply(next) {
+          if (!next || typeof next !== "object" || Array.isArray(next)) return;
+          for (const [key, spec] of Object.entries(SPEC)) {
+            const value = next[key];
+            if (spec === "color") {
+              if (typeof value === "string" && HEX.test(value)) p[key] = value.toLowerCase();
+            } else if (typeof spec[0] === "number") {
+              if (typeof value === "number" && Number.isFinite(value)) p[key] = Math.min(spec[1], Math.max(spec[0], value));
+            } else if (typeof value === "string" && spec.includes(value)) p[key] = value;
+          }
+          paint();
+        }
+        // kp:replay no hace nada: un fondo quieto no tiene animación que reiniciar.
+        addEventListener("message", (event) => {
+          const data = event.data;
+          if (!data || typeof data !== "object" || Array.isArray(data) || typeof data.type !== "string") return;
+          if (data.type === "kp:params") apply(data.params);
+        });
+        paint();
+      })();
+    </script>
+  </body>
+</html>

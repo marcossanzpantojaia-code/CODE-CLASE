@@ -10,7 +10,7 @@ Versión 0.32.0 · Lotes 0–32 · 2026-11-04 · **Presupuesto 0 €**: solo rec
 
 > **Empieza a construir por [ARCH-001](architecture/ARCH-001-receta-pagina-completa.md)**: orden de decisiones para una página completa y qué ficha consultar en cada paso.
 
-## Fichas por técnica y conocimiento (166)
+## Fichas por técnica y conocimiento (167)
 
 | ID | Técnica | Archivo | Perfil | Estado | Evidencia |
 |---|---|---|---|---|---|
@@ -179,6 +179,7 @@ Versión 0.32.0 · Lotes 0–32 · 2026-11-04 · **Presupuesto 0 €**: solo rec
 | FONDO-001 | Fondo de manchas de color en movimiento solo con CSS | [fondos/FONDO-001](fondos/FONDO-001-manchas-de-color-en-movimiento-css.md) | ambos | IMPLEMENTADO | MDN + web.dev + demo propia validada (Kinetic Prompts, 2026-11-28) |
 | FONDO-002 | Fondo de constelación de partículas en canvas 2D (líneas entre vecinos, cursor) | [fondos/FONDO-002](fondos/FONDO-002-constelacion-de-particulas-canvas.md) | ambos | IMPLEMENTADO | MDN (canvas) + demo propia validada (Kinetic Prompts, 2026-11-28) |
 | FONDO-003 | Fondo de olas de luz con un shader WebGL puro (bucle exacto, búfer con tope, respaldo CSS) | [fondos/FONDO-003](fondos/FONDO-003-olas-de-luz-shader-webgl.md) | cinematográfico | IMPLEMENTADO | MDN (WebGL) + demo propia validada (Kinetic Prompts, 2026-11-28) |
+| FONDO-004 | Fondos quietos con CSS: color liso, degradado en oklab, halo radial, trama de puntos y grano SVG (feTurbulence) | [fondos/FONDO-004](fondos/FONDO-004-fondos-quietos-css.md) | ambos | IMPLEMENTADO | MDN + seis demos propias validadas (Kinetic Prompts, 2026-12-01) |
 | TYPE-003 | Parejas tipográficas: elegir dos familias (contraste, superfamilia, display + texto) y cargarlas en Next.js, Astro y HTML | [frontend/TYPE-003](frontend/TYPE-003-parejas-tipograficas.md) | ambos | IMPLEMENTADO | Butterick + Google Design + docs Next.js/Astro + demo propia validada (Kinetic Prompts, 2026-11-28) |
 
 ## Fichas por tutorial
@@ -280,6 +281,7 @@ Versión 0.32.0 · Lotes 0–32 · 2026-11-04 · **Presupuesto 0 €**: solo rec
 | La web tarda en responder al tocar | PERF-002 |
 | Modelo 3D muy pesado | GLTF-001 |
 | Fondo de color vivo y ligero para un hero, sin JS | FONDO-001 |
+| Fondo simple, sin movimiento (color, degradado, halo, puntos, papel con grano, haces de luz) | FONDO-004 |
 | Fondo de red o constelación de partículas, que reacciona al cursor | FONDO-002 |
 | Mar, tela o terreno animado en shader | TSL-003, GL-004, FONDO-003 (sin librerías) |
 | Tarjetas que aparecen en grupo al hacer scroll | ST-005 |

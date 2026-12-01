@@ -1,0 +1,64 @@
+{
+  "section": "animaciones",
+  "slug": "background-dot-pattern",
+  "title": "Trama de puntos",
+  "summary": "Una retícula quieta de puntos pequeños sobre un color, hecha solo con un degradado repetido.",
+  "category": "fondos",
+  "tech": [
+    "CSS"
+  ],
+  "difficulty": 1,
+  "performance": "ligero",
+  "status": "VALIDADO",
+  "still": true,
+  "knowledgeRefs": [
+    "knowledge/fondos/FONDO-004-fondos-quietos-css.md",
+    "knowledge/testing/TEST-003-contraste-sobre-fondos-compuestos.md",
+    "knowledge/accessibility/A11Y-003-contraste-y-tamano-de-objetivo.md"
+  ],
+  "usedIn": [],
+  "params": [
+    {
+      "id": "base",
+      "label": "Color del fondo",
+      "type": "color",
+      "default": "#f2eee6"
+    },
+    {
+      "id": "color",
+      "label": "Color de los puntos",
+      "type": "color",
+      "default": "#a39a8a"
+    },
+    {
+      "id": "spacing",
+      "label": "Separación",
+      "type": "range",
+      "min": 12,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "id": "dot",
+      "label": "Tamaño del punto",
+      "type": "range",
+      "min": 1,
+      "max": 4,
+      "step": 0.5,
+      "unit": "px",
+      "default": 1.5
+    }
+  ],
+  "brandParam": "color",
+  "tips": [
+    "Un solo degradado radial repetido con background-size dibuja toda la trama: sin imágenes ni SVG.",
+    "Deja un margen de menos de un píxel entre el punto y el transparente para que el borde no se vea dentado.",
+    "Usa puntos de poco contraste con el fondo: la trama acompaña, no compite con el texto."
+  ],
+  "media": {
+    "poster": "media/poster.webp"
+  },
+  "createdAt": "2026-12-01"
+}

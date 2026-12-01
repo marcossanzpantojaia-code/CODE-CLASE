@@ -1,0 +1,61 @@
+{
+  "section": "animaciones",
+  "slug": "background-paper-grain",
+  "title": "Papel con grano",
+  "summary": "Un fondo de papel quieto con un grano fino, hecho con ruido SVG en una tesela pequeña.",
+  "category": "fondos",
+  "tech": [
+    "CSS",
+    "SVG"
+  ],
+  "difficulty": 1,
+  "performance": "ligero",
+  "status": "VALIDADO",
+  "still": true,
+  "knowledgeRefs": [
+    "knowledge/fondos/FONDO-004-fondos-quietos-css.md",
+    "knowledge/testing/TEST-003-contraste-sobre-fondos-compuestos.md",
+    "knowledge/accessibility/A11Y-003-contraste-y-tamano-de-objetivo.md"
+  ],
+  "usedIn": [],
+  "params": [
+    {
+      "id": "base",
+      "label": "Color del papel",
+      "type": "color",
+      "default": "#ece5d8"
+    },
+    {
+      "id": "grain",
+      "label": "Intensidad del grano",
+      "type": "range",
+      "min": 4,
+      "max": 20,
+      "step": 1,
+      "unit": "%",
+      "default": 10
+    },
+    {
+      "id": "texture",
+      "label": "Tamaño del grano",
+      "type": "select",
+      "default": "Medio",
+      "options": [
+        "Fino",
+        "Medio",
+        "Grueso"
+      ]
+    }
+  ],
+  "brandParam": "base",
+  "tips": [
+    "Genera el grano una sola vez en una tesela SVG pequeña con feTurbulence y repítela: no apliques filtros a toda la pantalla.",
+    "Usa stitchTiles=\"stitch\" para que la tesela encaje en sus bordes sin costuras.",
+    "Más octavas dan un ruido más natural pero cuestan más de calcular: con 2 o 3 basta.",
+    "Mantén el grano por debajo del 20 % de opacidad: más ya ensucia la lectura."
+  ],
+  "media": {
+    "poster": "media/poster.webp"
+  },
+  "createdAt": "2026-12-01"
+}
