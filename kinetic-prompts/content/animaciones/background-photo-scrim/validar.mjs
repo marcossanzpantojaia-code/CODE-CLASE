@@ -4,6 +4,7 @@
 import sharp from "sharp";
 
 const DIRECTIONS = ["Desde la izquierda", "Desde abajo", "Por igual"];
+const PHOTOS = ["Leopardo", "Águila"];
 
 async function composite(page, selector) {
   const target = page.locator(selector);
@@ -36,7 +37,7 @@ async function composite(page, selector) {
 
 export const checks = [
   {
-    name: "El texto se lee sobre la foto con el velo (p10: titular ≥ 3:1; texto y rótulos ≥ 4,5:1) en las tres direcciones y en 390 y 1440 px",
+    name: "El texto se lee sobre las dos fotos con el velo (p10: titular ≥ 3:1; texto y rótulos ≥ 4,5:1) en las tres direcciones y en 390 y 1440 px",
     async run(page, { base, send }) {
       const original = page.viewportSize();
       const out = [];
@@ -48,9 +49,10 @@ export const checks = [
         ]) {
           await page.setViewportSize(viewport);
           await page.goto(`${base}?loop=0`, { waitUntil: "load" });
-          await page.evaluate(() => document.querySelector("#fondo img").decode());
+          await page.evaluate(() => Promise.all([...document.querySelectorAll("#fondo img")].map((img) => img.decode())));
+          for (const photo of PHOTOS)
           for (const direction of DIRECTIONS) {
-            await send(page, { type: "kp:params", params: { direction } });
+            await send(page, { type: "kp:params", params: { photo, direction } });
             const title = await composite(page, "h1");
             const text = await composite(page, ".titular p");
             const labels = [];
@@ -58,12 +60,12 @@ export const checks = [
               labels.push((await composite(page, selector)).p10);
             const worstLabel = Math.min(...labels);
             ok = ok && title.p10 >= 3 && text.p10 >= 4.5 && worstLabel >= 4.5;
-            out.push(`${viewport.width} px «${direction}»: titular ${title.p10.toFixed(2)}, texto ${text.p10.toFixed(2)}, rótulos ${worstLabel.toFixed(2)}`);
+            out.push(`${viewport.width} px ${photo} «${direction}»: titular ${title.p10.toFixed(2)}, texto ${text.p10.toFixed(2)}, rótulos ${worstLabel.toFixed(2)}`);
           }
         }
       } finally {
         if (original) await page.setViewportSize(original);
-        await send(page, { type: "kp:params", params: { direction: "Desde la izquierda" } });
+        await send(page, { type: "kp:params", params: { photo: "Leopardo", direction: "Desde la izquierda" } });
       }
       return { ok, detail: out.join("; ") };
     },
@@ -79,23 +81,30 @@ export const checks = [
     },
   },
   {
-    name: "La foto es decorativa, carga entera y pesa menos de 300 KB",
-    async run(page, { base }) {
-      const response = page.waitForResponse((r) => r.url().endsWith("recursos/leopardo.webp"));
-      await page.goto(`${base}?loop=0`);
-      const bytes = (await (await response).body()).length;
+    name: "Las fotos son decorativas, cargan enteras, pesan menos de 300 KB y se ve solo la elegida",
+    async run(page, { base, send }) {
+      const sizes = {};
+      page.on("response", async (r) => {
+        if (/recursos\/\w+\.webp$/.test(r.url())) sizes[r.url().split("/").pop()] = (await r.body()).length;
+      });
+      await page.goto(`${base}?loop=0`, { waitUntil: "load" });
+      await send(page, { type: "kp:params", params: { photo: "Águila" } });
       const r = await page.evaluate(() => {
-        const img = document.querySelector("#fondo img");
+        const imgs = [...document.querySelectorAll("#fondo img")];
         return {
-          alt: img.getAttribute("alt"),
-          hidden: img.parentElement.getAttribute("aria-hidden"),
-          loaded: img.complete && img.naturalWidth > 0,
-          fit: getComputedStyle(img).objectFit,
+          alt: imgs.every((img) => img.getAttribute("alt") === ""),
+          hidden: document.getElementById("fondo").getAttribute("aria-hidden"),
+          loaded: imgs.every((img) => img.complete && img.naturalWidth > 0),
+          visible: imgs.filter((img) => getComputedStyle(img).display !== "none").map((img) => img.dataset.foto),
+          fit: getComputedStyle(imgs[0]).objectFit,
         };
       });
+      await send(page, { type: "kp:params", params: { photo: "Leopardo" } });
+      const weights = Object.values(sizes);
       return {
-        ok: r.alt === "" && r.hidden === "true" && r.loaded && r.fit === "cover" && bytes < 300 * 1024,
-        detail: `${JSON.stringify(r)}; ${Math.round(bytes / 1024)} KB`,
+        ok: r.alt && r.hidden === "true" && r.loaded && r.fit === "cover" && r.visible.join() === "Águila" &&
+          weights.length === 2 && weights.every((b) => b < 300 * 1024),
+        detail: `${JSON.stringify(r)}; ${Object.entries(sizes).map(([f, b]) => `${f} ${Math.round(b / 1024)} KB`).join(", ")}`,
       };
     },
   },

@@ -2,7 +2,7 @@
   "section": "animaciones",
   "slug": "background-photo-scrim",
   "title": "Foto con velo",
-  "summary": "Una foto a sangre detrás del contenido, quieta, con un velo de color que asegura que el texto se lee.",
+  "summary": "Una foto a sangre detrás del contenido (un leopardo o un águila), quieta, con un velo de color que asegura que el texto se lee.",
   "category": "fondos",
   "tech": [
     "CSS",
@@ -21,6 +21,16 @@
   ],
   "usedIn": [],
   "params": [
+    {
+      "id": "photo",
+      "label": "Foto de ejemplo",
+      "type": "select",
+      "default": "Leopardo",
+      "options": [
+        "Leopardo",
+        "Águila"
+      ]
+    },
     {
       "id": "base",
       "label": "Color del velo",

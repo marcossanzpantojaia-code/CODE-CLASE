@@ -1,10 +1,10 @@
 # Foto con velo
 
-> Una foto a sangre detrás del contenido, quieta, con un velo de color que asegura que el texto se lee.
+> Una foto a sangre detrás del contenido (un leopardo o un águila), quieta, con un velo de color que asegura que el texto se lee.
 
 ## 1. Objetivo visual
 
-Una fotografía a pantalla completa detrás del contenido (en la demo, un leopardo a la derecha) con un velo de color {{base}} al {{strength}} % que entra «{{direction}}» y oscurece solo la zona del texto. Es un fondo **quieto**: no tiene animación ni transiciones.
+Una fotografía a pantalla completa detrás del contenido (en la demo, el ejemplo «{{photo}}», con el sujeto a la derecha) con un velo de color {{base}} al {{strength}} % que entra «{{direction}}» y oscurece solo la zona del texto. Es un fondo **quieto**: no tiene animación ni transiciones.
 
 ## 2. Stack
 
@@ -12,7 +12,7 @@ HTML y CSS. Una imagen en WebP; sin JavaScript ni dependencias.
 
 ## 3. Estructura
 
-Mira primero el proyecto: dónde está la sección o la portada que lleva este fondo y qué imagen tiene el cliente. Usa **la foto del cliente**: la del leopardo es solo un ejemplo. Crea una capa decorativa de fondo (`position: absolute` en la sección o `fixed` en la página; `inset: 0`, por debajo del contenido, `aria-hidden="true"`) con la imagen y un pseudoelemento encima para el velo. La imagen es decorativa: `alt=""`.
+Mira primero el proyecto: dónde está la sección o la portada que lleva este fondo y qué imagen tiene el cliente. Usa **la foto del cliente**: la del ejemplo ({{photo}}) solo enseña cómo funciona. Crea una capa decorativa de fondo (`position: absolute` en la sección o `fixed` en la página; `inset: 0`, por debajo del contenido, `aria-hidden="true"`) con la imagen y un pseudoelemento encima para el velo. La imagen es decorativa: `alt=""`.
 
 <!-- solo: nextjs -->
 En Next.js (App Router), usa `next/image` con `fill`, `sizes="100vw"`, `priority` si es la portada y `className` con `object-cover`; el velo, en un elemento hermano por encima. Sin componente de cliente.
@@ -26,18 +26,19 @@ En HTML, usa `<img>` con `srcset` (por ejemplo 768, 1536 y 2304 px de ancho), `s
 
 ## 4. Comportamiento paso a paso
 
-1. La imagen cubre la capa con `object-fit: cover` y un encuadre `object-position` que deje el sujeto a la vista (en la demo, 70 % 40 %).
+1. La imagen cubre la capa con `object-fit: cover` y un encuadre `object-position` propio de cada foto que deje el sujeto a la vista en móvil (en la demo, 70 % 40 % el leopardo y 84 % 30 % el águila).
 2. Encima, el velo con el color {{base}}:
    - «Desde la izquierda»: `linear-gradient(90deg, {{base}} al {{strength}} % en 0 %, al 90 % de esa fuerza en 38 %, transparente en 78 %)`.
    - «Desde abajo»: lo mismo en vertical (0 %, 40 %, 85 %), con el texto abajo.
    - «Por igual»: una capa uniforme al 80 % de la fuerza.
-3. Añade siempre una sombra suave arriba (del 60 % de la fuerza a transparente en el 22 %) para la cabecera de la web.
+3. Añade siempre una sombra suave arriba (del 85 % de la fuerza a transparente en el 26 %) para la cabecera de la web: un cielo claro la necesita.
 4. En pantallas verticales (`@media (max-aspect-ratio: 1/1)`) el velo siempre sube desde abajo, un poco más fuerte, y el texto va abajo.
 5. Deja los textos pequeños (rótulos, menú) sobre la zona con velo, no sobre el sujeto.
 6. No lo animes: ni zoom lento ni desplazamiento.
 
 ## 5. Parámetros configurables
 
+- Foto de ejemplo: {{photo}} (en tu web, la foto del cliente, con el sujeto a un lado).
 - Color del velo: {{base}}.
 - Fuerza del velo: {{strength}} %.
 - Dirección del velo: {{direction}}.

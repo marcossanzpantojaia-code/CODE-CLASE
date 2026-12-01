@@ -26,4 +26,4 @@ Validador general en modo «fondo quieto» y comprobaciones propias en `validar.
 
 ## 6. Propuestas para la biblioteca
 
-Ninguna: FONDO-004 y TEST-003 cubren la técnica. Pendiente: más animales (águila, búho) cuando lleguen las imágenes.
+Ninguna: FONDO-004 y TEST-003 cubren la técnica. Llegaron el leopardo y el águila; el búho (opcional) queda pendiente.
