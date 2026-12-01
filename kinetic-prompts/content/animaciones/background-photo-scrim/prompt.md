@@ -31,7 +31,7 @@ En HTML, usa `<img>` con `srcset` (por ejemplo 768, 1536 y 2304 px de ancho), `s
    - «Desde la izquierda»: `linear-gradient(90deg, {{base}} al {{strength}} % en 0 %, al 90 % de esa fuerza en 38 %, transparente en 78 %)`.
    - «Desde abajo»: lo mismo en vertical (0 %, 40 %, 85 %), con el texto abajo.
    - «Por igual»: una capa uniforme al 80 % de la fuerza.
-3. Añade siempre una sombra suave arriba (del 85 % de la fuerza a transparente en el 26 %) para la cabecera de la web: un cielo claro la necesita.
+3. Añade siempre una sombra arriba para la cabecera de la web (a toda la fuerza en el borde, al 80 % en el 12 % y transparente en el 32 %): un cielo o una pared claros la necesitan.
 4. En pantallas verticales (`@media (max-aspect-ratio: 1/1)`) el velo siempre sube desde abajo, un poco más fuerte, y el texto va abajo.
 5. Deja los textos pequeños (rótulos, menú) sobre la zona con velo, no sobre el sujeto.
 6. No lo animes: ni zoom lento ni desplazamiento.

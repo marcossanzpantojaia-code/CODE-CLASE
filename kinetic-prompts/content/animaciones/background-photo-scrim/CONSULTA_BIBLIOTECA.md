@@ -26,4 +26,4 @@ Validador general en modo «fondo quieto» y comprobaciones propias en `validar.
 
 ## 6. Propuestas para la biblioteca
 
-Ninguna: FONDO-004 y TEST-003 cubren la técnica. Llegaron el leopardo y el águila; el búho (opcional) queda pendiente.
+Ninguna: FONDO-004 y TEST-003 cubren la técnica. Fotos: el leopardo y el águila, generados por el dueño; los nichos (montaña, playa, salón, ciudad, cocina y spa), fotos reales de Unsplash con licencia CC0 guardadas en Wikimedia Commons (ASSET-001: licencia comprobada archivo por archivo en los datos de Commons), elegidas por composición: sujeto a la derecha y zona del texto tranquila.

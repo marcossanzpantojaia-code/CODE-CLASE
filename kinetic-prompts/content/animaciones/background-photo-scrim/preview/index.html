@@ -119,6 +119,12 @@
       <!-- Una línea por foto: su nombre, su nicho y su encuadre. Las que no se ven se cargan al elegirlas. -->
       <img src="recursos/leopardo.webp" width="1536" height="1024" alt="" decoding="async" data-foto="Leopardo" data-nicho="Naturaleza" style="object-position: 70% 40%" />
       <img src="recursos/aguila.webp" width="1536" height="1024" alt="" decoding="async" loading="lazy" data-foto="Águila" data-nicho="Naturaleza" style="object-position: 84% 30%" hidden />
+      <img src="recursos/playa.webp" width="1536" height="1024" alt="" decoding="async" loading="lazy" data-foto="Playa" data-nicho="Viajes" style="object-position: 72% 50%" hidden />
+      <img src="recursos/montana.webp" width="1536" height="1024" alt="" decoding="async" loading="lazy" data-foto="Montaña" data-nicho="Aventura" style="object-position: 65% 40%" hidden />
+      <img src="recursos/cocina.webp" width="1536" height="1024" alt="" decoding="async" loading="lazy" data-foto="Cocina" data-nicho="Gastronomía" style="object-position: 88% 50%" hidden />
+      <img src="recursos/spa.webp" width="1536" height="1024" alt="" decoding="async" loading="lazy" data-foto="Spa" data-nicho="Bienestar" style="object-position: 60% 60%" hidden />
+      <img src="recursos/salon.webp" width="1536" height="1024" alt="" decoding="async" loading="lazy" data-foto="Salón" data-nicho="Interiorismo" style="object-position: 70% 50%" hidden />
+      <img src="recursos/ciudad.webp" width="1536" height="1024" alt="" decoding="async" loading="lazy" data-foto="Ciudad" data-nicho="Arquitectura" style="object-position: 80% 40%" hidden />
     </div>
     <main class="contenido">
       <header><span>Kinetic · Fondos con foto</span><span id="nicho">Naturaleza</span></header>
@@ -148,7 +154,7 @@
         function paint() {
           const s = p.strength / 100;
           // Una sombra suave arriba, para la cabecera, se suma a cualquier dirección del velo.
-          const top = `linear-gradient(180deg, ${rgba(s * 0.85)} 0%, ${rgba(0)} 26%)`;
+          const top = `linear-gradient(180deg, ${rgba(Math.min(1, s * 1.1))} 0%, ${rgba(s * 0.8)} 12%, ${rgba(0)} 32%)`;
           const left = `${top}, linear-gradient(90deg, ${rgba(s)} 0%, ${rgba(s * 0.9)} 38%, ${rgba(0)} 78%)`;
           const bottom = `${top}, linear-gradient(0deg, ${rgba(s)} 0%, ${rgba(s * 0.9)} 40%, ${rgba(0)} 85%)`;
           const even = `linear-gradient(${rgba(s * 0.8)}, ${rgba(s * 0.8)})`;
