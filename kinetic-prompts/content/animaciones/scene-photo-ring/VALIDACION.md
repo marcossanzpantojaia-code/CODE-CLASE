@@ -25,18 +25,18 @@ Fecha: 2026-12-01 · Herramienta: scripts/validar-animacion.mjs (Playwright + Ch
 | Al cambiar de serie, la anterior sigue en el anillo hasta que llegan las tres fotos nuevas | ✓ | {"visible":true,"serie":"Paisaje y ciudad"} |
 | El titular es texto literal y los valores inválidos se ignoran | ✓ | {"text":"<Tres & una>","children":0,"serie":"Paisaje y ciudad"} |
 | Pérdida de contexto: foto fija de respaldo y recuperación con dibujo | ✓ | {"lost":{"canvas":false,"fallback":true},"restored":true,"moving":true} |
-| Al salir se liberan las tres texturas, el búfer y el programa, y el dibujo se detiene | ✓ | {"texture":3,"buffer":1,"program":1,"draws":24,"drawsAfter":0} |
+| Al salir se liberan las tres texturas, el búfer y el programa, y el dibujo se detiene | ✓ | {"texture":3,"buffer":1,"program":1,"draws":30,"drawsAfter":0} |
 | Con movimiento reducido queda en pausa | ✓ | 0 animaciones en marcha tras 3 s |
 | Con movimiento reducido ofrece «Reproducir» | ✓ |  |
 | Con movimiento reducido, «Reproducir» usa un fundido | ✓ | offset, easing, composite, opacity, computedOffset |
 | El prompt tiene las 9 secciones de la plantilla en orden | ✓ |  |
 | Cada {{variable}} existe en params y cada parámetro sale en el prompt | ✓ |  |
 | Vídeo WebM de 4–8 s | ✓ | 6.53 s |
-| Vídeo WebM < 600 KB | ✓ | 559 KB |
-| Vídeo MP4 (Safari) < 600 KB | ✓ | 442 KB |
+| Vídeo WebM < 600 KB | ✓ | 569 KB |
+| Vídeo MP4 (Safari) < 600 KB | ✓ | 464 KB |
 | Póster WebP < 80 KB | ✓ | 35 KB |
 
-Pesos: loop.webm 559 KB · loop.mp4 442 KB · poster.webp 35 KB
+Pesos: loop.webm 569 KB · loop.mp4 464 KB · poster.webp 35 KB
 Calidad de compresión: CRF 47 (WebM) y 30 (MP4).
 
 

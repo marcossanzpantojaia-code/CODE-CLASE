@@ -1,0 +1,730 @@
+[
+  {
+    "slug": "scene-sculptural-torus",
+    "durationMs": 12000,
+    "kind": "webgl",
+    "ctx": {
+      "antialias": true,
+      "alpha": true,
+      "depth": true
+    },
+    "canvas": {
+      "w": 584,
+      "h": 445,
+      "cssW": 819,
+      "cssH": 624,
+      "dpr": 1
+    },
+    "raf": {
+      "frames": 181,
+      "p50": 16.7,
+      "p95": 16.8,
+      "over33": 0
+    },
+    "drawsPerFrame": {
+      "median": 1,
+      "max": 1
+    },
+    "vertsPerFrame": {
+      "median": 11520,
+      "max": 11520
+    },
+    "uploadsAtStart": 1,
+    "uploadBytes": 276480,
+    "curve": {
+      "diffs": [
+        3.539, 3.355, 3.301, 3.522, 3.932, 4.384, 4.926, 5.287, 5.263, 4.858, 4.568, 4.022, 3.722, 4.158,
+        4.228, 4.495, 4.405, 4.076, 3.667, 3.336, 3.105, 2.98, 2.947, 2.994, 3.166, 3.388, 3.692, 3.886,
+        4.253, 4.604, 4.833, 4.844, 4.529, 4.58, 4.151, 3.835, 3.391, 3.407, 3.898, 4.409, 4.65, 4.588, 4.37,
+        4.159, 3.909, 3.681, 3.757, 3.5
+      ],
+      "min": 2.947,
+      "max": 5.287,
+      "median": 4.02,
+      "maxJump": 0.546,
+      "holds": 0,
+      "cycleCloses": true,
+      "loopGap": 0.038
+    },
+    "ctxLoss": {
+      "ext": true,
+      "during": {
+        "canvasHidden": true,
+        "fallbackShown": true
+      },
+      "drawsAfterRestore": 30,
+      "canvasHiddenAfter": false
+    },
+    "exit": {
+      "created": {
+        "buffer": 2,
+        "program": 2,
+        "shader": 4,
+        "texture": 0
+      },
+      "deleted": {
+        "buffer": 1,
+        "program": 1,
+        "shader": 2,
+        "texture": 0
+      },
+      "drawsAfterExit": 0,
+      "animations": 0
+    },
+    "errors": []
+  },
+  {
+    "slug": "scene-mobius-ribbon",
+    "durationMs": 16000,
+    "kind": "webgl",
+    "ctx": {
+      "antialias": true,
+      "alpha": true,
+      "depth": true
+    },
+    "canvas": {
+      "w": 595,
+      "h": 469,
+      "cssW": 832,
+      "cssH": 656,
+      "dpr": 1
+    },
+    "raf": {
+      "frames": 179,
+      "p50": 16.7,
+      "p95": 16.8,
+      "over33": 1
+    },
+    "drawsPerFrame": {
+      "median": 1,
+      "max": 1
+    },
+    "vertsPerFrame": {
+      "median": 9216,
+      "max": 9216
+    },
+    "uploadsAtStart": 2,
+    "uploadBytes": 258052,
+    "curve": {
+      "diffs": [
+        1.424, 1.494, 1.658, 1.88, 2.212, 2.507, 2.698, 2.833, 2.904, 3.105, 2.304, 2.989, 2.426, 1.995,
+        2.392, 2.527, 2.3, 2.028, 1.775, 1.609, 1.571, 1.591, 1.64, 1.71, 1.735, 1.731, 1.753, 1.829, 1.896,
+        2.001, 2.198, 2.253, 2.232, 2.068, 1.725, 1.95, 1.898, 1.678, 2.197, 2.456, 2.552, 2.558, 2.435,
+        2.269, 2.149, 2.02, 1.741, 1.541
+      ],
+      "min": 1.424,
+      "max": 3.105,
+      "median": 2.03,
+      "maxJump": 0.801,
+      "holds": 0,
+      "cycleCloses": true,
+      "loopGap": 0.012
+    },
+    "ctxLoss": {
+      "ext": true,
+      "during": {
+        "canvasHidden": true,
+        "fallbackShown": true
+      },
+      "drawsAfterRestore": 30,
+      "canvasHiddenAfter": false
+    },
+    "exit": {
+      "created": {
+        "buffer": 4,
+        "program": 2,
+        "shader": 4,
+        "texture": 0
+      },
+      "deleted": {
+        "buffer": 2,
+        "program": 1,
+        "shader": 2,
+        "texture": 0
+      },
+      "drawsAfterExit": 0,
+      "animations": 0
+    },
+    "errors": []
+  },
+  {
+    "slug": "scene-orbital-satellites",
+    "durationMs": 16000,
+    "kind": "webgl",
+    "ctx": {
+      "antialias": true,
+      "alpha": true,
+      "depth": true
+    },
+    "canvas": {
+      "w": 595,
+      "h": 469,
+      "cssW": 832,
+      "cssH": 656,
+      "dpr": 1
+    },
+    "raf": {
+      "frames": 181,
+      "p50": 16.7,
+      "p95": 16.7,
+      "over33": 0
+    },
+    "drawsPerFrame": {
+      "median": 1,
+      "max": 1
+    },
+    "vertsPerFrame": {
+      "median": 61440,
+      "max": 61440
+    },
+    "uploadsAtStart": 2,
+    "uploadBytes": 107584,
+    "curve": {
+      "diffs": [
+        3.085, 2.922, 3.037, 3.268, 3.225, 3.047, 3.034, 3.129, 3.275, 3.206, 3.066, 3.513, 3.097, 3.696,
+        3.703, 3.452, 3.689, 3.751, 3.862, 3.746, 3.916, 3.614, 4.043, 3.748, 3.398, 3.765, 3.527, 3.962,
+        4.085, 3.737, 3.84, 3.702, 3.387, 3.299, 3.277, 3.388, 3.597, 3.682, 3.248, 3.445, 3.442, 3.448,
+        3.035, 2.987, 3.036, 2.712, 3.146, 3.046
+      ],
+      "min": 2.712,
+      "max": 4.085,
+      "median": 3.44,
+      "maxJump": 0.599,
+      "holds": 0,
+      "cycleCloses": true,
+      "loopGap": 0.026
+    },
+    "ctxLoss": {
+      "ext": true,
+      "during": {
+        "canvasHidden": true,
+        "fallbackShown": true
+      },
+      "drawsAfterRestore": 30,
+      "canvasHiddenAfter": false
+    },
+    "exit": {
+      "created": {
+        "buffer": 4,
+        "program": 2,
+        "shader": 4,
+        "texture": 0
+      },
+      "deleted": {
+        "buffer": 2,
+        "program": 1,
+        "shader": 2,
+        "texture": 0
+      },
+      "drawsAfterExit": 0,
+      "animations": 0
+    },
+    "errors": []
+  },
+  {
+    "slug": "scene-wave-monoliths",
+    "durationMs": 16000,
+    "kind": "webgl",
+    "ctx": {
+      "antialias": true,
+      "alpha": true,
+      "depth": true
+    },
+    "canvas": {
+      "w": 595,
+      "h": 469,
+      "cssW": 832,
+      "cssH": 656,
+      "dpr": 1
+    },
+    "raf": {
+      "frames": 165,
+      "p50": 16.7,
+      "p95": 33.3,
+      "over33": 1
+    },
+    "drawsPerFrame": {
+      "median": 1,
+      "max": 1
+    },
+    "vertsPerFrame": {
+      "median": 41472,
+      "max": 41472
+    },
+    "uploadsAtStart": 2,
+    "uploadBytes": 64584,
+    "curve": {
+      "diffs": [
+        8.878, 8.312, 8.065, 8.236, 8.395, 8.368, 8.264, 8.614, 9.23, 9.613, 9.497, 8.962, 8.661, 8.959,
+        9.385, 9.51, 9.029, 8.452, 8.203, 7.963, 7.827, 7.914, 8.495, 8.99, 9.515, 9.613, 9.736, 10.093,
+        10.125, 9.833, 9.4, 9.1, 8.935, 9.027, 8.685, 8.274, 8.036, 8.268, 8.505, 8.914, 9.519, 9.762, 9.678,
+        9.597, 9.944, 10.209, 10.228, 9.736
+      ],
+      "min": 7.827,
+      "max": 10.228,
+      "median": 8.99,
+      "maxJump": 0.616,
+      "holds": 0,
+      "cycleCloses": true,
+      "loopGap": 0.083
+    },
+    "ctxLoss": {
+      "ext": true,
+      "during": {
+        "canvasHidden": true,
+        "fallbackShown": true
+      },
+      "drawsAfterRestore": 22,
+      "canvasHiddenAfter": false
+    },
+    "exit": {
+      "created": {
+        "buffer": 4,
+        "program": 2,
+        "shader": 4,
+        "texture": 0
+      },
+      "deleted": {
+        "buffer": 2,
+        "program": 1,
+        "shader": 2,
+        "texture": 0
+      },
+      "drawsAfterExit": 0,
+      "animations": 0
+    },
+    "errors": []
+  },
+  {
+    "slug": "scene-kinetic-helix",
+    "durationMs": 16000,
+    "kind": "webgl",
+    "ctx": {
+      "antialias": true,
+      "alpha": true,
+      "depth": true
+    },
+    "canvas": {
+      "w": 595,
+      "h": 469,
+      "cssW": 832,
+      "cssH": 656,
+      "dpr": 1
+    },
+    "raf": {
+      "frames": 128,
+      "p50": 16.7,
+      "p95": 33.4,
+      "over33": 23
+    },
+    "drawsPerFrame": {
+      "median": 1,
+      "max": 1
+    },
+    "vertsPerFrame": {
+      "median": 59904,
+      "max": 59904
+    },
+    "uploadsAtStart": 2,
+    "uploadBytes": 64616,
+    "curve": {
+      "diffs": [
+        2.291, 2.315, 2.317, 2.303, 2.321, 2.294, 2.274, 2.265, 2.266, 2.279, 2.297, 2.287, 2.269, 2.278,
+        2.281, 2.308, 2.31, 2.309, 2.298, 2.341, 2.308, 2.27, 2.306, 2.316, 2.322, 2.336, 2.325, 2.308, 2.307,
+        2.284, 2.254, 2.228, 2.233, 2.234, 2.252, 2.23, 2.211, 2.219, 2.22, 2.245, 2.251, 2.256, 2.239, 2.286,
+        2.259, 2.227, 2.265, 2.28
+      ],
+      "min": 2.211,
+      "max": 2.341,
+      "median": 2.28,
+      "maxJump": 0.047,
+      "holds": 0,
+      "cycleCloses": true,
+      "loopGap": 0.049
+    },
+    "ctxLoss": {
+      "ext": true,
+      "during": {
+        "canvasHidden": true,
+        "fallbackShown": true
+      },
+      "drawsAfterRestore": 21,
+      "canvasHiddenAfter": false
+    },
+    "exit": {
+      "created": {
+        "buffer": 4,
+        "program": 2,
+        "shader": 4,
+        "texture": 0
+      },
+      "deleted": {
+        "buffer": 2,
+        "program": 1,
+        "shader": 2,
+        "texture": 0
+      },
+      "drawsAfterExit": 0,
+      "animations": 0
+    },
+    "errors": []
+  },
+  {
+    "slug": "scene-particle-morph",
+    "durationMs": 16000,
+    "kind": "webgl",
+    "ctx": {
+      "antialias": true,
+      "alpha": true,
+      "depth": true
+    },
+    "canvas": {
+      "w": 595,
+      "h": 469,
+      "cssW": 832,
+      "cssH": 656,
+      "dpr": 1
+    },
+    "raf": {
+      "frames": 181,
+      "p50": 16.7,
+      "p95": 16.8,
+      "over33": 0
+    },
+    "drawsPerFrame": {
+      "median": 1,
+      "max": 1
+    },
+    "vertsPerFrame": {
+      "median": 3600,
+      "max": 3600
+    },
+    "uploadsAtStart": 1,
+    "uploadBytes": 28800,
+    "curve": {
+      "diffs": [
+        3.874, 3.869, 3.854, 3.847, 3.84, 3.75, 3.917, 4.181, 4.374, 4.273, 4.275, 4.182, 3.978, 3.731, 3.535,
+        3.324, 3.176, 2.96, 3.119, 3.117, 3.116, 3.065, 2.996, 2.948, 2.929, 2.883, 2.825, 2.809, 2.745,
+        2.687, 2.535, 2.795, 2.943, 3.058, 3.418, 3.896, 4.105, 4.225, 4.347, 4.319, 4.244, 3.95, 3.804,
+        3.857, 3.863, 3.897, 3.905, 3.878
+      ],
+      "min": 2.535,
+      "max": 4.374,
+      "median": 3.84,
+      "maxJump": 0.478,
+      "holds": 0,
+      "cycleCloses": true,
+      "loopGap": 0.146
+    },
+    "ctxLoss": {
+      "ext": true,
+      "during": {
+        "canvasHidden": true,
+        "fallbackShown": true
+      },
+      "drawsAfterRestore": 30,
+      "canvasHiddenAfter": false
+    },
+    "exit": {
+      "created": {
+        "buffer": 2,
+        "program": 2,
+        "shader": 4,
+        "texture": 0
+      },
+      "deleted": {
+        "buffer": 1,
+        "program": 1,
+        "shader": 2,
+        "texture": 0
+      },
+      "drawsAfterExit": 0,
+      "animations": 0
+    },
+    "errors": []
+  },
+  {
+    "slug": "background-light-waves",
+    "durationMs": 7000,
+    "kind": "webgl",
+    "ctx": {
+      "antialias": false
+    },
+    "canvas": {
+      "w": 768,
+      "h": 480,
+      "cssW": 1280,
+      "cssH": 800,
+      "dpr": 1
+    },
+    "raf": {
+      "frames": 180,
+      "p50": 16.7,
+      "p95": 16.7,
+      "over33": 0
+    },
+    "drawsPerFrame": {
+      "median": 1,
+      "max": 1
+    },
+    "vertsPerFrame": {
+      "median": 4,
+      "max": 4
+    },
+    "uploadsAtStart": 1,
+    "uploadBytes": 32,
+    "curve": {
+      "diffs": [
+        8.835, 7.798, 6.822, 6.195, 5.835, 5.782, 5.852, 5.927, 5.888, 5.815, 5.867, 5.952, 5.945, 6.121,
+        6.363, 6.482, 6.272, 5.915, 5.623, 5.362, 5.325, 5.503, 5.664, 5.939, 6.101, 5.803, 5.239, 4.774,
+        4.574, 4.578, 4.765, 4.845, 4.798, 5.077, 6.06, 6.904, 6.813, 6.274, 6.007, 6.13, 6.648, 7.448, 7.948,
+        8.029, 7.984, 8.154, 8.642, 9.066
+      ],
+      "min": 4.574,
+      "max": 9.066,
+      "median": 5.95,
+      "maxJump": 1.037,
+      "holds": 0,
+      "cycleCloses": true,
+      "loopGap": 0.071
+    },
+    "ctxLoss": {
+      "ext": true,
+      "during": {
+        "canvasHidden": false,
+        "fallbackShown": false
+      },
+      "drawsAfterRestore": 30,
+      "canvasHiddenAfter": false
+    },
+    "exit": {
+      "created": {
+        "buffer": 2,
+        "program": 2,
+        "shader": 4,
+        "texture": 0
+      },
+      "deleted": {
+        "buffer": 0,
+        "program": 0,
+        "shader": 0,
+        "texture": 0
+      },
+      "drawsAfterExit": 36,
+      "animations": 1
+    },
+    "errors": []
+  },
+  {
+    "slug": "background-particles-constellation",
+    "durationMs": 7000,
+    "kind": "2d",
+    "ctx": {
+      "alpha": false
+    },
+    "canvas": {
+      "w": 1280,
+      "h": 800,
+      "cssW": 1280,
+      "cssH": 800,
+      "dpr": 1
+    },
+    "raf": {
+      "frames": 181,
+      "p50": 16.7,
+      "p95": 16.7,
+      "over33": 0
+    },
+    "drawsPerFrame": {
+      "median": 6,
+      "max": 6
+    },
+    "vertsPerFrame": {
+      "median": 70,
+      "max": 70
+    },
+    "uploadsAtStart": 0,
+    "uploadBytes": 0,
+    "curve": {
+      "diffs": [
+        0.612, 0.603, 0.624, 0.643, 0.623, 0.598, 0.616, 0.624, 0.645, 0.659, 0.668, 0.652, 0.626, 0.62,
+        0.603, 0.61, 0.611, 0.587, 0.599, 0.609, 0.632, 0.641, 0.646, 0.647, 0.644, 0.624, 0.603, 0.623,
+        0.622, 0.613, 0.629, 0.62, 0.635, 0.688, 0.692, 0.699, 0.675, 0.683, 0.656, 0.673, 0.657, 0.605, 0.6,
+        0.595, 0.603, 0.631, 0.649, 0.643
+      ],
+      "min": 0.587,
+      "max": 0.699,
+      "median": 0.63,
+      "maxJump": 0.053,
+      "holds": 0,
+      "cycleCloses": true,
+      "loopGap": 0.015
+    },
+    "ctxLoss": null,
+    "exit": {
+      "created": {
+        "buffer": 0,
+        "program": 0,
+        "shader": 0,
+        "texture": 0
+      },
+      "deleted": {
+        "buffer": 0,
+        "program": 0,
+        "shader": 0,
+        "texture": 0
+      },
+      "drawsAfterExit": 216,
+      "animations": 1
+    },
+    "errors": []
+  },
+  {
+    "slug": "scene-photo-particles",
+    "durationMs": 12000,
+    "kind": "webgl",
+    "ctx": {
+      "antialias": false,
+      "alpha": true,
+      "depth": false
+    },
+    "canvas": {
+      "w": 870,
+      "h": 704,
+      "cssW": 870,
+      "cssH": 704,
+      "dpr": 1
+    },
+    "raf": {
+      "frames": 175,
+      "p50": 16.7,
+      "p95": 16.8,
+      "over33": 0
+    },
+    "drawsPerFrame": {
+      "median": 2,
+      "max": 2
+    },
+    "vertsPerFrame": {
+      "median": 19899,
+      "max": 19899
+    },
+    "uploadsAtStart": 3,
+    "uploadBytes": 238772,
+    "curve": {
+      "diffs": [
+        0.513, 0.918, 0.857, 0.684, 0.89, 1.267, 1.905, 2.78, 4.042, 5.669, 7.569, 9.643, 12.513, 15.571,
+        19.009, 21.993, 24.396, 27.005, 27.968, 27.573, 26.872, 25.305, 24.329, 24.98, 24.806, 23.067, 23.642,
+        23.961, 23.343, 23.202, 23.782, 24.059, 23.029, 21.081, 20.095, 18.529, 16.42, 14.837, 12.17, 8.63,
+        5.28, 2.868, 1.062, 0.316, 0.292, 0.194, 0.211, 0.218
+      ],
+      "min": 0.194,
+      "max": 27.968,
+      "median": 15.57,
+      "maxJump": 3.54,
+      "holds": 13,
+      "cycleCloses": true,
+      "loopGap": 0.002
+    },
+    "ctxLoss": {
+      "ext": true,
+      "during": {
+        "canvasHidden": true,
+        "fallbackShown": true
+      },
+      "drawsAfterRestore": 60,
+      "canvasHiddenAfter": false
+    },
+    "exit": {
+      "created": {
+        "buffer": 6,
+        "program": 4,
+        "shader": 8,
+        "texture": 2
+      },
+      "deleted": {
+        "buffer": 3,
+        "program": 2,
+        "shader": 4,
+        "texture": 1
+      },
+      "drawsAfterExit": 0,
+      "animations": 0
+    },
+    "errors": []
+  },
+  {
+    "slug": "scene-photo-ring",
+    "durationMs": 12000,
+    "kind": "webgl",
+    "ctx": {
+      "antialias": true,
+      "alpha": true,
+      "depth": true
+    },
+    "canvas": {
+      "w": 819,
+      "h": 736,
+      "cssW": 819,
+      "cssH": 736,
+      "dpr": 1
+    },
+    "raf": {
+      "frames": 181,
+      "p50": 16.7,
+      "p95": 16.7,
+      "over33": 0
+    },
+    "drawsPerFrame": {
+      "median": 3,
+      "max": 3
+    },
+    "vertsPerFrame": {
+      "median": 36,
+      "max": 36
+    },
+    "uploadsAtStart": 1,
+    "uploadBytes": 432,
+    "curve": {
+      "diffs": [
+        0.526, 1.199, 1.532, 1.77, 1.759, 1.476, 0.939, 2.214, 10.844, 10.498, 7.585, 11.052, 14.141, 14.489,
+        10.209, 3.142, 0.557, 1.399, 1.692, 1.934, 1.905, 1.624, 1.072, 2.593, 12.116, 11.039, 8.28, 13.817,
+        16.269, 19.634, 17.712, 5.524, 0.481, 1.275, 1.725, 2.004, 1.932, 1.676, 1, 4.384, 18.01, 15.779,
+        12.517, 16.988, 17.486, 14.544, 9.359, 2.78
+      ],
+      "min": 0.481,
+      "max": 19.634,
+      "median": 3.14,
+      "maxJump": 13.626,
+      "holds": 0,
+      "cycleCloses": true,
+      "loopGap": 0.007
+    },
+    "ctxLoss": {
+      "ext": true,
+      "during": {
+        "canvasHidden": true,
+        "fallbackShown": true
+      },
+      "drawsAfterRestore": 90,
+      "canvasHiddenAfter": false
+    },
+    "exit": {
+      "created": {
+        "buffer": 2,
+        "program": 2,
+        "shader": 4,
+        "texture": 6
+      },
+      "deleted": {
+        "buffer": 1,
+        "program": 1,
+        "shader": 2,
+        "texture": 3
+      },
+      "drawsAfterExit": 0,
+      "animations": 0
+    },
+    "errors": []
+  }
+]

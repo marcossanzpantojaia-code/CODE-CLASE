@@ -25,19 +25,19 @@ Fecha: 2026-12-01 · Herramienta: scripts/validar-animacion.mjs (Playwright + Ch
 | Dos llamadas por fotograma, una textura y presupuesto de partículas y píxeles | ✓ | [{"width":390,"pixels":177450,"particles":11926,"textures":1,"strips":24,"points":24,"other":0},{"width":1440,"pixels":726418,"particles":19895,"textures":1,"strips":24,"points":24,"other":0}] |
 | El titular es texto literal y los valores inválidos se ignoran | ✓ | {"text":"<Foto & luz>","children":0,"particles":39935,"foto":"Águila"} |
 | Pérdida de contexto: foto fija de respaldo y recuperación con dibujo | ✓ | {"lost":{"canvas":false,"fallback":true},"restored":true,"moving":true} |
-| Al salir se liberan textura, búferes, programas y el dibujo se detiene | ✓ | {"texture":1,"buffer":3,"program":2,"draws":14,"drawsAfter":0} |
+| Al salir se liberan textura, búferes, programas y el dibujo se detiene | ✓ | {"texture":1,"buffer":3,"program":2,"draws":18,"drawsAfter":0} |
 | Con movimiento reducido queda en pausa | ✓ | 0 animaciones en marcha tras 3 s |
 | Con movimiento reducido ofrece «Reproducir» | ✓ |  |
 | Con movimiento reducido, «Reproducir» usa un fundido | ✓ | offset, easing, composite, opacity, computedOffset |
 | El prompt tiene las 9 secciones de la plantilla en orden | ✓ |  |
 | Cada {{variable}} existe en params y cada parámetro sale en el prompt | ✓ |  |
 | Vídeo WebM de 4–8 s | ✓ | 4.03 s |
-| Vídeo WebM < 600 KB | ✓ | 472 KB |
-| Vídeo MP4 (Safari) < 600 KB | ✓ | 590 KB |
+| Vídeo WebM < 600 KB | ✓ | 484 KB |
+| Vídeo MP4 (Safari) < 600 KB | ✓ | 371 KB |
 | Póster WebP < 80 KB | ✓ | 78 KB |
 
-Pesos: loop.webm 472 KB · loop.mp4 590 KB · poster.webp 78 KB
-Calidad de compresión: CRF 50 (WebM) y 30 (MP4).
+Pesos: loop.webm 484 KB · loop.mp4 371 KB · poster.webp 78 KB
+Calidad de compresión: CRF 50 (WebM) y 33 (MP4).
 
 
 Comprobado ejecutando la demo en Chromium. No comprobado aquí: Safari y Firefox (pendiente de prueba manual).
