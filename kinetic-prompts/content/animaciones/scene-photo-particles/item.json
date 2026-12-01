@@ -1,0 +1,111 @@
+{
+  "section": "animaciones",
+  "slug": "scene-photo-particles",
+  "title": "Foto en partículas",
+  "summary": "Una foto se deshace en miles de partículas de su propio color, que el viento se lleva por una banda, y vuelve a su sitio con peso. Las zonas claras vuelan primero.",
+  "category": "3d-webgl",
+  "tech": [
+    "WebGL",
+    "Partículas",
+    "GLSL"
+  ],
+  "difficulty": 3,
+  "performance": "medio",
+  "status": "VALIDADO",
+  "knowledgeRefs": [
+    "knowledge/recetas/REC-002-transformacion-por-particulas.md",
+    "knowledge/transitions/TRN-001-matriz-transformaciones-de-producto.md",
+    "knowledge/animations/MOT-002-movimiento-de-producto-cinematografico.md",
+    "knowledge/animations/EDIT-001-edicion-de-transiciones-de-motion-design-a-la-web.md",
+    "knowledge/threejs/CAM-003-camara-virtual-cinematografica.md",
+    "knowledge/fondos/FONDO-003-olas-de-luz-shader-webgl.md",
+    "knowledge/threejs/TJ-001-dispose-recursos-gpu.md",
+    "knowledge/frontend/ASSET-001-origen-licencias-y-mascaras-de-recursos-visuales.md",
+    "knowledge/integration/YOUTUBE_ESTUDIOS.md"
+  ],
+  "usedIn": [],
+  "brandParam": "color",
+  "nameParam": "name",
+  "tips": [
+    "Usa una foto propia con un motivo claro y fondo tranquilo: la banda se lee mejor cuando el motivo es lo último en irse.",
+    "Las partículas toman el color de la foto; el color de la luz solo tiñe las más claras mientras vuelan.",
+    "Todo depende de la fase del ciclo, sin simulación acumulada: el bucle cierra en la foto nítida."
+  ],
+  "params": [
+    {
+      "id": "base",
+      "label": "Fondo de la escena",
+      "type": "color",
+      "default": "#0f1418"
+    },
+    {
+      "id": "color",
+      "label": "Color de la luz",
+      "type": "color",
+      "default": "#f2c68b"
+    },
+    {
+      "id": "duration",
+      "label": "Duración del ciclo",
+      "type": "range",
+      "min": 8,
+      "max": 20,
+      "step": 1,
+      "default": 12,
+      "unit": "s"
+    },
+    {
+      "id": "photo",
+      "label": "Foto de ejemplo",
+      "type": "select",
+      "default": "Águila",
+      "options": [
+        "Águila",
+        "Montaña",
+        "Ciudad"
+      ]
+    },
+    {
+      "id": "direction",
+      "label": "Cómo se deshace",
+      "type": "select",
+      "default": "De izquierda a derecha",
+      "options": [
+        "De izquierda a derecha",
+        "Desde el punto de interés"
+      ]
+    },
+    {
+      "id": "strength",
+      "label": "Fuerza del viento",
+      "type": "range",
+      "min": 0.3,
+      "max": 1.2,
+      "step": 0.05,
+      "default": 0.7,
+      "unit": "×"
+    },
+    {
+      "id": "count",
+      "label": "Densidad de partículas",
+      "type": "range",
+      "min": 8000,
+      "max": 40000,
+      "step": 4000,
+      "default": 20000,
+      "unit": "puntos"
+    },
+    {
+      "id": "name",
+      "label": "Titular de ejemplo",
+      "type": "text",
+      "default": "Cada detalle cuenta."
+    }
+  ],
+  "createdAt": "2026-12-01",
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  }
+}

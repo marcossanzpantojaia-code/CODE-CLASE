@@ -386,7 +386,9 @@ try {
       webm: encode(
         "loop.webm",
         (crf) => ["-c:v", "libvpx-vp9", "-b:v", "0", "-crf", crf, "-row-mt", "1", "-pix_fmt", "yuv420p"],
-        [38, 41, 44],
+        // 47 y 50 solo se alcanzan con mucho detalle en movimiento (miles de partículas sobre una foto),
+        // donde VP9 comprime peor que H.264; las piezas que ya entraban no cambian.
+        [38, 41, 44, 47, 50],
       ),
       mp4: encode(
         "loop.mp4",
