@@ -1,0 +1,98 @@
+{
+  "section": "animaciones",
+  "slug": "scene-photo-warp",
+  "title": "Salto entre fotos",
+  "summary": "La cámara se lanza hacia el punto de interés de una foto y sale de la siguiente: el corte cae en el momento de máxima velocidad, tapado por un desenfoque radial y una separación de color que solo existen mientras dura el salto.",
+  "category": "3d-webgl",
+  "tech": [
+    "WebGL",
+    "GLSL",
+    "Cámara"
+  ],
+  "difficulty": 3,
+  "performance": "medio",
+  "status": "VALIDADO",
+  "knowledgeRefs": [
+    "knowledge/animations/EDIT-001-edicion-de-transiciones-de-motion-design-a-la-web.md",
+    "knowledge/animations/MOT-002-movimiento-de-producto-cinematografico.md",
+    "knowledge/threejs/CAM-003-camara-virtual-cinematografica.md",
+    "knowledge/transitions/TRN-001-matriz-transformaciones-de-producto.md",
+    "knowledge/threejs/TJ-001-dispose-recursos-gpu.md",
+    "knowledge/frontend/ASSET-001-origen-licencias-y-mascaras-de-recursos-visuales.md",
+    "knowledge/integration/YOUTUBE_ESTUDIOS.md"
+  ],
+  "usedIn": [],
+  "brandParam": "color",
+  "nameParam": "name",
+  "tips": [
+    "Elige fotos con un punto de interés claro: el salto entra por él y la foto siguiente sale del suyo.",
+    "El desenfoque y la separación de color dependen de la velocidad: en reposo cada foto se ve nítida y tal cual.",
+    "El zoom es exponencial (como ExpoScaleEase): se percibe a velocidad constante en vez de frenarse al acercarse."
+  ],
+  "params": [
+    {
+      "id": "base",
+      "label": "Fondo de la escena",
+      "type": "color",
+      "default": "#111315"
+    },
+    {
+      "id": "color",
+      "label": "Color del marco",
+      "type": "color",
+      "default": "#efe6d8"
+    },
+    {
+      "id": "duration",
+      "label": "Duración del ciclo (tres fotos)",
+      "type": "range",
+      "min": 9,
+      "max": 21,
+      "step": 1,
+      "default": 12,
+      "unit": "s"
+    },
+    {
+      "id": "series",
+      "label": "Fotos de ejemplo",
+      "type": "select",
+      "default": "Paisaje y ciudad",
+      "options": [
+        "Paisaje y ciudad",
+        "Casa y bienestar"
+      ]
+    },
+    {
+      "id": "depth",
+      "label": "Profundidad del salto",
+      "type": "range",
+      "min": 3,
+      "max": 10,
+      "step": 0.5,
+      "default": 6,
+      "unit": "×"
+    },
+    {
+      "id": "blur",
+      "label": "Desenfoque de movimiento",
+      "type": "range",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.7,
+      "unit": "×"
+    },
+    {
+      "id": "name",
+      "label": "Titular de ejemplo",
+      "type": "text",
+      "default": "Entra en la siguiente historia."
+    }
+  ],
+  "createdAt": "2026-12-01",
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  }
+}

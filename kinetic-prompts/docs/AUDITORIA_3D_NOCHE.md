@@ -9,6 +9,7 @@ Trabajo autónomo pedido por el dueño: auditar las animaciones 3D de los creado
 - **Piezas nuevas, VALIDADO 31/31 cada una, en el apartado 3D / WebGL del constructor:**
   - **Foto en partículas** (`scene-photo-particles`): adapta «vídeo que estalla en partículas» de Artiukh y la banda de disolución de Codegrid.
   - **Anillo de fotos** (`scene-photo-ring`): adapta la cámara desfasada de Artiukh y las reglas de edición de Marriott.
+- **Continuación (el dueño delegó las decisiones de la sección 5):** una tercera pieza, **Salto entre fotos** (`scene-photo-warp`, VALIDADO 32/32), y correcciones medidas en siete piezas existentes, todas revalidadas. Detalle en la sección 6.
 - **Herramienta nueva:** `scripts/auditar-3d.mjs`, para repetir la auditoría. Sus datos están en `docs/auditoria-3d/mediciones.json`.
 - **Sin dependencias nuevas.** three.js sigue sin instalar (no está autorizado): las dos piezas son WebGL 1 puro y su código es propio.
 
@@ -186,3 +187,56 @@ Las fotos son copias idénticas de las de «Foto con velo»: git las guarda una 
 6. **Sin probar todavía:** una GPU real, Safari, Firefox y un móvil físico. Todo lo medido es Chromium con SwiftShader.
 7. **Densidad de Foto en partículas:** 20 000 por defecto (8 000–40 000). Con 32 000 se ve más fina, pero el vídeo de la tarjeta no entraba. Mírala en tu pantalla.
 8. **Pendiente de antes:** hay un `/lint.log` suelto en la raíz del sistema de archivos, fuera del repositorio. No lo pude borrar.
+
+## 6. Continuación: decisiones tomadas («lo dejo en tus manos, sigue»)
+
+| Punto                                  | Decisión                                                                                                                                                                                  | Resultado medido                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. CRF 50 en un WebM                   | Se queda: solo afecta a una pieza, y bajar los vídeos a 960 px obligaría a revalidar las 52                                                                                               | —                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| 2. Torre helicoidal                    | Ni menos láminas ni menos píxeles: se corrige la causa. `roundedFace` generaba las caras del lado negativo de cada eje en sentido contrario; con el orden corregido se activa `CULL_FACE` | Misma imagen: solo cambian píxeles del suavizado de bordes (como mucho 56 niveles, en una fracción pequeña del objeto). En la demo a 1280 px, durante 3 s y en dos pasadas, la torre baja de 6–9 a 0–2 fotogramas por encima de 33 ms, y los monolitos de 2–4 a 0. Los satélites ya iban bien (0 → 0; diferencia máxima de 22 niveles). La cinta de Möbius, de una sola cara, sigue sin descarte: sale idéntica (0 píxeles distintos). Las cuatro, revalidadas (36/36, 34/34, 34/34 y 32/32) |
+| 3. Núcleo de partículas                | Progreso local por punto (Artiukh): una ola de arriba abajo con un 15 % de azar. A la vuelta, lo último en salir vuelve primero                                                           | Revalidado 34/34; el bucle sigue cerrando exacto                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| 4. Fondos animados                     | En `pagehide` se detienen el bucle, el reloj y el observador; Olas de luz libera además programa, búfer y shaders                                                                         | Tras salir: 0 dibujos y 0 animaciones en marcha. Revalidados 25/25 y 24/24                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| 5. Máscaras para las capas con agujero | Sigue pendiente, sin inventar nada: hace falta una máscara del motivo por foto                                                                                                            | —                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| 6. Densidad de Foto en partículas      | Se queda en 20 000: en las capturas la foto se reconoce en la nube                                                                                                                        | —                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+
+Mientras parcheaba los motores apareció un fallo mío: el comentario `//` que añadí en una línea compacta se tragó el resto de la instrucción (`ready=true`), y las escenas mostraban su respaldo. La comparación píxel a píxel lo detectó antes del commit. Lo cambié por un comentario de bloque y repetí todas las comparaciones.
+
+### 6.1 Salto entre fotos (`scene-photo-warp`)
+
+**Patrón extraído:**
+
+- el teletransporte de Artiukh (GeNjyb8UBKM): una distorsión radial de zoom entre dos escenas;
+- el match cut por escala de Marriott (ythBGTLjot8);
+- ExpoScaleEase de GreenSock (rwdlO3uIlwk).
+
+La fórmula original de Artiukh no está leída entera, así que la distorsión es de diseño propio, no una reconstrucción.
+
+| Decisión                                                                                    | Motivo de dirección                                                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Zambullida hacia el punto de interés de cada foto** (`data-foco`)                         | La mirada ya está ahí cuando empieza el salto; la foto siguiente sale de su propio punto de interés                                                                                                         |
+| **Logaritmo de la escala**                                                                  | El zoom se percibe a velocidad constante, sin frenarse al acercarse (la lección de ExpoScaleEase)                                                                                                           |
+| **Amago del 2,4 % hacia atrás y reposo que se acerca un 3,5 %**                             | La anticipación de Marriott, y que la imagen nunca esté quieta del todo                                                                                                                                     |
+| **Corte en el pico de velocidad, con la misma rapidez a los dos lados**                     | La potencia de salida se calcula a partir de la zambullida, así que la velocidad no salta aunque los tramos duren distinto. Hay 2–3 fotogramas de mezcla («cambiar 1–2 fotogramas antes del corte suaviza») |
+| **Desenfoque radial y separación de color ∝ velocidad²**, con muestras desfasadas por píxel | Una estela continua en lugar de copias escalonadas (la primera versión las tenía). En reposo se toma una sola muestra                                                                                       |
+| **Giro de cámara de 2,5°, con el pico después del corte y sentido alterno**                 | Desfase de Artiukh; dos saltos seguidos no se repiten                                                                                                                                                       |
+| **Marco quieto del color de marca**                                                         | El encuadre es la cámara y ancla la composición                                                                                                                                                             |
+
+**Medido (validador, 32/32):**
+
+- el corte cae en el paso 188 de 240, y el pico de velocidad en ese mismo paso;
+- la velocidad es 0,957 antes del corte y 0,936 después;
+- el amago llega a 0,976 y el reposo, como mucho, a 1,035;
+- la profundidad elegida se alcanza exacta con 3, 6 y 10 × (error 0);
+- desenfoque en reposo: 0,00016, por debajo del umbral, así que el shader toma una sola muestra;
+- 1 llamada por fotograma y 3 texturas;
+- vídeos de 521 KB (WebM) y 522 KB (MP4).
+
+### 6.2 Vista previa (vp)
+
+Los vídeos y pósteres salen de `datos.json` a archivos `medios-N.json` de menos de 8 MB cada uno, y la página los une al cargar. Así ningún archivo se acerca al límite de 16 MB del visor, que el `datos.json` anterior rozaba con 15,9 MB.
+
+### 6.3 Sigue pendiente
+
+- Las máscaras del motivo para las capas con agujero (punto 5).
+- Probar con una GPU real, Safari, Firefox y un móvil físico.
+- El `/lint.log` suelto en la raíz del sistema.
