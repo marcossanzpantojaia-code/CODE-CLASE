@@ -1,0 +1,64 @@
+{
+  "section": "animaciones",
+  "slug": "background-photo-scrim",
+  "title": "Foto con velo",
+  "summary": "Una foto a sangre detrás del contenido, quieta, con un velo de color que asegura que el texto se lee.",
+  "category": "fondos",
+  "tech": [
+    "CSS",
+    "Imagen"
+  ],
+  "difficulty": 1,
+  "performance": "ligero",
+  "status": "VALIDADO",
+  "still": true,
+  "knowledgeRefs": [
+    "knowledge/fondos/FONDO-004-fondos-quietos-css.md",
+    "knowledge/testing/TEST-003-contraste-sobre-fondos-compuestos.md",
+    "knowledge/accessibility/A11Y-003-contraste-y-tamano-de-objetivo.md",
+    "knowledge/frontend/AIIMG-001-integracion-de-imagenes-generadas-por-ia-en-escenas-2-5d.md",
+    "knowledge/frontend/ASSET-001-origen-licencias-y-mascaras-de-recursos-visuales.md"
+  ],
+  "usedIn": [],
+  "params": [
+    {
+      "id": "base",
+      "label": "Color del velo",
+      "type": "color",
+      "default": "#140d07"
+    },
+    {
+      "id": "strength",
+      "label": "Fuerza del velo",
+      "type": "range",
+      "min": 40,
+      "max": 90,
+      "step": 2,
+      "unit": "%",
+      "default": 72
+    },
+    {
+      "id": "direction",
+      "label": "Dirección del velo",
+      "type": "select",
+      "default": "Desde la izquierda",
+      "options": [
+        "Desde la izquierda",
+        "Desde abajo",
+        "Por igual"
+      ]
+    }
+  ],
+  "brandParam": "base",
+  "tips": [
+    "Elige una foto con el sujeto a un lado y la otra mitad tranquila: ahí irá el texto.",
+    "Pon un velo (un degradado del color de la marca) solo donde va el texto; el resto de la foto queda limpio.",
+    "Mide el contraste sobre la foto con el velo puesto, en los píxeles reales que quedan detrás del texto, no sobre un color.",
+    "En móvil la foto se recorta: fija el encuadre con object-position para que el sujeto siga a la vista, y sube el velo desde abajo.",
+    "Exporta la foto en WebP por debajo de 300 KB y anota de dónde sale y con qué permiso."
+  ],
+  "media": {
+    "poster": "media/poster.webp"
+  },
+  "createdAt": "2026-12-01"
+}

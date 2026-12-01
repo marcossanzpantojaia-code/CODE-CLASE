@@ -118,6 +118,17 @@ async function send(page, message) {
   await page.waitForTimeout(60);
 }
 
+// Póster en WebP: calidad 80 y, si pasa del límite (una foto pesa más que un degradado), se baja en
+// pasos pequeños hasta entrar, como el CRF de los vídeos. Devuelve la calidad usada.
+async function writePoster(png) {
+  const file = join(mediaDir, "poster.webp");
+  for (const quality of [80, 72, 64, 56]) {
+    await sharp(png).webp({ quality }).toFile(file);
+    if (statSync(file).size < LIMITS.poster) return quality;
+  }
+  return 56;
+}
+
 const alternative = (p) => {
   if (p.type === "range") return p.default === p.max ? p.min : p.max;
   if (p.type === "color") return p.default.toLowerCase() === "#00ff00" ? "#ff00ff" : "#00ff00";
@@ -337,7 +348,7 @@ try {
     await posterPage.goto(`${base}?loop=0`, { waitUntil: "load" });
     await posterPage.waitForTimeout(300);
     const png = await posterPage.screenshot();
-    await sharp(png).webp({ quality: 80 }).toFile(join(mediaDir, "poster.webp"));
+    config.posterQuality = await writePoster(png);
     await posterContext.close();
     const poster = statSync(join(mediaDir, "poster.webp")).size;
     const kb = (b) => `${(b / 1024).toFixed(0)} KB`;
@@ -401,7 +412,7 @@ try {
     await send(posterPage, { type: "kp:replay" });
     await freeze(posterPage, config.poster.at);
     const png = await posterPage.screenshot();
-    await sharp(png).webp({ quality: 80 }).toFile(join(mediaDir, "poster.webp"));
+    config.posterQuality = await writePoster(png);
     await posterContext.close();
 
     const weights = Object.fromEntries(
@@ -453,6 +464,9 @@ const report = [
     .map(([k, v]) => `${k} ${v}`)
     .join(" · ")}`,
   config.crf ? `Calidad de compresión: CRF ${config.crf.webm} (WebM) y ${config.crf.mp4} (MP4).` : "",
+  config.posterQuality && config.posterQuality < 80
+    ? `Póster en WebP con calidad ${config.posterQuality}.`
+    : "",
   "",
   "Comprobado ejecutando la demo en Chromium. No comprobado aquí: Safari y Firefox (pendiente de prueba manual).",
   ...(driverNotes.length ? ["", `Avisos apartados (no salen de la demo): ${driverNotes.join("; ")}.`] : []),

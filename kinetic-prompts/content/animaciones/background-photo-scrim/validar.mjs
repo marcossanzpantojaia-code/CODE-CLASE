@@ -1,0 +1,118 @@
+// Comprobaciones propias de «Foto con velo». Las de «sin animación» las hace el validador general.
+// Contraste sobre la foto: método de TEST-003 (texto transparente, captura de su caja, contraste de la tinta
+// con cada píxel real del fondo; criterio en el percentil 10).
+import sharp from "sharp";
+
+const DIRECTIONS = ["Desde la izquierda", "Desde abajo", "Por igual"];
+
+async function composite(page, selector) {
+  const target = page.locator(selector);
+  const ink = await target.evaluate((el) => getComputedStyle(el).color.match(/\d+/g).slice(0, 3).map(Number));
+  await target.evaluate((el) => {
+    el.style.color = "transparent";
+    el.style.webkitTextFillColor = "transparent";
+  });
+  const box = await target.boundingBox();
+  const png = await page.screenshot({ clip: box });
+  await target.evaluate((el) => {
+    el.style.color = "";
+    el.style.webkitTextFillColor = "";
+  });
+  const { data, info } = await sharp(png).raw().toBuffer({ resolveWithObject: true });
+  const lum = (c) =>
+    c
+      .map((v) => v / 255)
+      .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+      .reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const inkLum = lum(ink);
+  const ratios = [];
+  for (let i = 0; i < data.length; i += info.channels) {
+    const l = lum([data[i], data[i + 1], data[i + 2]]);
+    ratios.push((Math.max(l, inkLum) + 0.05) / (Math.min(l, inkLum) + 0.05));
+  }
+  ratios.sort((a, b) => a - b);
+  return { p10: ratios[Math.floor(ratios.length * 0.1)], min: ratios[0] };
+}
+
+export const checks = [
+  {
+    name: "El texto se lee sobre la foto con el velo (p10: titular ≥ 3:1; texto y rótulos ≥ 4,5:1) en las tres direcciones y en 390 y 1440 px",
+    async run(page, { base, send }) {
+      const original = page.viewportSize();
+      const out = [];
+      let ok = true;
+      try {
+        for (const viewport of [
+          { width: 1440, height: 900 },
+          { width: 390, height: 844 },
+        ]) {
+          await page.setViewportSize(viewport);
+          await page.goto(`${base}?loop=0`, { waitUntil: "load" });
+          await page.evaluate(() => document.querySelector("#fondo img").decode());
+          for (const direction of DIRECTIONS) {
+            await send(page, { type: "kp:params", params: { direction } });
+            const title = await composite(page, "h1");
+            const text = await composite(page, ".titular p");
+            const labels = [];
+            for (const selector of ["header span:first-child", "header span:last-child", "footer span:first-child", "footer span:last-child"])
+              labels.push((await composite(page, selector)).p10);
+            const worstLabel = Math.min(...labels);
+            ok = ok && title.p10 >= 3 && text.p10 >= 4.5 && worstLabel >= 4.5;
+            out.push(`${viewport.width} px «${direction}»: titular ${title.p10.toFixed(2)}, texto ${text.p10.toFixed(2)}, rótulos ${worstLabel.toFixed(2)}`);
+          }
+        }
+      } finally {
+        if (original) await page.setViewportSize(original);
+        await send(page, { type: "kp:params", params: { direction: "Desde la izquierda" } });
+      }
+      return { ok, detail: out.join("; ") };
+    },
+  },
+  {
+    name: "Con un velo claro el texto pasa a tinta oscura",
+    async run(page, { base, send }) {
+      await page.goto(`${base}?loop=0`);
+      await send(page, { type: "kp:params", params: { base: "#f4efe6" } });
+      const ink = await page.evaluate(() => getComputedStyle(document.querySelector("h1")).color);
+      await send(page, { type: "kp:params", params: { base: "#140d07" } });
+      return { ok: ink === "rgb(20, 22, 26)", detail: ink };
+    },
+  },
+  {
+    name: "La foto es decorativa, carga entera y pesa menos de 300 KB",
+    async run(page, { base }) {
+      const response = page.waitForResponse((r) => r.url().endsWith("recursos/leopardo.webp"));
+      await page.goto(`${base}?loop=0`);
+      const bytes = (await (await response).body()).length;
+      const r = await page.evaluate(() => {
+        const img = document.querySelector("#fondo img");
+        return {
+          alt: img.getAttribute("alt"),
+          hidden: img.parentElement.getAttribute("aria-hidden"),
+          loaded: img.complete && img.naturalWidth > 0,
+          fit: getComputedStyle(img).objectFit,
+        };
+      });
+      return {
+        ok: r.alt === "" && r.hidden === "true" && r.loaded && r.fit === "cover" && bytes < 300 * 1024,
+        detail: `${JSON.stringify(r)}; ${Math.round(bytes / 1024)} KB`,
+      };
+    },
+  },
+  {
+    name: "Modo capa: sin texto, página transparente y la foto con el velo en su capa",
+    async run(page, { base }) {
+      await page.goto(`${base}?modo=capa`, { waitUntil: "load" });
+      const r = await page.evaluate(() => ({
+        html: getComputedStyle(document.documentElement).backgroundColor,
+        texto: getComputedStyle(document.querySelector(".contenido")).display,
+        foto: document.querySelector("#fondo img").naturalWidth > 0,
+        velo: getComputedStyle(document.getElementById("fondo"), "::after").backgroundImage.includes("linear-gradient"),
+      }));
+      return {
+        ok: r.html === "rgba(0, 0, 0, 0)" && r.texto === "none" && r.foto && r.velo,
+        detail: JSON.stringify(r),
+      };
+    },
+  },
+];
