@@ -1,0 +1,99 @@
+{
+  "section": "animaciones",
+  "slug": "scene-photo-ring",
+  "title": "Anillo de fotos",
+  "summary": "Tres fotos sobre un anillo en 3D: el anillo amaga hacia atrás, gira con la cámara alejándose y frena despacio en la siguiente; el color se separa un instante solo cuando gira rápido.",
+  "category": "3d-webgl",
+  "tech": [
+    "WebGL",
+    "3D",
+    "GLSL"
+  ],
+  "difficulty": 3,
+  "performance": "medio",
+  "status": "VALIDADO",
+  "knowledgeRefs": [
+    "knowledge/animations/EDIT-001-edicion-de-transiciones-de-motion-design-a-la-web.md",
+    "knowledge/animations/MOT-002-movimiento-de-producto-cinematografico.md",
+    "knowledge/threejs/CAM-003-camara-virtual-cinematografica.md",
+    "knowledge/animations/DEPTH-001-capas-sandwich-tipografia-objeto.md",
+    "knowledge/transitions/TRN-001-matriz-transformaciones-de-producto.md",
+    "knowledge/threejs/TJ-001-dispose-recursos-gpu.md",
+    "knowledge/frontend/ASSET-001-origen-licencias-y-mascaras-de-recursos-visuales.md",
+    "knowledge/integration/YOUTUBE_ESTUDIOS.md"
+  ],
+  "usedIn": [],
+  "brandParam": "color",
+  "nameParam": "name",
+  "tips": [
+    "Tres fotos con la misma luz y el mismo tratamiento: el anillo las presenta como una serie.",
+    "La separación de color depende de la velocidad del giro: en reposo cada foto se ve tal cual.",
+    "El bucle da media vuelta al anillo (seis caras, tres fotos repetidas): cierra en el mismo encuadre."
+  ],
+  "params": [
+    {
+      "id": "base",
+      "label": "Fondo y niebla",
+      "type": "color",
+      "default": "#121417"
+    },
+    {
+      "id": "color",
+      "label": "Color del marco",
+      "type": "color",
+      "default": "#efe6d8"
+    },
+    {
+      "id": "duration",
+      "label": "Duración del ciclo (tres fotos)",
+      "type": "range",
+      "min": 9,
+      "max": 21,
+      "step": 1,
+      "default": 12,
+      "unit": "s"
+    },
+    {
+      "id": "series",
+      "label": "Fotos de ejemplo",
+      "type": "select",
+      "default": "Paisaje y ciudad",
+      "options": [
+        "Paisaje y ciudad",
+        "Casa y bienestar"
+      ]
+    },
+    {
+      "id": "gap",
+      "label": "Separación entre fotos",
+      "type": "range",
+      "min": 0,
+      "max": 0.12,
+      "step": 0.01,
+      "default": 0.05,
+      "unit": "×"
+    },
+    {
+      "id": "chroma",
+      "label": "Separación de color al girar",
+      "type": "range",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.6,
+      "unit": "×"
+    },
+    {
+      "id": "name",
+      "label": "Titular de ejemplo",
+      "type": "text",
+      "default": "Tres miradas, una historia."
+    }
+  ],
+  "createdAt": "2026-12-01",
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  }
+}
