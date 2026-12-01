@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, Pause, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { GalleryItem } from "@/components/catalog/types";
@@ -9,6 +9,7 @@ import { Icon } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/cn";
 import type { ParamValue } from "@/lib/prompt-render";
+import { SelectionMark } from "./selection-mark";
 
 function SceneCard({
   item,
@@ -93,6 +94,7 @@ function SceneCard({
             event.currentTarget.closest("label")?.scrollIntoView({ block: "nearest", inline: "nearest" })
           }
         />
+        <SelectionMark checked={selected} className="absolute top-3 right-3 z-10" />
         <span
           aria-hidden="true"
           className="pointer-events-none relative block aspect-16/10 overflow-hidden bg-stage"
@@ -132,15 +134,6 @@ function SceneCard({
             <span className="text-12 text-text-muted">
               {item.levelLabel} · {item.tech.slice(0, 2).join(" · ")}
             </span>
-          </span>
-          <span
-            aria-hidden="true"
-            className={cn(
-              "grid size-6 shrink-0 place-items-center rounded-full border",
-              selected ? "border-accent bg-accent text-on-accent" : "border-border",
-            )}
-          >
-            {selected ? <Icon icon={Check} className="size-4" /> : null}
           </span>
         </span>
       </label>
@@ -243,6 +236,10 @@ export function ScenePicker({
             className="sr-only"
             checked={!items.some((item) => item.slug === selected)}
             onChange={() => onSelect()}
+          />
+          <SelectionMark
+            checked={!items.some((item) => item.slug === selected)}
+            className="absolute top-3 right-3 z-10"
           />
           <Icon icon={Pause} className="text-text-muted" />
           <span className="text-20 font-medium">Sin escena 3D</span>

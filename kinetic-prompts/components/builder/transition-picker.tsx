@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronLeft, ChevronRight, CircleOff, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleOff, Search } from "lucide-react";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 
 import type { GalleryItem } from "@/components/catalog/types";
@@ -11,6 +11,7 @@ import { Icon } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/cn";
 import type { ParamValue } from "@/lib/prompt-render";
+import { SelectionMark } from "./selection-mark";
 
 const NONE = "ninguna";
 
@@ -83,6 +84,7 @@ function TransitionCard({
           event.currentTarget.closest("label")?.scrollIntoView({ block: "nearest", inline: "nearest" })
         }
       />
+      <SelectionMark checked={selected} className="absolute top-3 right-3 z-10" />
       <span
         aria-hidden="true"
         className="pointer-events-none relative block aspect-16/10 overflow-hidden bg-surface-2"
@@ -122,15 +124,6 @@ function TransitionCard({
           <span className="text-12 text-text-muted">
             {item.levelLabel} · {item.tech.slice(0, 2).join(" · ")}
           </span>
-        </span>
-        <span
-          aria-hidden="true"
-          className={cn(
-            "grid size-6 shrink-0 place-items-center rounded-full border",
-            selected ? "border-accent bg-accent text-on-accent" : "border-border-strong",
-          )}
-        >
-          {selected ? <Icon icon={Check} className="size-4" /> : null}
         </span>
       </span>
     </label>
@@ -307,6 +300,7 @@ export function TransitionPicker({
             onChange={() => onSelect()}
             className="sr-only"
           />
+          <SelectionMark checked={selected === NONE} className="absolute top-3 right-3 z-10" />
           <span aria-hidden="true" className="grid aspect-16/10 place-items-center bg-surface-2">
             <Icon icon={CircleOff} className="size-8 text-text-muted" />
           </span>

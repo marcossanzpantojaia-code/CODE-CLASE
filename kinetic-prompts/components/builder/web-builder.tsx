@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Contrast, Eye, PenLine, RotateCcw, Sparkles } from "lucide-react";
+import { ArrowLeft, Contrast, Eye, PenLine, RotateCcw, Sparkles } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { ParamControl } from "@/components/catalog/param-control";
@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { APARTADOS } from "@/lib/apartados";
 import { DEFAULT_BRAND } from "@/lib/brand-colors";
 import { BUILD_ORDER, composeWebPrompt, headlineContrast, paramDefaults } from "@/lib/compose";
-import { type CreativeDirection, type CreativeStart } from "@/lib/creative-directions";
+import { CREATIVE_DIRECTIONS, type CreativeDirection, type CreativeStart } from "@/lib/creative-directions";
 import { type ParamValue, STACKS, type StackId } from "@/lib/prompt-render";
 import { DEFAULT_TEXT_STYLE, TEXT_LIMIT, type TextStyle } from "@/lib/text-style";
 import {
@@ -33,6 +33,7 @@ import { DirectionPicker } from "./direction-picker";
 import { PreviewThumbnail } from "./live-preview";
 import { MicroPicker } from "./micro-picker";
 import { PieceOption } from "./piece-option";
+import { SelectionMark } from "./selection-mark";
 import { PiecePreview } from "./piece-preview";
 import { PreviewDialog } from "./preview-dialog";
 import { ScenePicker } from "./scene-picker";
@@ -532,14 +533,29 @@ export function WebBuilder({
                   <h2 id="apartados-constructor" className="text-28">
                     Apartados del Constructor
                   </h2>
-                  <ul className="grid grid-cols-2 gap-3">
+                  <p className="text-14 text-text-muted">
+                    Entra en cada apartado y elige una pieza: su cuadrado se marca con una cruz. Al final, «Tu
+                    web» las junta todas.
+                  </p>
+                  <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {[
-                      { id: "direccion-visual", label: "Dirección visual", icon: <Icon icon={Sparkles} /> },
-                      { id: "tu-texto", label: "Tu texto", icon: <Icon icon={PenLine} /> },
+                      {
+                        id: "direccion-visual",
+                        label: "Dirección visual",
+                        icon: <Icon icon={Sparkles} />,
+                        status: CREATIVE_DIRECTIONS.find((d) => d.id === directionId)?.label,
+                      },
+                      {
+                        id: "tu-texto",
+                        label: "Tu texto",
+                        icon: <Icon icon={PenLine} />,
+                        status: customText.trim() ? "Con tu texto" : undefined,
+                      },
                       ...steps.map((step) => ({
                         id: `paso-${step.id}`,
                         label: step.label,
                         icon: <ApartadoIcon id={step.id} />,
+                        status: items.find((i) => i.slug === choice[step.id])?.title,
                       })),
                     ].map((section) => (
                       <li key={section.id}>
@@ -548,12 +564,20 @@ export function WebBuilder({
                           variant="secundario"
                           className="h-full! min-h-12 w-full justify-start gap-3 px-2! py-3 text-left sm:px-3! kp-hover:bg-accent-soft"
                         >
-                          <a href={`#${section.id}`}>
+                          {/* El nombre accesible dice el apartado y lo elegido; la cruz es la misma marca de las tarjetas. */}
+                          <a
+                            href={`#${section.id}`}
+                            aria-label={`${section.label}: ${section.status ?? "sin elegir"}`}
+                            data-apartado={section.id}
+                          >
                             <span className="hidden shrink-0 text-accent sm:block">{section.icon}</span>
-                            <span className="min-w-0 grow wrap-anywhere whitespace-normal">
-                              {section.label}
+                            <span className="flex min-w-0 grow flex-col">
+                              <span className="wrap-anywhere whitespace-normal">{section.label}</span>
+                              <span className="truncate text-12 font-normal text-text-muted">
+                                {section.status ?? "Sin elegir"}
+                              </span>
                             </span>
-                            <Icon icon={ArrowRight} className="hidden shrink-0 text-text-muted sm:block" />
+                            <SelectionMark checked={Boolean(section.status)} />
                           </a>
                         </Button>
                       </li>

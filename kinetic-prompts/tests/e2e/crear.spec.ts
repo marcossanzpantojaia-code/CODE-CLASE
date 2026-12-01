@@ -45,7 +45,7 @@ test.describe("/crear", () => {
     // Cada apartado se abre desde su enlace del índice y tiene exactamente una opción elegida.
     for (const label of [...BASE, "Heros", "Scroll"]) {
       await expect(async () => {
-        await index.getByRole("link", { name: label, exact: true }).click();
+        await index.getByRole("link", { name: new RegExp(`^${label}:`) }).click();
         await expect(page.locator("#constructor")).toHaveAttribute("aria-label", label, { timeout: 1000 });
       }).toPass();
       await expect(page.locator('#constructor input[type="radio"]:checked')).toHaveCount(1);
@@ -57,6 +57,29 @@ test.describe("/crear", () => {
       await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
     ).toBeLessThanOrEqual(0);
     expect(messages).toEqual([]);
+  });
+
+  test("cada apartado marca con una cruz solo la pieza elegida y el índice lo enseña", async ({ page }) => {
+    await page.goto("/crear");
+    const index = page.getByRole("navigation", { name: "Apartados del Constructor" });
+    // El índice dice qué hay elegido en cada apartado: la base, con su pieza y su cruz; Heros, sin elegir.
+    await expect(index.getByRole("link", { name: "Fondos: Constelación de partículas" })).toBeVisible();
+    await expect(index.getByRole("link", { name: "Heros: sin elegir" })).toBeVisible();
+    await expect(index.locator('[data-apartado="paso-fondos"] [data-marca-seleccion="elegida"]')).toHaveCount(
+      1,
+    );
+    await expect(index.locator('[data-apartado="paso-heros"] [data-marca-seleccion="vacia"]')).toHaveCount(1);
+
+    // Dentro del apartado, una sola cruz: la de la pieza elegida. Al elegir otra, la cruz se mueve.
+    await openStep(page, "fondos");
+    const group = page.locator('[data-paso="fondos"]');
+    await expect(group.locator('[data-marca-seleccion="elegida"]')).toHaveCount(1);
+    const card = group.locator("label").filter({ hasText: "Color liso" });
+    await card.click();
+    await expect(group.locator('[data-marca-seleccion="elegida"]')).toHaveCount(1);
+    await expect(card.locator('[data-marca-seleccion="elegida"]')).toHaveCount(1);
+    await page.getByRole("link", { name: "Todos los apartados" }).click();
+    await expect(index.getByRole("link", { name: "Fondos: Color liso" })).toBeVisible();
   });
 
   test("copia el prompt de la web con lo elegido, el nombre del negocio y sin huecos", async ({

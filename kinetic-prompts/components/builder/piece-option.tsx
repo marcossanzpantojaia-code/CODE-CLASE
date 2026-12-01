@@ -1,12 +1,13 @@
 "use client";
 
-import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/cn";
 
-/** Opción del constructor: una tarjeta que es un radio (flechas del teclado incluidas). */
+import { SelectionMark } from "./selection-mark";
+
+/** Opción del constructor: una tarjeta que es un radio (flechas del teclado incluidas), con su marca de
+ * elección en la esquina: cuadrado vacío o con cruz. */
 export function PieceOption({
   name,
   value,
@@ -48,21 +49,11 @@ export function PieceOption({
         // eslint-disable-next-line @next/next/no-img-element -- póster ya optimizado (WebP < 80 KB)
         <img src={poster} alt="" className="aspect-16/10 w-full object-cover" loading="lazy" />
       ) : null}
-      <span className="flex items-center justify-between gap-3 p-4">
-        <span className="flex min-w-0 flex-col gap-1">
-          <span className="truncate text-16 font-medium text-text">{title}</span>
-          {meta ? <span className="truncate text-12 text-text-muted">{meta}</span> : null}
-          {children}
-        </span>
-        <span
-          aria-hidden="true"
-          className={cn(
-            "grid size-6 shrink-0 place-items-center rounded-full border",
-            checked ? "border-accent bg-accent text-on-accent" : "border-border-strong",
-          )}
-        >
-          {checked ? <Icon icon={Check} className="size-4" /> : null}
-        </span>
+      <SelectionMark checked={checked} className="absolute top-3 right-3" />
+      <span className={cn("flex min-w-0 flex-col gap-1 p-4", !poster && "pr-12")}>
+        <span className="truncate text-16 font-medium text-text">{title}</span>
+        {meta ? <span className="truncate text-12 text-text-muted">{meta}</span> : null}
+        {children}
       </span>
     </label>
   );
