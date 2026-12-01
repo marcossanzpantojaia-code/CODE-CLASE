@@ -1,6 +1,6 @@
 # Validación de Constelación de partículas (background-particles-constellation)
 
-Fecha: 2026-11-28 · Herramienta: scripts/validar-animacion.mjs (Playwright + Chromium) · Estado: **VALIDADO**
+Fecha: 2026-12-01 · Herramienta: scripts/validar-animacion.mjs (Playwright + Chromium) · Estado: **VALIDADO**
 
 | Comprobación | Resultado | Detalle |
 |---|---|---|
@@ -26,10 +26,11 @@ Fecha: 2026-11-28 · Herramienta: scripts/validar-animacion.mjs (Playwright + Ch
 | Cada {{variable}} existe en params y cada parámetro sale en el prompt | ✓ |  |
 | Vídeo WebM de 4–8 s | ✓ | 7.00 s |
 | Vídeo WebM < 600 KB | ✓ | 379 KB |
-| Vídeo MP4 (Safari) < 600 KB | ✓ | 368 KB |
+| Vídeo MP4 (Safari) < 600 KB | ✓ | 369 KB |
 | Póster WebP < 80 KB | ✓ | 23 KB |
 
-Pesos: loop.webm 379 KB · loop.mp4 368 KB · poster.webp 23 KB
+Pesos: loop.webm 379 KB · loop.mp4 369 KB · poster.webp 23 KB
 Calidad de compresión: CRF 38 (WebM) y 27 (MP4).
+
 
 Comprobado ejecutando la demo en Chromium. No comprobado aquí: Safari y Firefox (pendiente de prueba manual).

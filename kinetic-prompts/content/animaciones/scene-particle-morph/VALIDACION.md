@@ -1,6 +1,6 @@
 # Validación de Núcleo de partículas (scene-particle-morph)
 
-Fecha: 2026-11-30 · Herramienta: scripts/validar-animacion.mjs (Playwright + Chromium) · Estado: **VALIDADO**
+Fecha: 2026-12-01 · Herramienta: scripts/validar-animacion.mjs (Playwright + Chromium) · Estado: **VALIDADO**
 
 | Comprobación | Resultado | Detalle |
 |---|---|---|
@@ -35,12 +35,13 @@ Fecha: 2026-11-30 · Herramienta: scripts/validar-animacion.mjs (Playwright + Ch
 | El prompt tiene las 9 secciones de la plantilla en orden | ✓ |  |
 | Cada {{variable}} existe en params y cada parámetro sale en el prompt | ✓ |  |
 | Vídeo WebM de 4–8 s | ✓ | 4.00 s |
-| Vídeo WebM < 600 KB | ✓ | 557 KB |
-| Vídeo MP4 (Safari) < 600 KB | ✓ | 446 KB |
+| Vídeo WebM < 600 KB | ✓ | 538 KB |
+| Vídeo MP4 (Safari) < 600 KB | ✓ | 423 KB |
 | Póster WebP < 80 KB | ✓ | 35 KB |
 
-Pesos: loop.webm 557 KB · loop.mp4 446 KB · poster.webp 35 KB
+Pesos: loop.webm 538 KB · loop.mp4 423 KB · poster.webp 35 KB
 Calidad de compresión: CRF 44 (WebM) y 30 (MP4).
+
 
 Comprobado ejecutando la demo en Chromium. No comprobado aquí: Safari y Firefox (pendiente de prueba manual).
 

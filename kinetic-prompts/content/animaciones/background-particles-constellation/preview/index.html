@@ -45,7 +45,7 @@
         const reloj = document.getElementById("reloj");
         const playButton = document.getElementById("reproducir");
         const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-        let clock = null;
+        let clock = null, raf = 0, stopped = false;
         let pointer = null;
         let visible = true;
         let W = 0, H = 0;
@@ -123,14 +123,15 @@
 
         function frame() {
           if (visible) draw(clock ? Number(getComputedStyle(reloj).opacity) * PERIOD : 0);
-          requestAnimationFrame(frame);
+          if (!stopped) raf = requestAnimationFrame(frame);
         }
 
         addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") pointer = { x: e.clientX, y: e.clientY }; });
         addEventListener("pointerleave", () => (pointer = null));
         document.addEventListener("mouseleave", () => (pointer = null));
         addEventListener("resize", resize);
-        new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(canvas);
+        const observer = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+        observer.observe(canvas);
 
         addEventListener("message", (event) => {
           const data = event.data;
@@ -153,9 +154,17 @@
           if (reduced.matches) { if (clock) clock.cancel(); clock = null; } else if (!clock) startClock();
         }
         reduced.addEventListener("change", sync);
+        // Al salir: se detienen el bucle, el reloj y el observador.
+        addEventListener("pagehide", () => {
+          stopped = true;
+          cancelAnimationFrame(raf);
+          observer.disconnect();
+          if (clock) clock.cancel();
+          clock = null;
+        }, { once: true });
         resize();
         sync();
-        requestAnimationFrame(frame);
+        raf = requestAnimationFrame(frame);
       })();
     </script>
   </body>

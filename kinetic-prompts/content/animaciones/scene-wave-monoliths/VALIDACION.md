@@ -1,6 +1,6 @@
 # Validación de Monolitos en onda (scene-wave-monoliths)
 
-Fecha: 2026-11-30 · Herramienta: scripts/validar-animacion.mjs (Playwright + Chromium) · Estado: **VALIDADO**
+Fecha: 2026-12-01 · Herramienta: scripts/validar-animacion.mjs (Playwright + Chromium) · Estado: **VALIDADO**
 
 | Comprobación | Resultado | Detalle |
 |---|---|---|
@@ -35,12 +35,13 @@ Fecha: 2026-11-30 · Herramienta: scripts/validar-animacion.mjs (Playwright + Ch
 | El prompt tiene las 9 secciones de la plantilla en orden | ✓ |  |
 | Cada {{variable}} existe en params y cada parámetro sale en el prompt | ✓ |  |
 | Vídeo WebM de 4–8 s | ✓ | 6.00 s |
-| Vídeo WebM < 600 KB | ✓ | 222 KB |
-| Vídeo MP4 (Safari) < 600 KB | ✓ | 234 KB |
+| Vídeo WebM < 600 KB | ✓ | 228 KB |
+| Vídeo MP4 (Safari) < 600 KB | ✓ | 237 KB |
 | Póster WebP < 80 KB | ✓ | 22 KB |
 
-Pesos: loop.webm 222 KB · loop.mp4 234 KB · poster.webp 22 KB
+Pesos: loop.webm 228 KB · loop.mp4 237 KB · poster.webp 22 KB
 Calidad de compresión: CRF 38 (WebM) y 27 (MP4).
+
 
 Comprobado ejecutando la demo en Chromium. No comprobado aquí: Safari y Firefox (pendiente de prueba manual).
 

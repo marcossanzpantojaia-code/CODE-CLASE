@@ -86,7 +86,9 @@ c=mix(c,secundario*.8+spec,edge*.6);c=c/(c+vec3(.7));gl_FragColor=vec4(pow(c,vec
     } else {
       for (let face=0;face<6;face++) for (let i=0;i<8;i++) for (let j=0;j<8;j++) {
         const u=-1+i/4,U=-1+(i+1)/4,v=-1+j/4,V=-1+(j+1)/4;
-        add(roundedFace(face,u,v),roundedFace(face,U,v),roundedFace(face,U,V),roundedFace(face,u,V));
+        const quad=[roundedFace(face,u,v),roundedFace(face,U,v),roundedFace(face,U,V),roundedFace(face,u,V)];
+        if (face%2) quad.reverse(); // caras del lado negativo del eje: mismo sentido (antihorario visto desde fuera)
+        add(...quad);
       }
     }
     gl.bindBuffer(gl.ARRAY_BUFFER,mesh);
@@ -115,7 +117,7 @@ c=mix(c,secundario*.8+spec,edge*.6);c=c/(c+vec3(.7));gl_FragColor=vec4(pow(c,vec
     mesh=gl.createBuffer(); instances=gl.createBuffer();
     locations={}; for (const name of ['posicion','normal','borde','instancia']) locations[name]=gl.getAttribLocation(program,name);
     for (const name of ['fase','aspecto','zoom','pose','cantidad','radio','tamano','inclinacion','altura','amplitud','individual','usarInstancias','color','secundario','rugosidad','metal','torsion','anchura']) locations[name]=gl.getUniformLocation(program,name);
-    gl.enable(gl.DEPTH_TEST); gl.clearColor(0,0,0,0); ready=true; shapeKey=''; delete canvas.dataset.instancias;
+    gl.enable(gl.DEPTH_TEST);if(kind!=='mobius')gl.enable(gl.CULL_FACE); /* volúmenes cerrados: no se pintan las caras traseras */ gl.clearColor(0,0,0,0); ready=true; shapeKey=''; delete canvas.dataset.instancias;
     geometry(); instanceData();
   }
   function bindMesh() {

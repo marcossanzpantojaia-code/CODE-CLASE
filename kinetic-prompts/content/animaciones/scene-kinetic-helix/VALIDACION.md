@@ -1,6 +1,6 @@
 # Validación de Torre helicoidal (scene-kinetic-helix)
 
-Fecha: 2026-11-30 · Herramienta: scripts/validar-animacion.mjs (Playwright + Chromium) · Estado: **VALIDADO**
+Fecha: 2026-12-01 · Herramienta: scripts/validar-animacion.mjs (Playwright + Chromium) · Estado: **VALIDADO**
 
 | Comprobación | Resultado | Detalle |
 |---|---|---|
@@ -36,13 +36,14 @@ Fecha: 2026-11-30 · Herramienta: scripts/validar-animacion.mjs (Playwright + Ch
 | Con movimiento reducido, «Reproducir» usa un fundido | ✓ | offset, easing, composite, opacity, computedOffset |
 | El prompt tiene las 9 secciones de la plantilla en orden | ✓ |  |
 | Cada {{variable}} existe en params y cada parámetro sale en el prompt | ✓ |  |
-| Vídeo WebM de 4–8 s | ✓ | 6.03 s |
-| Vídeo WebM < 600 KB | ✓ | 224 KB |
-| Vídeo MP4 (Safari) < 600 KB | ✓ | 199 KB |
+| Vídeo WebM de 4–8 s | ✓ | 6.00 s |
+| Vídeo WebM < 600 KB | ✓ | 221 KB |
+| Vídeo MP4 (Safari) < 600 KB | ✓ | 204 KB |
 | Póster WebP < 80 KB | ✓ | 26 KB |
 
-Pesos: loop.webm 224 KB · loop.mp4 199 KB · poster.webp 26 KB
+Pesos: loop.webm 221 KB · loop.mp4 204 KB · poster.webp 26 KB
 Calidad de compresión: CRF 38 (WebM) y 27 (MP4).
+
 
 Comprobado ejecutando la demo en Chromium. No comprobado aquí: Safari y Firefox (pendiente de prueba manual).
 

@@ -21,7 +21,10 @@
       vec3 anillo=vec3((.84+.32*cos(b))*cos(a),.32*sin(b),(.84+.32*cos(b))*sin(a));
       float h=f*12.5663706;
       vec3 espiral=vec3(.76*cos(h)+.13*cos(a), (f-.5)*2.15+.13*sin(a), .76*sin(h)+.13*sin(b));
-      float m=smoothstep(.12,.88,.5-.5*cos(fase));
+      // Progreso local por punto (Artiukh): una ola que recorre la superficie de arriba abajo, con algo de azar,
+      // en lugar de que todos los puntos salgan y lleguen a la vez. A la vuelta, lo último en salir vuelve primero.
+      float P=.5-.5*cos(fase),d=f*.85+.15*fract(i*.618034);
+      float m=smoothstep(.08,.92,clamp((P-.35*d)/.65,0.,1.));
       vec3 destino=mix(anillo,espiral,helice);
       vec3 desvio=vec3(sin(a+b),cos(a-b),sin(b*.7))*dispersion*sin(m*3.14159265);
       vec3 w=mix(origen,destino,m)+desvio;

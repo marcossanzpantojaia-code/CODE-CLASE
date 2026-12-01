@@ -1,6 +1,6 @@
 # Validación de Cinta de Möbius (scene-mobius-ribbon)
 
-Fecha: 2026-11-30 · Herramienta: scripts/validar-animacion.mjs (Playwright + Chromium) · Estado: **VALIDADO**
+Fecha: 2026-12-01 · Herramienta: scripts/validar-animacion.mjs (Playwright + Chromium) · Estado: **VALIDADO**
 
 | Comprobación | Resultado | Detalle |
 |---|---|---|
@@ -32,13 +32,14 @@ Fecha: 2026-11-30 · Herramienta: scripts/validar-animacion.mjs (Playwright + Ch
 | Con movimiento reducido, «Reproducir» usa un fundido | ✓ | offset, easing, composite, opacity, computedOffset |
 | El prompt tiene las 9 secciones de la plantilla en orden | ✓ |  |
 | Cada {{variable}} existe en params y cada parámetro sale en el prompt | ✓ |  |
-| Vídeo WebM de 4–8 s | ✓ | 6.03 s |
+| Vídeo WebM de 4–8 s | ✓ | 6.00 s |
 | Vídeo WebM < 600 KB | ✓ | 101 KB |
-| Vídeo MP4 (Safari) < 600 KB | ✓ | 115 KB |
+| Vídeo MP4 (Safari) < 600 KB | ✓ | 144 KB |
 | Póster WebP < 80 KB | ✓ | 17 KB |
 
-Pesos: loop.webm 101 KB · loop.mp4 115 KB · poster.webp 17 KB
+Pesos: loop.webm 101 KB · loop.mp4 144 KB · poster.webp 17 KB
 Calidad de compresión: CRF 38 (WebM) y 27 (MP4).
+
 
 Comprobado ejecutando la demo en Chromium. No comprobado aquí: Safari y Firefox (pendiente de prueba manual).
 

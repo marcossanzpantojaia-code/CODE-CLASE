@@ -49,7 +49,7 @@
         const playButton = document.getElementById("reproducir");
         const reduced = matchMedia("(prefers-reduced-motion: reduce)");
         const root = document.documentElement;
-        let gl = null, program = null, loc = {}, clock = null, visible = true, lost = false;
+        let gl = null, program = null, loc = {}, clock = null, visible = true, lost = false, raf = 0, stopped = false, parts = [];
 
         const VS = "attribute vec2 a_pos; void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }";
         const FS = `
@@ -94,6 +94,7 @@
           }
           gl.useProgram(program);
           const buf = gl.createBuffer();
+          parts = [vs, fs, buf];
           gl.bindBuffer(gl.ARRAY_BUFFER, buf);
           gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
           const aPos = gl.getAttribLocation(program, "a_pos");
@@ -128,13 +129,14 @@
         }
         function frame() {
           if (visible) draw(clock ? Number(getComputedStyle(reloj).opacity) * Math.PI * 2 : 0);
-          requestAnimationFrame(frame);
+          if (!stopped) raf = requestAnimationFrame(frame);
         }
 
         // Pérdida y recuperación del contexto (MDN: «Handle webglcontextlost events»).
         canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); lost = true; });
         canvas.addEventListener("webglcontextrestored", () => { lost = false; init(); });
-        new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(canvas);
+        const observer = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+        observer.observe(canvas);
 
         function applyCss() {
           root.style.setProperty("--base", params.base);
@@ -162,8 +164,18 @@
           if (reduced.matches) { if (clock) clock.cancel(); clock = null; } else if (!clock) startClock();
         }
         reduced.addEventListener("change", sync);
+        // Al salir: se detienen el bucle y el reloj y se libera la GPU (TJ-001).
+        addEventListener("pagehide", () => {
+          stopped = true;
+          cancelAnimationFrame(raf);
+          observer.disconnect();
+          if (clock) clock.cancel();
+          clock = null;
+          if (gl && !lost) { const [vs, fs, buf] = parts; gl.deleteBuffer(buf); gl.deleteProgram(program); gl.deleteShader(vs); gl.deleteShader(fs); }
+          gl = null;
+        }, { once: true });
         applyCss();
-        if (init()) requestAnimationFrame(frame);
+        if (init()) raf = requestAnimationFrame(frame);
         sync();
       })();
     </script>
