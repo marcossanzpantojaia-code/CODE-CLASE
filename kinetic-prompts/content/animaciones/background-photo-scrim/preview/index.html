@@ -31,13 +31,10 @@
         pointer-events: none;
         background: var(--base);
       }
-      /* La foto cubre la pantalla; el sujeto queda a la derecha y, en móvil, dentro del encuadre. */
+      /* La foto cubre la pantalla; el sujeto queda a la derecha. Cada foto lleva su encuadre (object-position)
+         en su propia etiqueta, para que en móvil el sujeto siga a la vista. */
       #fondo img[hidden] {
         display: none;
-      }
-      /* Encuadre por foto: el águila es más ancha y necesita ir más a la derecha en móvil. */
-      #fondo img[data-foto="Águila" data-nicho="Naturaleza"] {
-        object-position: 84% 30%;
       }
       #fondo img {
         position: absolute;
@@ -45,7 +42,6 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
-        object-position: 70% 40%;
       }
       /* El velo: un degradado del color elegido que oscurece (o aclara) solo donde va el texto. */
       #fondo::after {
@@ -120,8 +116,9 @@
   </head>
   <body>
     <div id="fondo" aria-hidden="true">
-      <img src="recursos/leopardo.webp" width="1536" height="1024" alt="" decoding="async" data-foto="Leopardo" data-nicho="Naturaleza" />
-      <img src="recursos/aguila.webp" width="1536" height="1024" alt="" decoding="async" data-foto="Águila" data-nicho="Naturaleza" hidden />
+      <!-- Una línea por foto: su nombre, su nicho y su encuadre. Las que no se ven se cargan al elegirlas. -->
+      <img src="recursos/leopardo.webp" width="1536" height="1024" alt="" decoding="async" data-foto="Leopardo" data-nicho="Naturaleza" style="object-position: 70% 40%" />
+      <img src="recursos/aguila.webp" width="1536" height="1024" alt="" decoding="async" loading="lazy" data-foto="Águila" data-nicho="Naturaleza" style="object-position: 84% 30%" hidden />
     </div>
     <main class="contenido">
       <header><span>Kinetic · Fondos con foto</span><span id="nicho">Naturaleza</span></header>
@@ -135,7 +132,7 @@
       (() => {
         "use strict";
         const p = { photo: "Leopardo", base: "#140d07", strength: 72, direction: "Desde la izquierda" };
-        const PHOTOS = ["Leopardo", "Águila"];
+        const PHOTOS = [...document.querySelectorAll("#fondo img")].map((img) => img.dataset.foto);
         const DIRECTIONS = ["Desde la izquierda", "Desde abajo", "Por igual"];
         const root = document.documentElement;
         const HEX = /^#[0-9a-f]{6}$/i;
@@ -168,7 +165,7 @@
               : `${top}, linear-gradient(0deg, ${rgba(Math.min(1, s + 0.1))} 0%, ${rgba(s * 0.92)} 55%, ${rgba(0)} 100%)`,
           );
           root.classList.toggle("abajo", p.direction === "Desde abajo");
-          // Las fotos se cargan al principio: cambiar de foto es inmediato. El rótulo de arriba dice su nicho.
+          // Se ve solo la foto elegida (las ocultas llevan loading="lazy" y se cargan al elegirlas). El rótulo dice su nicho.
           for (const img of document.querySelectorAll("#fondo img")) {
             img.hidden = img.dataset.foto !== p.photo;
             if (!img.hidden) document.getElementById("nicho").textContent = img.dataset.nicho;

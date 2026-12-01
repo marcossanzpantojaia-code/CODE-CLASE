@@ -1,10 +1,18 @@
 // Comprobaciones propias de «Foto con velo». Las de «sin animación» las hace el validador general.
 // Contraste sobre la foto: método de TEST-003 (texto transparente, captura de su caja, contraste de la tinta
 // con cada píxel real del fondo; criterio en el percentil 10).
+import { readFileSync } from "node:fs";
 import sharp from "sharp";
 
 const DIRECTIONS = ["Desde la izquierda", "Desde abajo", "Por igual"];
-const PHOTOS = ["Leopardo", "Águila"];
+// Las fotos salen del propio item.json: añadir un nicho no obliga a tocar estas comprobaciones.
+const item = JSON.parse(readFileSync(new URL("./item.json", import.meta.url), "utf8"));
+const PHOTOS = item.params.find((param) => param.id === "photo").options;
+const visibleLoaded = (page) =>
+  page.waitForFunction(() => {
+    const img = [...document.querySelectorAll("#fondo img")].find((i) => !i.hidden);
+    return img && img.complete && img.naturalWidth > 0;
+  });
 
 async function composite(page, selector) {
   const target = page.locator(selector);
@@ -49,10 +57,10 @@ export const checks = [
         ]) {
           await page.setViewportSize(viewport);
           await page.goto(`${base}?loop=0`, { waitUntil: "load" });
-          await page.evaluate(() => Promise.all([...document.querySelectorAll("#fondo img")].map((img) => img.decode())));
           for (const photo of PHOTOS)
           for (const direction of DIRECTIONS) {
             await send(page, { type: "kp:params", params: { photo, direction } });
+            await visibleLoaded(page);
             const title = await composite(page, "h1");
             const text = await composite(page, ".titular p");
             const labels = [];
@@ -65,7 +73,7 @@ export const checks = [
         }
       } finally {
         if (original) await page.setViewportSize(original);
-        await send(page, { type: "kp:params", params: { photo: "Leopardo", direction: "Desde la izquierda" } });
+        await send(page, { type: "kp:params", params: { photo: PHOTOS[0], direction: "Desde la izquierda" } });
       }
       return { ok, detail: out.join("; ") };
     },
@@ -88,7 +96,12 @@ export const checks = [
         if (/recursos\/\w+\.webp$/.test(r.url())) sizes[r.url().split("/").pop()] = (await r.body()).length;
       });
       await page.goto(`${base}?loop=0`, { waitUntil: "load" });
-      await send(page, { type: "kp:params", params: { photo: "Águila" } });
+      // Se eligen todas, una a una (las ocultas se cargan al elegirlas), y se acaba en la última.
+      for (const photo of PHOTOS) {
+        await send(page, { type: "kp:params", params: { photo } });
+        await visibleLoaded(page);
+      }
+      await page.waitForTimeout(300);
       const r = await page.evaluate(() => {
         const imgs = [...document.querySelectorAll("#fondo img")];
         return {
@@ -99,11 +112,11 @@ export const checks = [
           fit: getComputedStyle(imgs[0]).objectFit,
         };
       });
-      await send(page, { type: "kp:params", params: { photo: "Leopardo" } });
+      await send(page, { type: "kp:params", params: { photo: PHOTOS[0] } });
       const weights = Object.values(sizes);
       return {
-        ok: r.alt && r.hidden === "true" && r.loaded && r.fit === "cover" && r.visible.join() === "Águila" &&
-          weights.length === 2 && weights.every((b) => b < 300 * 1024),
+        ok: r.alt && r.hidden === "true" && r.loaded && r.fit === "cover" && r.visible.join() === PHOTOS.at(-1) &&
+          weights.length === PHOTOS.length && weights.every((b) => b < 300 * 1024),
         detail: `${JSON.stringify(r)}; ${Object.entries(sizes).map(([f, b]) => `${f} ${Math.round(b / 1024)} KB`).join(", ")}`,
       };
     },

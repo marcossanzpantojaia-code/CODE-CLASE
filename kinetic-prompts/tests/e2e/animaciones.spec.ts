@@ -99,8 +99,13 @@ test.describe("/animaciones", () => {
       await expect.poll(() => page.frames().some((f) => f.url().includes(`${item.slug}/preview`))).toBe(true);
       const demo = page.frames().find((f) => f.url().includes(`${item.slug}/preview`))!;
       await demo.waitForLoadState("load");
+      // Una imagen oculta con loading="lazy" (p. ej. las fotos no elegidas de «Foto con velo») aún no se ha
+      // pedido: no está rota. Las visibles sí tienen que haber cargado.
       const broken = await demo.evaluate(() =>
-        [...document.images].filter((img) => !img.complete || img.naturalWidth === 0).map((img) => img.src),
+        [...document.images]
+          .filter((img) => !(img.loading === "lazy" && !img.checkVisibility()))
+          .filter((img) => !img.complete || img.naturalWidth === 0)
+          .map((img) => img.src),
       );
       expect(broken, `${item.slug}: imágenes sin cargar`).toEqual([]);
       // Las fuentes se piden con CORS y el iframe tiene sandbox (origen opaco): sin la cabecera
