@@ -3,7 +3,7 @@
  "generado_por": "integration/tools/library_check.py",
  "nota": "Índice legible por máquina para recuperación selectiva. La fuente de verdad son las fichas.",
  "formato": "una ficha por línea como lista en el orden de columnas; títulos abreviados a 60 caracteres; título y evidencia completos en la cabecera de cada ficha",
- "total_fichas": 167,
+ "total_fichas": 168,
  "columnas": ["id", "ruta", "titulo", "categoria", "estado", "perfil", "ultima_revision"],
  "fichas": [
   ["A11Y-001", "accessibility/A11Y-001-reduced-motion.md", "Movimiento reducido (prefers-reduced-motion) en GSAP, Lenis…", "accessibility", "INVESTIGADO", "ambos (obligatorio)", "2026-10-27"],
@@ -36,6 +36,7 @@
   ["CASE-002", "architecture/CASE-002-casos-awwwards-produccion-premium.md", "Cómo producen los estudios premium — dos casos de Awwwards…", "architecture", "INVESTIGADO", "ambos", "2026-10-27"],
   ["CASE-003", "architecture/CASE-003-referencia-enky-producto-heroe-cinematografico.md", "Referencia Enky (reels de @enkywebstudio) — landings de pro…", "architecture", "INVESTIGADO", "cinematografico (aplicable a comercial de restauración y estética)", "2026-10-27"],
   ["CASE-004", "architecture/CASE-004-casos-verificables-animacion-prerenderizada.md", "Casos verificables de animación prerenderizada en webs real…", "architecture", "INVESTIGADO", "cinematografico", "2026-10-27"],
+  ["CASE-005", "architecture/CASE-005-lusion-v3-web-de-estudio-3d.md", "Lusion v3 (lusion.co), web de estudio 3D, Site of the Year 2…", "architecture", "INVESTIGADO", "cinematografico", "2026-12-02"],
   ["CFG-001", "threejs/CFG-001-configurador-producto-r3f.md", "Configurador de producto 3D (estado compartido canvas ↔ int…", "threejs", "INVESTIGADO", "cinematografico (también comercial en catálogos premium)", "2026-10-26"],
   ["CI-001", "testing/CI-001-integracion-continua-github-actions.md", "Integración continua mínima para webs de clientes — GitHub…", "testing", "INVESTIGADO", "ambos", "2026-10-27"],
   ["CI-002", "testing/CI-002-lighthouse-ci.md", "Lighthouse CI — auditoría automática por commit con asercio…", "testing", "INVESTIGADO", "ambos", "2026-10-27"],
