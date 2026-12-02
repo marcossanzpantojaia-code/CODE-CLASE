@@ -1,6 +1,6 @@
 # Encargo de imágenes · apartado Premium
 
-Imágenes generadas con IA por el dueño (ChatGPT) para las tres webs premium de `docs/PREMIUM_PROPUESTA.md`. Son 20 imágenes; se pueden entregar por tandas, **empezando por el coche**.
+Imágenes generadas con IA por el dueño (ChatGPT) para las tres webs premium de `docs/PREMIUM_PROPUESTA.md`. Son **21 imágenes** (20 + la ventanilla A8, que añade el análisis de `docs/ANALISIS_WEBS_PREMIUM.md`) y **2 vídeos opcionales**. Se pueden entregar por tandas, **empezando por el coche**.
 
 ## Cómo generarlas (importante para que parezcan un solo rodaje)
 
@@ -101,6 +101,30 @@ Photorealistic cinematic travel photograph of [CITY VIEW] at blue hour, elevated
 
 ```text
 Photorealistic interior of a premium business class suite on a long-haul flight at night, lie-flat seat with navy fabric and ivory leather, warm reading light, the window showing a deep blue dusk sky above clouds, elegant and calm, no logos, no text, no people. 1536x1024.
+```
+
+### A8 · `ventanilla.png` (imprescindible, para la ventanilla que se abre)
+
+```text
+Photorealistic view from inside a modern airliner cabin looking straight at one oval window, the window centered in the frame and filling about one third of the image height, soft cream cabin wall panel around it, the window shade fully open, outside a sea of clouds at sunrise with warm golden light, shallow depth of field on the cabin wall, calm and elegant, no people, no text, no logos. 1536x1024.
+```
+
+---
+
+## Vídeos opcionales (si tu ChatGPT incluye Sora u otra herramienta de imagen a vídeo)
+
+Sirven para la **secuencia ligada al scroll** (lo que hace Polestar con 425 fotogramas). Sin ellos se usa el barrido de luz sobre C1.
+
+### V1 · `coche-giro.mp4` (a partir de C1)
+
+```text
+Start from the attached image exactly as it is. The camera slowly orbits 90 degrees around the car from the front three-quarter view to the exact side profile, at the same height and distance, constant speed, the car completely still, the same studio light and the same flat chroma green background. No other movement, no text. 5 seconds, 16:9, no music.
+```
+
+### V2 · `avion-ladeo.mp4` (a partir de A2)
+
+```text
+Start from the attached image exactly as it is. The airliner gently banks a few degrees to the left and continues forward above the clouds, the camera follows smoothly at the same distance, the clouds drift slowly below, warm sunrise light. No text. 5 seconds, 16:9, no music.
 ```
 
 ---

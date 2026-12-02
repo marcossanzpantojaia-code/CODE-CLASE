@@ -1,0 +1,49 @@
+{
+  "name": "igloo",
+  "url": "https://www.igloo.inc/",
+  "title": "Igloo Inc.",
+  "altura": 900,
+  "lienzos": 0,
+  "contextos": {
+    "webgl2": 2
+  },
+  "videos": [],
+  "nVideos": 0,
+  "libs": {
+    "gsap": false,
+    "ScrollTrigger": false,
+    "lenis": false,
+    "three": true,
+    "barba": false,
+    "swup": false,
+    "webflow": false,
+    "framer": false,
+    "next": false,
+    "nuxt": false
+  },
+  "scrollTimeline": false,
+  "viewTransitionCss": false,
+  "viewTransitions": 0,
+  "fijos": 0,
+  "clipPath": 0,
+  "mixBlend": 0,
+  "fuentes": [
+    "IBMPlexMono-Medium",
+    "IBMPlexMono-Regular"
+  ],
+  "peticiones": 101,
+  "imagenes": 0,
+  "secuencia": 0,
+  "ejemplosSecuencia": [],
+  "medios": 0,
+  "ejemplosMedios": [],
+  "modelos3d": [
+    "ground.drc",
+    "mountain.drc",
+    "igloo_cage.drc",
+    "igloo.drc",
+    "intro_particles.drc",
+    "patch.drc"
+  ],
+  "mb": 14.4
+}

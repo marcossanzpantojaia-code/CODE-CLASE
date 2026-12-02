@@ -1,0 +1,44 @@
+{
+  "name": "big",
+  "url": "https://big.dk/",
+  "title": "BIG | Bjarke Ingels Group",
+  "altura": 119950,
+  "lienzos": 0,
+  "contextos": {},
+  "videos": [],
+  "nVideos": 0,
+  "libs": {
+    "gsap": false,
+    "ScrollTrigger": false,
+    "lenis": true,
+    "three": false,
+    "barba": false,
+    "swup": false,
+    "webflow": false,
+    "framer": false,
+    "next": false,
+    "nuxt": false
+  },
+  "scrollTimeline": false,
+  "viewTransitionCss": false,
+  "viewTransitions": 0,
+  "fijos": 11,
+  "clipPath": 2,
+  "mixBlend": 1,
+  "fuentes": [
+    "everett",
+    "everett Fallback"
+  ],
+  "peticiones": 574,
+  "imagenes": 524,
+  "secuencia": 31,
+  "ejemplosSecuencia": [
+    "19_12033_N121_webproject-e1669041489225.jpg?width=",
+    "19_15019_N76_webproject-e1739246826623.jpg?width=8",
+    "DSC03763.jpg?width=800"
+  ],
+  "medios": 0,
+  "ejemplosMedios": [],
+  "modelos3d": [],
+  "mb": 27.9
+}

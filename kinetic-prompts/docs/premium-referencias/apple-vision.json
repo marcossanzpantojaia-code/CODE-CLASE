@@ -1,0 +1,136 @@
+{
+  "name": "apple-vision",
+  "url": "https://www.apple.com/apple-vision-pro/",
+  "title": "Apple Vision Pro - Apple",
+  "altura": 32788,
+  "lienzos": 0,
+  "contextos": {
+    "webgl": 1
+  },
+  "videos": [
+    {
+      "src": "large.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 1440
+    },
+    {
+      "src": "large.mp4",
+      "auto": false,
+      "loop": false,
+      "muted": true,
+      "w": 820
+    },
+    {
+      "src": "large.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 820
+    },
+    {
+      "src": "large.mp4",
+      "auto": false,
+      "loop": false,
+      "muted": true,
+      "w": 820
+    },
+    {
+      "src": "large.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 1440
+    },
+    {
+      "src": "large.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 820
+    },
+    {
+      "src": "large.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 820
+    },
+    {
+      "src": "large.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 820
+    },
+    {
+      "src": "large.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 1440
+    },
+    {
+      "src": "large.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 820
+    },
+    {
+      "src": "large.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 820
+    },
+    {
+      "src": "large.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 1440
+    }
+  ],
+  "nVideos": 26,
+  "libs": {
+    "gsap": false,
+    "ScrollTrigger": false,
+    "lenis": false,
+    "three": false,
+    "barba": false,
+    "swup": false,
+    "webflow": false,
+    "framer": false,
+    "next": false,
+    "nuxt": false
+  },
+  "scrollTimeline": true,
+  "viewTransitionCss": false,
+  "viewTransitions": 0,
+  "fijos": 12,
+  "clipPath": 21,
+  "mixBlend": 1,
+  "fuentes": [
+    "Apple Legacy Chevron",
+    "Apple Icons 100",
+    "Apple Icons 200",
+    "Apple Icons 300",
+    "Apple Icons 400",
+    "Apple Icons 500"
+  ],
+  "peticiones": 172,
+  "imagenes": 91,
+  "secuencia": 0,
+  "ejemplosSecuencia": [],
+  "medios": 45,
+  "ejemplosMedios": [
+    "large.mp4",
+    "large.mp4",
+    "large.mp4",
+    "large.mp4"
+  ],
+  "modelos3d": [],
+  "mb": 205.5
+}

@@ -1,0 +1,64 @@
+{
+  "name": "rivian-r1s",
+  "url": "https://www.rivian.com/r1s",
+  "title": "Rivian: Electric Vehicles Designed For Adventure",
+  "altura": 5357,
+  "lienzos": 0,
+  "contextos": {
+    "2d": 2
+  },
+  "videos": [
+    {
+      "src": "llokemzml6gsanwyminj.mp4",
+      "auto": true,
+      "loop": true,
+      "muted": true,
+      "w": 1440
+    },
+    {
+      "src": "",
+      "auto": false,
+      "loop": false,
+      "muted": false,
+      "w": 1392
+    }
+  ],
+  "nVideos": 2,
+  "libs": {
+    "gsap": false,
+    "ScrollTrigger": false,
+    "lenis": false,
+    "three": false,
+    "barba": false,
+    "swup": false,
+    "webflow": false,
+    "framer": false,
+    "next": true,
+    "nuxt": false
+  },
+  "scrollTimeline": false,
+  "viewTransitionCss": false,
+  "viewTransitions": 0,
+  "fijos": 8,
+  "clipPath": 3,
+  "mixBlend": 2,
+  "fuentes": [
+    "Adventure",
+    "Canela",
+    "Adventure Mono",
+    "Liga",
+    "VideoJS",
+    "Fira Sans"
+  ],
+  "peticiones": 201,
+  "imagenes": 35,
+  "secuencia": 0,
+  "ejemplosSecuencia": [],
+  "medios": 2,
+  "ejemplosMedios": [
+    "llokemzml6gsanwyminj.mp4",
+    "mspmikczhnmshtpcnw8x.mp4"
+  ],
+  "modelos3d": [],
+  "mb": 8.5
+}

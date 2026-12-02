@@ -1,0 +1,100 @@
+{
+  "name": "polestar-4",
+  "url": "https://www.polestar.com/global/polestar-4/",
+  "title": "Polestar 4 coupé – Overview | Polestar Global",
+  "altura": 19240,
+  "lienzos": 2,
+  "contextos": {
+    "2d": 6
+  },
+  "videos": [
+    {
+      "src": "1775808661-01-polestar-4-c-27-overview-hero-d.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 1440
+    },
+    {
+      "src": "1775809197-05-2-polestar-4-c-27-overview-interior-night-d.mp",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 1280
+    },
+    {
+      "src": "1775808950-05-1-polestar-4-c-27-overview-interior-day-d.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 1280
+    },
+    {
+      "src": "1778658727-06-1-polestar-4-c-27-overview-interior-details.mp",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 384
+    },
+    {
+      "src": "1791893739-08-polestar-4-c-27-overview-solar-system-d.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 0
+    },
+    {
+      "src": "1791893739-08-polestar-4-c-27-overview-solar-system-d.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 0
+    },
+    {
+      "src": "1791893739-08-polestar-4-c-27-overview-solar-system-d.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 1440
+    }
+  ],
+  "nVideos": 7,
+  "libs": {
+    "gsap": false,
+    "ScrollTrigger": false,
+    "lenis": false,
+    "three": false,
+    "barba": false,
+    "swup": false,
+    "webflow": false,
+    "framer": false,
+    "next": false,
+    "nuxt": false
+  },
+  "scrollTimeline": true,
+  "viewTransitionCss": true,
+  "viewTransitions": 0,
+  "fijos": 15,
+  "clipPath": 17,
+  "mixBlend": 2,
+  "fuentes": [
+    "Polestar Unica"
+  ],
+  "peticiones": 613,
+  "imagenes": 481,
+  "secuencia": 425,
+  "ejemplosSecuencia": [
+    "0000.avif?fm=avif&only-imgix=true&fit=min&q=80&dpr",
+    "0000.avif?fm=avif&only-imgix=true&fit=min&q=80&dpr",
+    "0000.avif?fm=avif&only-imgix=true&fit=min&q=80&dpr"
+  ],
+  "medios": 15,
+  "ejemplosMedios": [
+    "1775808950-05-1-polestar-4-c-27-overview-interior-day-d.mp4",
+    "1775809197-05-2-polestar-4-c-27-overview-interior-night-d.mp",
+    "1778658727-06-1-polestar-4-c-27-overview-interior-details.mp",
+    "1791893739-08-polestar-4-c-27-overview-solar-system-d.mp4"
+  ],
+  "modelos3d": [],
+  "mb": 113.4
+}

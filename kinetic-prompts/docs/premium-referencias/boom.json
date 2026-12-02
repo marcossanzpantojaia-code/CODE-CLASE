@@ -1,0 +1,126 @@
+{
+  "name": "boom",
+  "url": "https://boomsupersonic.com/",
+  "title": "Boom Supersonic - It's About Time",
+  "altura": 13476,
+  "lienzos": 0,
+  "contextos": {},
+  "videos": [
+    {
+      "src": "home-720-lite-v1.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 1425
+    },
+    {
+      "src": "01-concorde-v3-lite-v1.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 1995
+    },
+    {
+      "src": "02-exploration-lite-v1.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 1425
+    },
+    {
+      "src": "03-pause-v3-lite-v1.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 1425
+    },
+    {
+      "src": "04-what-if-lite-v1.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 1425
+    },
+    {
+      "src": "05-xb-1-lite-v1.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 1425
+    },
+    {
+      "src": "06-energy-lite-v1.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 1425
+    },
+    {
+      "src": "07-mainstream-lite-v1.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 1425
+    },
+    {
+      "src": "08-think-differently-lite-v1.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 1425
+    },
+    {
+      "src": "09-new-company-lite-v1.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 1425
+    },
+    {
+      "src": "10-boom-lite-v1.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 1425
+    }
+  ],
+  "nVideos": 11,
+  "libs": {
+    "gsap": false,
+    "ScrollTrigger": false,
+    "lenis": false,
+    "three": false,
+    "barba": false,
+    "swup": false,
+    "webflow": false,
+    "framer": false,
+    "next": false,
+    "nuxt": false
+  },
+  "scrollTimeline": false,
+  "viewTransitionCss": false,
+  "viewTransitions": 0,
+  "fijos": 2,
+  "clipPath": 11,
+  "mixBlend": 0,
+  "fuentes": [
+    "Styrene A",
+    "Simplon BP Mono",
+    "Simplon BP Mono Field",
+    "Simplon Fallback Win",
+    "Simplon Fallback Mac"
+  ],
+  "peticiones": 49,
+  "imagenes": 18,
+  "secuencia": 0,
+  "ejemplosSecuencia": [],
+  "medios": 24,
+  "ejemplosMedios": [
+    "01-concorde-v3.webp",
+    "02-exploration.webp",
+    "03-pause-v3.webp",
+    "04-what-if.webp"
+  ],
+  "modelos3d": [],
+  "mb": 9.7
+}

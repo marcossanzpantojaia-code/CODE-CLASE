@@ -1,0 +1,56 @@
+{
+  "name": "joby",
+  "url": "https://www.joby.aero/",
+  "title": "Joby Aviation",
+  "altura": 30154,
+  "lienzos": 0,
+  "contextos": {},
+  "videos": [
+    {
+      "src": "compressed-home-intro-desktop-r3.mp4",
+      "auto": false,
+      "loop": false,
+      "muted": true,
+      "w": 1440
+    }
+  ],
+  "nVideos": 1,
+  "libs": {
+    "gsap": false,
+    "ScrollTrigger": false,
+    "lenis": true,
+    "three": false,
+    "barba": false,
+    "swup": false,
+    "webflow": false,
+    "framer": false,
+    "next": true,
+    "nuxt": false
+  },
+  "scrollTimeline": false,
+  "viewTransitionCss": false,
+  "viewTransitions": 0,
+  "fijos": 11,
+  "clipPath": 0,
+  "mixBlend": 2,
+  "fuentes": [
+    "jobyText",
+    "jobyText Fallback",
+    "jobyDisplay",
+    "jobyDisplay Fallback"
+  ],
+  "peticiones": 167,
+  "imagenes": 100,
+  "secuencia": 77,
+  "ejemplosSecuencia": [
+    "a0cc53073d2e2741323b19bcc392b9b3fc5ea888-1444x1700",
+    "896d4d7e05eb68acd3a49e98a0ff6f9804601e84-2248x1450",
+    "050c5279f4a679a956a0e3d341f45723e624a5a0-1444x1700"
+  ],
+  "medios": 1,
+  "ejemplosMedios": [
+    "compressed-home-intro-desktop-r3.mp4"
+  ],
+  "modelos3d": [],
+  "mb": 33.2
+}

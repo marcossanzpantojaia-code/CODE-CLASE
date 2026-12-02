@@ -1,0 +1,104 @@
+{
+  "name": "rimac-nevera",
+  "url": "https://www.rimac-automobili.com/nevera/",
+  "title": "Nevera - Rimac Automobili",
+  "altura": 15895,
+  "lienzos": 2,
+  "contextos": {
+    "2d": 2,
+    "webgl": 2
+  },
+  "videos": [
+    {
+      "src": "RimacNevera8sSTORM-EDIT-1_16-9.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 864
+    },
+    {
+      "src": "NeveraR.mp4",
+      "auto": false,
+      "loop": true,
+      "muted": true,
+      "w": 576
+    },
+    {
+      "src": "RimacNevera8sSUN-EDIT-1_16-9.mp4",
+      "auto": true,
+      "loop": true,
+      "muted": true,
+      "w": 1440
+    },
+    {
+      "src": "RimacNevera10sHIGHLIGHTS-EDIT-3_16-9.mp4",
+      "auto": true,
+      "loop": true,
+      "muted": true,
+      "w": 1440
+    },
+    {
+      "src": "RimacNevera8sDESIGN-EDIT-1_16-9.mp4",
+      "auto": true,
+      "loop": true,
+      "muted": true,
+      "w": 1440
+    },
+    {
+      "src": "nevera_engineering_bgloop_1.mp4",
+      "auto": true,
+      "loop": true,
+      "muted": true,
+      "w": 1440
+    },
+    {
+      "src": "615975816.mp4",
+      "auto": false,
+      "loop": false,
+      "muted": false,
+      "w": 1440
+    }
+  ],
+  "nVideos": 7,
+  "libs": {
+    "gsap": false,
+    "ScrollTrigger": false,
+    "lenis": false,
+    "three": false,
+    "barba": true,
+    "swup": false,
+    "webflow": false,
+    "framer": false,
+    "next": false,
+    "nuxt": false
+  },
+  "scrollTimeline": false,
+  "viewTransitionCss": false,
+  "viewTransitions": 0,
+  "fijos": 13,
+  "clipPath": 3,
+  "mixBlend": 12,
+  "fuentes": [
+    "TTSupermolotNeue",
+    "Roboto-Regular",
+    "swiper-icons",
+    "lg"
+  ],
+  "peticiones": 49,
+  "imagenes": 14,
+  "secuencia": 3,
+  "ejemplosSecuencia": [
+    "intro_slider_07_optimised-1600x900.jpg",
+    "intro_slider_08_optimised-1600x900.jpg",
+    "intro_slider_06_optimised-1600x900.jpg"
+  ],
+  "medios": 9,
+  "ejemplosMedios": [
+    "RimacNevera8sSTORM-EDIT-1_16-9.mp4",
+    "NeveraR.mp4",
+    "RimacNevera8sSUN-EDIT-1_16-9.mp4",
+    "RimacNevera10sHIGHLIGHTS-EDIT-3_16-9.mp4"
+  ],
+  "modelos3d": [],
+  "mb": 207.3
+}
