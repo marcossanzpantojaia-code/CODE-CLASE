@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Basalto · Estudio de arquitectura</title>
+    <meta name="description" content="Basalto, estudio de arquitectura: vivienda, cultura y trabajo proyectados desde la luz que tendrá cada edificio. Obra seleccionada, proceso y contacto." />
+    <link rel="preload" href="fuentes/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="estilo.css" />
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"ProfessionalService","name":"Basalto","description":"Estudio de arquitectura: vivienda, equipamientos culturales y oficinas.","address":{"@type":"PostalAddress","addressLocality":"Valencia","addressCountry":"ES"},"knowsAbout":["Arquitectura","Vivienda colectiva","Edificios culturales","Construcción en madera"]}
+    </script>
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <header class="cabecera">
+      <a class="marca" href="index.html" data-marca>Basalto</a>
+      <nav aria-label="Principal">
+        <a href="proyectos.html">Proyectos</a><a href="#proceso">Proceso</a><a href="estudio.html">Estudio</a><a href="estudio.html#contacto">Contacto</a>
+      </nav>
+      <a class="boton" href="estudio.html#contacto">Cuéntanos tu solar</a>
+    </header>
+
+    <main id="contenido">
+      <!-- Acto 1 · Trazar: la planta de la ciudad se levanta en maqueta desde el solar del proyecto (WebGL). -->
+      <section class="acto trazar" data-kp-section="hero" style="--largo: 260vh" aria-labelledby="t-heroe">
+        <div class="escenario" data-escena="ciudad">
+          <canvas aria-hidden="true"></canvas>
+          <img class="respaldo" src="recursos/plano.webp" alt="" width="1536" height="1024" hidden />
+          <div class="leyenda" data-de="0" data-a="0.36">
+            <p class="rotulo">Estudio de arquitectura · <span data-ciudad>Valencia</span></p>
+            <h1 class="titulo" id="t-heroe">Dibujamos con la <em>luz</em> que tendrá el edificio.</h1>
+            <p class="parrafo">Vivienda, cultura y trabajo proyectados desde la ciudad que ya existe: su trama, sus alturas y su sol.</p>
+            <div class="acciones"><a class="boton" href="proyectos.html">Ver proyectos</a><a class="boton claro" href="estudio.html#contacto">Cuéntanos tu solar</a></div>
+          </div>
+          <div class="leyenda" data-de="0.46" data-a="1.2">
+            <p class="rotulo">01 · Trazar</p>
+            <h2 class="titulo">Primero, la ciudad.</h2>
+            <p class="parrafo">Antes de la primera línea medimos el solar dentro de su manzana: qué sombra recibe y qué sombra dará.</p>
+          </div>
+          <div class="escala" aria-hidden="true"><i></i><span>0</span><span>50</span><span>100 m</span></div>
+          <p class="pista" aria-hidden="true">Desliza</p>
+        </div>
+      </section>
+
+      <!-- Acto 2 · Dibujar y levantar: plano → maqueta (regla que baja) → edificio (línea de obra que sube planta a planta). -->
+      <section class="acto obra" id="obra" data-kp-section="obra" style="--largo: 340vh" aria-labelledby="t-obra">
+        <div class="escenario" data-escena="obra">
+          <canvas aria-hidden="true"></canvas>
+          <div class="leyenda" data-de="0" data-a="0.42">
+            <p class="rotulo">02 · Dibujar</p>
+            <h2 class="titulo" id="t-obra">Se dibuja de arriba abajo.</h2>
+            <p class="parrafo">El plano baja como una regla paralela sobre el tablero y deja detrás la maqueta: la misma torre, la misma cámara.</p>
+          </div>
+          <div class="leyenda" data-de="0.44" data-a="0.9">
+            <p class="rotulo">03 · Levantar</p>
+            <h2 class="titulo">Se construye de abajo arriba.</h2>
+            <p class="parrafo">Planta a planta, la línea de obra sube y convierte la maqueta en edificio: quince plantas, terrazas plantadas y hormigón de encofrado de tablas.</p>
+          </div>
+          <div class="leyenda" data-de="0.92" data-a="1.2">
+            <p class="rotulo">Torre Mirador · <span data-ciudad>Valencia</span></p>
+            <h2 class="titulo">Quince plantas que miran al mar.</h2>
+            <a class="enlace" href="proyecto.html">Ver el proyecto</a>
+          </div>
+          <p class="sr-only">Secuencia: el plano de la Torre Mirador se convierte en su maqueta blanca y la maqueta, en el edificio construido al atardecer.</p>
+        </div>
+      </section>
+
+      <!-- Acto 3 · Habitar: galería de obras en profundidad, con la luz de cada proyecto. -->
+      <section class="acto habitar" id="habitar" data-kp-section="habitar" style="--largo: 360vh" aria-labelledby="t-habitar">
+        <div class="escenario" data-escena="galeria">
+          <div class="luces" aria-hidden="true">
+            <i style="background-image: url(recursos/museo-luz.webp)"></i>
+            <i style="background-image: url(recursos/casa-luz.webp)"></i>
+            <i style="background-image: url(recursos/oficinas-luz.webp)"></i>
+          </div>
+          <div class="profundidad">
+            <figure class="obra-g" data-lado="-1">
+              <img src="recursos/museo.webp" srcset="recursos/museo-900.webp 900w, recursos/museo.webp 1536w" sizes="(max-width: 760px) 84vw, 54vw" width="1536" height="1024" loading="lazy" decoding="async" alt="Museo de hormigón con un gran voladizo sobre una lámina de agua, al atardecer" />
+              <figcaption><b>Museo del Olivar</b><span>Baeza · Cultura · 2025</span></figcaption>
+            </figure>
+            <figure class="obra-g" data-lado="1">
+              <img src="recursos/casa.webp" srcset="recursos/casa-900.webp 900w, recursos/casa.webp 1536w" sizes="(max-width: 760px) 84vw, 54vw" width="1536" height="1024" loading="lazy" decoding="async" alt="Casa de piedra oscura y vidrio en voladizo sobre un acantilado, al anochecer" />
+              <figcaption><b>Casa Cantil</b><span>Menorca · Vivienda · 2024</span></figcaption>
+            </figure>
+            <figure class="obra-g" data-lado="-1">
+              <img src="recursos/oficinas.webp" srcset="recursos/oficinas-900.webp 900w, recursos/oficinas.webp 1536w" sizes="(max-width: 760px) 84vw, 54vw" width="1536" height="1024" loading="lazy" decoding="async" alt="Edificio de oficinas con estructura de madera vista tras grandes fachadas de vidrio" />
+              <figcaption><b>Oficinas Duela</b><span>Pamplona · Trabajo · 2026</span></figcaption>
+            </figure>
+          </div>
+          <div class="leyenda fija">
+            <p class="rotulo">04 · Habitar</p>
+            <h2 class="titulo" id="t-habitar">La luz de cada lugar.</h2>
+            <p class="parrafo">Tres obras, tres luces: la tarde sobre el agua, el anochecer en el acantilado y la madera al sol.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="seccion" id="proyectos" data-kp-section="proyectos" aria-labelledby="t-proyectos">
+        <div class="cabeza-seccion">
+          <p class="rotulo">Obra seleccionada</p>
+          <h2 class="titulo revelar" id="t-proyectos"><span class="linea"><span>Cuatro obras,</span></span><span class="linea"><span>una misma <em>luz</em>.</span></span></h2>
+        </div>
+        <ul class="rejilla-obras">
+          <li class="grande">
+            <a href="proyecto.html" class="tarjeta">
+              <img class="vt-mirador" src="recursos/torre.webp" srcset="recursos/torre-900.webp 900w, recursos/torre.webp 1536w" sizes="(max-width: 760px) 92vw, 64vw" width="1536" height="1024" loading="lazy" decoding="async" alt="Torre residencial de hormigón con terrazas plantadas al atardecer" />
+              <span class="pie-tarjeta"><b>Torre Mirador</b><span><span data-ciudad>Valencia</span> · Vivienda · 2026</span></span>
+            </a>
+          </li>
+          <li>
+            <a href="proyectos.html#museo" class="tarjeta">
+              <img src="recursos/museo-900.webp" width="900" height="600" loading="lazy" decoding="async" alt="Museo del Olivar: voladizo de hormigón sobre el agua" />
+              <span class="pie-tarjeta"><b>Museo del Olivar</b><span>Baeza · Cultura · 2025</span></span>
+            </a>
+          </li>
+          <li>
+            <a href="proyectos.html#casa" class="tarjeta">
+              <img src="recursos/casa-900.webp" width="900" height="600" loading="lazy" decoding="async" alt="Casa Cantil: piedra y vidrio sobre el acantilado" />
+              <span class="pie-tarjeta"><b>Casa Cantil</b><span>Menorca · Vivienda · 2024</span></span>
+            </a>
+          </li>
+          <li class="ancha">
+            <a href="proyectos.html#oficinas" class="tarjeta">
+              <img src="recursos/oficinas-900.webp" width="900" height="600" loading="lazy" decoding="async" alt="Oficinas Duela: estructura de madera tras el vidrio" />
+              <span class="pie-tarjeta"><b>Oficinas Duela</b><span>Pamplona · Trabajo · 2026</span></span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="seccion" id="proceso" data-kp-section="proceso" aria-labelledby="t-proceso">
+        <div class="cabeza-seccion">
+          <p class="rotulo">Proceso</p>
+          <h2 class="titulo revelar" id="t-proceso"><span class="linea"><span>De la manzana</span></span><span class="linea"><span>a la llave.</span></span></h2>
+        </div>
+        <ol class="pasos">
+          <li class="revelar"><span class="num">01</span><h3>Leer el solar</h3><p>Sol, vistas, ruido y vecinos. Una maqueta de la manzana y un estudio de sombras de todo el año.</p></li>
+          <li class="revelar"><span class="num">02</span><h3>Dibujar</h3><p>Plantas y secciones a mano y en modelo; cada decisión se comprueba con la luz real del solar.</p></li>
+          <li class="revelar"><span class="num">03</span><h3>Maquetar</h3><p>Maquetas blancas a escala 1:100 para entender el volumen antes que el detalle.</p></li>
+          <li class="revelar"><span class="num">04</span><h3>Levantar</h3><p>Dirección de obra planta a planta, con el mismo equipo que dibujó el primer trazo.</p></li>
+        </ol>
+      </section>
+
+      <section class="seccion estudio-banda" id="estudio" data-kp-section="estudio" aria-labelledby="t-estudio">
+        <div class="foto-estudio">
+          <img src="recursos/estudio.webp" srcset="recursos/estudio-900.webp 900w, recursos/estudio.webp 1536w" sizes="(max-width: 900px) 92vw, 58vw" width="1536" height="1024" loading="lazy" decoding="async" alt="Taller del estudio: mesa larga de roble con maquetas blancas, planos y muestras de materiales bajo un lucernario" />
+        </div>
+        <div>
+          <p class="rotulo">Estudio</p>
+          <h2 class="titulo revelar" id="t-estudio"><span class="linea"><span>Un taller</span></span><span class="linea"><span>bajo el <em>lucernario</em>.</span></span></h2>
+          <p class="parrafo">Trabajamos alrededor de una mesa de roble de nueve metros: maquetas, planos y muestras de material a la vista de todos, con la luz cenital que buscamos para cada proyecto.</p>
+          <a class="enlace" href="estudio.html">Conocer el estudio</a>
+        </div>
+      </section>
+
+      <section class="seccion contacto-banda" data-kp-section="contacto" aria-labelledby="t-contacto">
+        <p class="rotulo">Contacto</p>
+        <h2 class="titulo revelar" id="t-contacto"><span class="linea"><span>¿Tienes un solar?</span></span><span class="linea"><span>Empecemos por su <em>luz</em>.</span></span></h2>
+        <a class="boton" href="estudio.html#contacto">Cuéntanos tu solar</a>
+      </section>
+    </main>
+
+    <footer class="pie" data-kp-section="pie">
+      <span><span data-marca>Basalto</span> · Estudio de arquitectura · <span data-ciudad>Valencia</span></span>
+      <span>Estudio y proyectos ficticios de demostración. Imágenes generadas con IA para esta web.</span>
+      <a href="estudio.html#contacto">Contacto</a>
+    </footer>
+    <script src="ciudad.js"></script>
+    <script src="basalto.js"></script>
+  </body>
+</html>

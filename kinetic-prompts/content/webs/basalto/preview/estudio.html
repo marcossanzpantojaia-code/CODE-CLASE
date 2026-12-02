@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Estudio y contacto · Basalto</title>
+    <meta name="description" content="Basalto, estudio de arquitectura. Cómo trabajamos y cómo empezar un proyecto: cuéntanos tu solar." />
+    <link rel="preload" href="fuentes/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="estilo.css" />
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <header class="cabecera">
+      <a class="marca" href="index.html" data-marca>Basalto</a>
+      <nav aria-label="Principal">
+        <a href="proyectos.html">Proyectos</a><a href="index.html#proceso">Proceso</a><a href="estudio.html" aria-current="page">Estudio</a><a href="estudio.html#contacto">Contacto</a>
+      </nav>
+      <a class="boton" href="estudio.html#contacto">Cuéntanos tu solar</a>
+    </header>
+
+    <main id="contenido">
+      <section class="caso-heroe" data-kp-section="estudio-heroe" aria-labelledby="t-est">
+        <img src="recursos/estudio.webp" srcset="recursos/estudio-900.webp 900w, recursos/estudio.webp 1536w" sizes="100vw" width="1536" height="1024" alt="Taller del estudio con maquetas blancas, planos y muestras de material bajo un lucernario" />
+        <div class="leyenda-caso" style="background: rgba(233, 230, 225, 0.92); padding: 1.5rem 1.75rem 1.75rem">
+          <p class="rotulo">El estudio</p>
+          <h1 class="titulo" id="t-est">Un taller bajo el <em>lucernario</em>.</h1>
+        </div>
+      </section>
+
+      <section class="seccion" data-kp-section="principios" aria-labelledby="t-principios">
+        <div class="cabeza-seccion">
+          <p class="rotulo">Cómo trabajamos</p>
+          <h2 class="titulo revelar" id="t-principios"><span class="linea"><span>Tres reglas</span></span><span class="linea"><span>de la mesa larga.</span></span></h2>
+        </div>
+        <ul class="principios">
+          <li class="revelar"><h3>La luz primero.</h3><p>Ninguna planta se dibuja sin el estudio de sol del solar. La luz decide la forma; el estilo viene después.</p></li>
+          <li class="revelar"><h3>Maquetas, no renders.</h3><p>Las decisiones se toman delante de una maqueta blanca a escala, con el cliente en la mesa.</p></li>
+          <li class="revelar"><h3>El mismo equipo.</h3><p>Quien dibuja el primer trazo dirige la obra hasta la entrega de llaves.</p></li>
+        </ul>
+      </section>
+
+      <section class="seccion contacto-banda" id="contacto" data-kp-section="contacto" aria-labelledby="t-contacto">
+        <p class="rotulo">Contacto</p>
+        <h2 class="titulo" id="t-contacto">Cuéntanos tu solar.</h2>
+        <form class="formulario" id="form-contacto" novalidate>
+          <label>Nombre<input name="nombre" autocomplete="name" required /></label>
+          <label>Correo<input name="correo" type="email" autocomplete="email" required /></label>
+          <label>Tipo de proyecto
+            <select name="tipo" required>
+              <option value="">Elige una opción</option><option>Vivienda unifamiliar</option><option>Vivienda colectiva</option><option>Cultura o equipamiento</option><option>Oficinas</option><option>Rehabilitación</option>
+            </select>
+          </label>
+          <label>Dónde está el solar<input name="lugar" autocomplete="address-level2" required /></label>
+          <label class="ancho">Qué te gustaría construir<textarea name="mensaje" rows="5"></textarea></label>
+          <label class="ancho casilla"><input type="checkbox" name="consentimiento" required /><span>Acepto que Basalto use estos datos solo para responder a esta consulta.</span></label>
+          <div class="ancho"><button class="boton" type="submit">Enviar consulta</button></div>
+          <p class="aviso-form" id="aviso" role="status"></p>
+        </form>
+      </section>
+    </main>
+
+    <footer class="pie" data-kp-section="pie">
+      <span><span data-marca>Basalto</span> · Estudio de arquitectura · <span data-ciudad>Valencia</span></span>
+      <span>Estudio y proyectos ficticios de demostración. Imágenes generadas con IA para esta web.</span>
+      <a href="estudio.html#contacto">Contacto</a>
+    </footer>
+    <script src="basalto.js"></script>
+  </body>
+</html>

@@ -1,0 +1,55 @@
+{
+  "section": "webs",
+  "slug": "basalto",
+  "title": "Basalto · estudio de arquitectura",
+  "sector": "arquitectura-e-interiorismo",
+  "level": "cinematografica",
+  "pages": [
+    "index",
+    "proyectos",
+    "proyecto",
+    "estudio"
+  ],
+  "sections": [
+    "hero",
+    "obra",
+    "habitar",
+    "proyectos",
+    "proceso",
+    "estudio",
+    "contacto",
+    "pie"
+  ],
+  "animations": [
+    "scene-city-rise",
+    "scroll-depth-gallery",
+    "page-transition-card-expand",
+    "text-line-reveal",
+    "background-paper-grain"
+  ],
+  "tech": [
+    "WebGL 1",
+    "Canvas 2D",
+    "CSS 3D",
+    "View Transitions",
+    "Scroll nativo"
+  ],
+  "status": "IMPLEMENTADO",
+  "knowledgeRefs": [
+    "knowledge/ux/ART-001-direccion-de-arte-producto-heroe.md",
+    "knowledge/architecture/ARCH-001-receta-pagina-completa.md",
+    "knowledge/architecture/CASE-004-casos-verificables-animacion-prerenderizada.md",
+    "knowledge/frontend/AIIMG-001-integracion-de-imagenes-generadas-por-ia-en-escenas-2-5d.md",
+    "knowledge/animations/EDIT-001-edicion-de-transiciones-de-motion-design-a-la-web.md",
+    "knowledge/animations/MOT-002-movimiento-de-producto-cinematografico.md",
+    "knowledge/testing/TEST-003-contraste-sobre-fondos-compuestos.md"
+  ],
+  "params": [
+    { "id": "businessName", "label": "Nombre del estudio", "type": "text", "default": "Basalto" },
+    { "id": "city", "label": "Ciudad", "type": "text", "default": "Valencia" },
+    { "id": "palette", "label": "Paleta", "type": "palette", "default": ["#e9e6e1", "#1e1f21", "#b5532f"] },
+    { "id": "fonts", "label": "Tipografías", "type": "select", "options": ["Editorial (Instrument Serif e Inter Tight)"], "default": "Editorial (Instrument Serif e Inter Tight)" },
+    { "id": "language", "label": "Idioma", "type": "select", "options": ["es"], "default": "es" }
+  ],
+  "createdAt": "2026-12-02"
+}
