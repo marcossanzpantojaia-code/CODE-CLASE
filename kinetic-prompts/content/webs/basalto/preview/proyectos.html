@@ -7,15 +7,16 @@
     <meta name="description" content="Obra de Basalto: vivienda colectiva, un museo sobre el agua, una casa en el acantilado y oficinas de madera." />
     <link rel="preload" href="fuentes/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="estilo.css" />
+    <script src="configuracion.js"></script>
   </head>
   <body>
     <a class="saltar" href="#contenido">Saltar al contenido</a>
     <header class="cabecera">
       <a class="marca" href="index.html" data-marca>Basalto</a>
       <nav aria-label="Principal">
-        <a href="proyectos.html" aria-current="page">Proyectos</a><a href="index.html#proceso">Proceso</a><a href="estudio.html">Estudio</a><a href="estudio.html#contacto">Contacto</a>
+        <a href="proyectos.html" aria-current="page">Proyectos</a><a href="index.html#proceso" data-kp-enlace="proceso">Proceso</a><a href="estudio.html">Estudio</a><a href="estudio.html#contacto">Contacto</a>
       </nav>
-      <a class="boton" href="estudio.html#contacto">Cuéntanos tu solar</a>
+      <a class="boton" href="estudio.html#contacto" data-kp-texto="cta" data-max="24">Cuéntanos tu solar</a>
     </header>
 
     <main id="contenido">
@@ -80,6 +81,7 @@
       <span>Estudio y proyectos ficticios de demostración. Imágenes generadas con IA para esta web.</span>
       <a href="estudio.html#contacto">Contacto</a>
     </footer>
+    <script src="config.js"></script>
     <script src="basalto.js"></script>
   </body>
 </html>

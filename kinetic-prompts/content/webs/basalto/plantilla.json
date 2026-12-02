@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "slug": "basalto",
+  "nombre": "Basalto",
+  "resumen": "Estudio de arquitectura: la ciudad se levanta, el plano se convierte en maqueta y la maqueta en edificio, y las obras se recorren en profundidad.",
+  "sector": "Arquitectura e interiorismo",
+  "portada": "recursos/torre-900.webp",
+  "paginas": [
+    { "archivo": "index.html", "nombre": "Portada" },
+    { "archivo": "proyectos.html", "nombre": "Proyectos" },
+    { "archivo": "proyecto.html", "nombre": "Proyecto" },
+    { "archivo": "estudio.html", "nombre": "Estudio y contacto" }
+  ],
+  "marca": [
+    { "id": "nombre", "etiqueta": "Nombre del estudio", "defecto": "Basalto", "max": 18 },
+    { "id": "ciudad", "etiqueta": "Ciudad", "defecto": "Valencia", "max": 20 }
+  ],
+  "textos": [
+    { "id": "heroe-titulo", "etiqueta": "Titular de portada", "defecto": "Dibujamos con la *luz* que tendrá el edificio.", "max": 64, "cursiva": true },
+    { "id": "heroe-texto", "etiqueta": "Texto de portada", "defecto": "Vivienda, cultura y trabajo proyectados desde la ciudad que ya existe: su trama, sus alturas y su sol.", "max": 170 },
+    { "id": "cta", "etiqueta": "Botón principal", "defecto": "Cuéntanos tu solar", "max": 24 },
+    { "id": "obra-titulo", "etiqueta": "Titular del proyecto destacado", "defecto": "Quince plantas que miran al mar.", "max": 44 },
+    { "id": "estudio-titulo", "etiqueta": "Titular del estudio", "defecto": "Un taller bajo el *lucernario*.", "max": 44, "cursiva": true },
+    { "id": "estudio-texto", "etiqueta": "Texto del estudio", "defecto": "Trabajamos alrededor de una mesa de roble de nueve metros: maquetas, planos y muestras de material a la vista de todos, con la luz cenital que buscamos para cada proyecto.", "max": 280 },
+    { "id": "contacto-titulo", "etiqueta": "Titular de contacto", "defecto": "¿Tienes un solar? Empecemos por su *luz*.", "max": 60, "cursiva": true }
+  ],
+  "tipografias": [
+    {
+      "id": "editorial",
+      "nombre": "Editorial",
+      "descripcion": "Serif estrecha con cursiva de carácter y una grotesca compacta.",
+      "escala": 1,
+      "cursiva": true,
+      "titulos": { "familia": "Instrument Serif", "reserva": "serif", "archivos": [{ "src": "fuentes/instrument-serif-latin-400-normal.woff2", "peso": 400, "estilo": "normal" }, { "src": "fuentes/instrument-serif-latin-400-italic.woff2", "peso": 400, "estilo": "italic" }] },
+      "texto": { "familia": "Inter Tight", "reserva": "sans-serif", "archivos": [{ "src": "fuentes/inter-tight-latin-400-normal.woff2", "peso": 400, "estilo": "normal" }, { "src": "fuentes/inter-tight-latin-500-normal.woff2", "peso": 500, "estilo": "normal" }] }
+    },
+    {
+      "id": "clasica",
+      "nombre": "Clásica",
+      "descripcion": "Garamond de libro para los titulares y una sans geométrica suave.",
+      "escala": 0.84,
+      "cursiva": true,
+      "titulos": { "familia": "EB Garamond", "reserva": "serif", "archivos": [{ "src": "fuentes/eb-garamond-latin-400-normal.woff2", "peso": 400, "estilo": "normal" }, { "src": "fuentes/eb-garamond-latin-400-italic.woff2", "peso": 400, "estilo": "italic" }] },
+      "texto": { "familia": "Manrope", "reserva": "sans-serif", "archivos": [{ "src": "fuentes/manrope-latin-400-normal.woff2", "peso": 400, "estilo": "normal" }, { "src": "fuentes/manrope-latin-600-normal.woff2", "peso": 600, "estilo": "normal" }] }
+    },
+    {
+      "id": "tecnica",
+      "nombre": "Técnica",
+      "descripcion": "Display ancha y ligera, de rótulo de plano, con texto geométrico.",
+      "escala": 0.6,
+      "cursiva": false,
+      "titulos": { "familia": "Unbounded", "reserva": "sans-serif", "archivos": [{ "src": "fuentes/unbounded-latin-300-normal.woff2", "peso": 300, "estilo": "normal" }] },
+      "texto": { "familia": "Manrope", "reserva": "sans-serif", "archivos": [{ "src": "fuentes/manrope-latin-400-normal.woff2", "peso": 400, "estilo": "normal" }, { "src": "fuentes/manrope-latin-600-normal.woff2", "peso": 600, "estilo": "normal" }] }
+    }
+  ],
+  "paletas": [
+    { "id": "hormigon", "nombre": "Hormigón", "colores": { "fondo": "#e9e6e1", "texto": "#1e1f21", "acento": "#b5532f" } },
+    { "id": "arena", "nombre": "Arena", "colores": { "fondo": "#f1ebe2", "texto": "#2b2520", "acento": "#97532a" } },
+    { "id": "oliva", "nombre": "Oliva", "colores": { "fondo": "#e6e5dc", "texto": "#22251f", "acento": "#56632f" } },
+    { "id": "marino", "nombre": "Marino", "colores": { "fondo": "#e7e8ea", "texto": "#18202c", "acento": "#2c5a91" } },
+    { "id": "pizarra", "nombre": "Pizarra (oscura)", "colores": { "fondo": "#1b1d20", "texto": "#ece8e1", "acento": "#e08a63" } }
+  ],
+  "colorPropio": true,
+  "fondos": [
+    { "id": "grano", "nombre": "Papel con grano" },
+    { "id": "reticula", "nombre": "Retícula de plano" },
+    { "id": "liso", "nombre": "Liso" }
+  ],
+  "transiciones": [
+    {
+      "id": "obra",
+      "etiqueta": "Del plano a la obra",
+      "opciones": [
+        { "id": "regla-y-obra", "nombre": "Regla y línea de obra", "descripcion": "Una regla baja y convierte el plano en maqueta; la línea de obra sube planta a planta." },
+        { "id": "solo-obra", "nombre": "Solo la línea de obra", "descripcion": "Empieza en la maqueta y la obra sube planta a planta." },
+        { "id": "fundido", "nombre": "Fundidos", "descripcion": "Plano, maqueta y edificio se funden uno en otro, sin líneas." }
+      ]
+    },
+    {
+      "id": "galeria",
+      "etiqueta": "Galería de obras",
+      "opciones": [
+        { "id": "profundidad", "nombre": "En profundidad", "descripcion": "La cámara avanza entre las obras, con la luz de cada una." },
+        { "id": "rejilla", "nombre": "Rejilla", "descripcion": "Las obras en una rejilla, sin movimiento." }
+      ]
+    },
+    {
+      "id": "paginas",
+      "etiqueta": "Entre páginas",
+      "opciones": [
+        { "id": "sube", "nombre": "Sube como la obra", "descripcion": "La página nueva sube desde abajo." },
+        { "id": "fundido", "nombre": "Fundido", "descripcion": "Una página se funde en la otra." },
+        { "id": "ninguna", "nombre": "Sin transición", "descripcion": "Cambio directo." }
+      ]
+    }
+  ],
+  "secciones": [
+    { "id": "habitar", "nombre": "Galería de noche", "defecto": true },
+    { "id": "proceso", "nombre": "Proceso", "defecto": true },
+    { "id": "estudio", "nombre": "Estudio", "defecto": true }
+  ],
+  "exportar": {
+    "excluir": ["CREDITS.md"],
+    "fuentesComunes": ["fuentes/OFL-instrument-serif.txt", "fuentes/OFL-inter-tight.txt", "fuentes/OFL-eb-garamond.txt", "fuentes/OFL-manrope.txt", "fuentes/OFL-unbounded.txt"]
+  }
+}

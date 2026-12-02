@@ -7,6 +7,7 @@
     <meta name="description" content="Basalto, estudio de arquitectura: vivienda, cultura y trabajo proyectados desde la luz que tendrá cada edificio. Obra seleccionada, proceso y contacto." />
     <link rel="preload" href="fuentes/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="estilo.css" />
+    <script src="configuracion.js"></script>
     <script type="application/ld+json">
       {"@context":"https://schema.org","@type":"ProfessionalService","name":"Basalto","description":"Estudio de arquitectura: vivienda, equipamientos culturales y oficinas.","address":{"@type":"PostalAddress","addressLocality":"Valencia","addressCountry":"ES"},"knowsAbout":["Arquitectura","Vivienda colectiva","Edificios culturales","Construcción en madera"]}
     </script>
@@ -16,9 +17,9 @@
     <header class="cabecera">
       <a class="marca" href="index.html" data-marca>Basalto</a>
       <nav aria-label="Principal">
-        <a href="proyectos.html">Proyectos</a><a href="#proceso">Proceso</a><a href="estudio.html">Estudio</a><a href="estudio.html#contacto">Contacto</a>
+        <a href="proyectos.html">Proyectos</a><a href="#proceso" data-kp-enlace="proceso">Proceso</a><a href="estudio.html">Estudio</a><a href="estudio.html#contacto">Contacto</a>
       </nav>
-      <a class="boton" href="estudio.html#contacto">Cuéntanos tu solar</a>
+      <a class="boton" href="estudio.html#contacto" data-kp-texto="cta" data-max="24">Cuéntanos tu solar</a>
     </header>
 
     <main id="contenido">
@@ -29,9 +30,9 @@
           <img class="respaldo" src="recursos/plano.webp" alt="" width="1536" height="1024" hidden />
           <div class="leyenda" data-de="0" data-a="0.36">
             <p class="rotulo">Estudio de arquitectura · <span data-ciudad>Valencia</span></p>
-            <h1 class="titulo" id="t-heroe">Dibujamos con la <em>luz</em> que tendrá el edificio.</h1>
-            <p class="parrafo">Vivienda, cultura y trabajo proyectados desde la ciudad que ya existe: su trama, sus alturas y su sol.</p>
-            <div class="acciones"><a class="boton" href="proyectos.html">Ver proyectos</a><a class="boton claro" href="estudio.html#contacto">Cuéntanos tu solar</a></div>
+            <h1 class="titulo" id="t-heroe" data-kp-texto="heroe-titulo" data-max="64">Dibujamos con la <em>luz</em> que tendrá el edificio.</h1>
+            <p class="parrafo" data-kp-texto="heroe-texto" data-max="170">Vivienda, cultura y trabajo proyectados desde la ciudad que ya existe: su trama, sus alturas y su sol.</p>
+            <div class="acciones"><a class="boton" href="proyectos.html">Ver proyectos</a><a class="boton claro" href="estudio.html#contacto" data-kp-texto="cta" data-max="24">Cuéntanos tu solar</a></div>
           </div>
           <div class="leyenda" data-de="0.46" data-a="1.2">
             <p class="rotulo">01 · Trazar</p>
@@ -59,7 +60,7 @@
           </div>
           <div class="leyenda" data-de="0.92" data-a="1.2">
             <p class="rotulo">Torre Mirador · <span data-ciudad>Valencia</span></p>
-            <h2 class="titulo">Quince plantas que miran al mar.</h2>
+            <h2 class="titulo" data-kp-texto="obra-titulo" data-max="44">Quince plantas que miran al mar.</h2>
             <a class="enlace" href="proyecto.html">Ver el proyecto</a>
           </div>
           <p class="sr-only">Secuencia: el plano de la Torre Mirador se convierte en su maqueta blanca y la maqueta, en el edificio construido al atardecer.</p>
@@ -67,7 +68,7 @@
       </section>
 
       <!-- Acto 3 · Habitar: galería de obras en profundidad, con la luz de cada proyecto. -->
-      <section class="acto habitar" id="habitar" data-kp-section="habitar" style="--largo: 360vh" aria-labelledby="t-habitar">
+      <section class="acto habitar" id="habitar" data-kp-opcional="habitar" data-kp-section="habitar" style="--largo: 360vh" aria-labelledby="t-habitar">
         <div class="escenario" data-escena="galeria">
           <div class="luces" aria-hidden="true">
             <i style="background-image: url(recursos/museo-luz.webp)"></i>
@@ -129,7 +130,7 @@
         </ul>
       </section>
 
-      <section class="seccion" id="proceso" data-kp-section="proceso" aria-labelledby="t-proceso">
+      <section class="seccion" id="proceso" data-kp-opcional="proceso" data-kp-section="proceso" aria-labelledby="t-proceso">
         <div class="cabeza-seccion">
           <p class="rotulo">Proceso</p>
           <h2 class="titulo revelar" id="t-proceso"><span class="linea"><span>De la manzana</span></span><span class="linea"><span>a la llave.</span></span></h2>
@@ -142,22 +143,22 @@
         </ol>
       </section>
 
-      <section class="seccion estudio-banda" id="estudio" data-kp-section="estudio" aria-labelledby="t-estudio">
+      <section class="seccion estudio-banda" id="estudio" data-kp-opcional="estudio" data-kp-section="estudio" aria-labelledby="t-estudio">
         <div class="foto-estudio">
           <img src="recursos/estudio.webp" srcset="recursos/estudio-900.webp 900w, recursos/estudio.webp 1536w" sizes="(max-width: 900px) 92vw, 58vw" width="1536" height="1024" loading="lazy" decoding="async" alt="Taller del estudio: mesa larga de roble con maquetas blancas, planos y muestras de materiales bajo un lucernario" />
         </div>
         <div>
           <p class="rotulo">Estudio</p>
-          <h2 class="titulo revelar" id="t-estudio"><span class="linea"><span>Un taller</span></span><span class="linea"><span>bajo el <em>lucernario</em>.</span></span></h2>
-          <p class="parrafo">Trabajamos alrededor de una mesa de roble de nueve metros: maquetas, planos y muestras de material a la vista de todos, con la luz cenital que buscamos para cada proyecto.</p>
+          <h2 class="titulo revelar" id="t-estudio" data-kp-texto="estudio-titulo" data-max="44"><span class="linea"><span>Un taller</span></span><span class="linea"><span>bajo el <em>lucernario</em>.</span></span></h2>
+          <p class="parrafo" data-kp-texto="estudio-texto" data-max="280">Trabajamos alrededor de una mesa de roble de nueve metros: maquetas, planos y muestras de material a la vista de todos, con la luz cenital que buscamos para cada proyecto.</p>
           <a class="enlace" href="estudio.html">Conocer el estudio</a>
         </div>
       </section>
 
       <section class="seccion contacto-banda" data-kp-section="contacto" aria-labelledby="t-contacto">
         <p class="rotulo">Contacto</p>
-        <h2 class="titulo revelar" id="t-contacto"><span class="linea"><span>¿Tienes un solar?</span></span><span class="linea"><span>Empecemos por su <em>luz</em>.</span></span></h2>
-        <a class="boton" href="estudio.html#contacto">Cuéntanos tu solar</a>
+        <h2 class="titulo revelar" id="t-contacto" data-kp-texto="contacto-titulo" data-max="60"><span class="linea"><span>¿Tienes un solar?</span></span><span class="linea"><span>Empecemos por su <em>luz</em>.</span></span></h2>
+        <a class="boton" href="estudio.html#contacto" data-kp-texto="cta" data-max="24">Cuéntanos tu solar</a>
       </section>
     </main>
 
@@ -166,6 +167,7 @@
       <span>Estudio y proyectos ficticios de demostración. Imágenes generadas con IA para esta web.</span>
       <a href="estudio.html#contacto">Contacto</a>
     </footer>
+    <script src="config.js"></script>
     <script src="ciudad.js"></script>
     <script src="basalto.js"></script>
   </body>
