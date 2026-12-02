@@ -1,0 +1,94 @@
+{
+  "section": "animaciones",
+  "slug": "scene-city-rise",
+  "title": "La ciudad se levanta",
+  "summary": "Un plano de situación sobre papel se convierte en maqueta: los edificios se levantan con una ola que nace del solar del proyecto mientras la cámara baja de la vista en planta a la aérea; después la ciudad se retira y el proyecto es lo último en irse.",
+  "category": "3d-webgl",
+  "tech": [
+    "WebGL",
+    "GLSL",
+    "Procedural"
+  ],
+  "difficulty": 3,
+  "performance": "ligero",
+  "status": "VALIDADO",
+  "knowledgeRefs": [
+    "knowledge/threejs/CAM-003-camara-virtual-cinematografica.md",
+    "knowledge/animations/MOT-002-movimiento-de-producto-cinematografico.md",
+    "knowledge/animations/EDIT-001-edicion-de-transiciones-de-motion-design-a-la-web.md",
+    "knowledge/threejs/INST-001-instancedmesh.md",
+    "knowledge/threejs/LIGHT-001-sombras-e-iluminacion-threejs.md",
+    "knowledge/threejs/TJ-001-dispose-recursos-gpu.md",
+    "knowledge/transitions/TRN-001-matriz-transformaciones-de-producto.md"
+  ],
+  "usedIn": [],
+  "brandParam": "color",
+  "nameParam": "name",
+  "tips": [
+    "El solar del proyecto (en el color de marca) se levanta primero y se retira el último: la ciudad responde a él.",
+    "La planta del principio es el mismo modelo con altura cero: el paso de dibujo a volumen no tiene corte.",
+    "Las sombras usan el búfer de plantilla: donde se cruzan dos sombras no se oscurece el doble."
+  ],
+  "params": [
+    {
+      "id": "base",
+      "label": "Papel (fondo y suelo)",
+      "type": "color",
+      "default": "#e9e6e1"
+    },
+    {
+      "id": "color",
+      "label": "Color del proyecto",
+      "type": "color",
+      "default": "#b5532f"
+    },
+    {
+      "id": "ink",
+      "label": "Color del trazo",
+      "type": "color",
+      "default": "#1e1f21"
+    },
+    {
+      "id": "duration",
+      "label": "Duración del ciclo",
+      "type": "range",
+      "min": 14,
+      "max": 40,
+      "step": 1,
+      "default": 24,
+      "unit": "s"
+    },
+    {
+      "id": "blocks",
+      "label": "Tamaño de la ciudad",
+      "type": "range",
+      "min": 5,
+      "max": 9,
+      "step": 2,
+      "default": 7,
+      "unit": "manzanas"
+    },
+    {
+      "id": "height",
+      "label": "Altura de la ciudad",
+      "type": "range",
+      "min": 0.6,
+      "max": 1.6,
+      "step": 0.1,
+      "default": 1,
+      "unit": "×"
+    },
+    {
+      "id": "name",
+      "label": "Titular de ejemplo",
+      "type": "text",
+      "default": "Dibujamos con la luz que tendrá el edificio."
+    }
+  ],
+  "createdAt": "2026-12-02",
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  }
+}
