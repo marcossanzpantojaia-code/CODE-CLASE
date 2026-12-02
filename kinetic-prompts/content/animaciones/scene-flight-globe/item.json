@@ -1,0 +1,94 @@
+{
+  "section": "animaciones",
+  "slug": "scene-flight-globe",
+  "title": "Vuelta al mundo en avión",
+  "summary": "Un globo de puntos con las costas reales: un avión despega de Madrid y recorre el mundo por arcos de círculo máximo, con su sombra sobre la Tierra, la cámara siguiéndolo con retraso y las luces de cada ciudad encendiéndose al llegar.",
+  "category": "3d-webgl",
+  "tech": [
+    "WebGL",
+    "GLSL",
+    "Natural Earth"
+  ],
+  "difficulty": 3,
+  "performance": "medio",
+  "status": "VALIDADO",
+  "knowledgeRefs": [
+    "knowledge/threejs/CAM-003-camara-virtual-cinematografica.md",
+    "knowledge/animations/MOT-002-movimiento-de-producto-cinematografico.md",
+    "knowledge/animations/EDIT-001-edicion-de-transiciones-de-motion-design-a-la-web.md",
+    "knowledge/threejs/INST-001-instancedmesh.md",
+    "knowledge/threejs/TJ-001-dispose-recursos-gpu.md",
+    "knowledge/fondos/FONDO-003-olas-de-luz-shader-webgl.md",
+    "knowledge/frontend/ASSET-001-origen-licencias-y-mascaras-de-recursos-visuales.md"
+  ],
+  "usedIn": [],
+  "brandParam": "color",
+  "nameParam": "name",
+  "tips": [
+    "Pon las ciudades reales de tu negocio: cada escala es un tramo del ciclo y la ruta se dibuja por el arco más corto.",
+    "El viaje anterior se desvanece cuando empieza el siguiente: el bucle cierra sin saltos.",
+    "Los nombres de las ciudades son texto HTML real, no dibujos en el lienzo."
+  ],
+  "params": [
+    {
+      "id": "base",
+      "label": "Fondo (océano y cielo)",
+      "type": "color",
+      "default": "#0e1b2c"
+    },
+    {
+      "id": "color",
+      "label": "Color de las rutas",
+      "type": "color",
+      "default": "#c8a96a"
+    },
+    {
+      "id": "land",
+      "label": "Color de la tierra",
+      "type": "color",
+      "default": "#e8e2d4"
+    },
+    {
+      "id": "duration",
+      "label": "Duración del viaje",
+      "type": "range",
+      "min": 20,
+      "max": 60,
+      "step": 2,
+      "default": 30,
+      "unit": "s"
+    },
+    {
+      "id": "route",
+      "label": "Ruta",
+      "type": "select",
+      "default": "Vuelta al mundo",
+      "options": [
+        "Vuelta al mundo",
+        "Atlántico"
+      ]
+    },
+    {
+      "id": "tilt",
+      "label": "Altura de la cámara",
+      "type": "range",
+      "min": 0,
+      "max": 35,
+      "step": 1,
+      "default": 16,
+      "unit": "grados"
+    },
+    {
+      "id": "name",
+      "label": "Titular de ejemplo",
+      "type": "text",
+      "default": "El mundo, a una noche de distancia."
+    }
+  ],
+  "createdAt": "2026-12-02",
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  }
+}
