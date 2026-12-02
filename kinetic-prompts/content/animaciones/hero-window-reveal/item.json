@@ -1,0 +1,86 @@
+{
+  "section": "animaciones",
+  "slug": "hero-window-reveal",
+  "title": "Ventanilla que se abre",
+  "summary": "Una ventanilla de avión en la pared de la cabina: la persiana baja y vuelve a subir con un amago, y la cámara atraviesa la ventanilla hacia el paisaje, que se asienta con un contrazoom.",
+  "category": "heros",
+  "tech": [
+    "Canvas 2D",
+    "Cámara",
+    "Máscara"
+  ],
+  "difficulty": 2,
+  "performance": "ligero",
+  "status": "VALIDADO",
+  "knowledgeRefs": [
+    "knowledge/animations/EDIT-001-edicion-de-transiciones-de-motion-design-a-la-web.md",
+    "knowledge/animations/MOT-002-movimiento-de-producto-cinematografico.md",
+    "knowledge/threejs/CAM-003-camara-virtual-cinematografica.md",
+    "knowledge/frontend/ASSET-001-origen-licencias-y-mascaras-de-recursos-visuales.md",
+    "knowledge/testing/TEST-003-contraste-sobre-fondos-compuestos.md"
+  ],
+  "usedIn": [],
+  "brandParam": "color",
+  "nameParam": "name",
+  "tips": [
+    "La foto del exterior debe tener el horizonte bajo y un cielo tranquilo: es lo primero que se ve por la ventanilla.",
+    "El zoom es exponencial: atravesar la ventanilla se percibe a velocidad constante, sin frenarse al final.",
+    "El texto es HTML; cuando se ve el paisaje, un velo del color de la pared mantiene el contraste."
+  ],
+  "params": [
+    {
+      "id": "base",
+      "label": "Color de la pared",
+      "type": "color",
+      "default": "#efe9df"
+    },
+    {
+      "id": "color",
+      "label": "Color del marco",
+      "type": "color",
+      "default": "#c8a96a"
+    },
+    {
+      "id": "duration",
+      "label": "Duración del ciclo",
+      "type": "range",
+      "min": 8,
+      "max": 20,
+      "step": 1,
+      "default": 12,
+      "unit": "s"
+    },
+    {
+      "id": "photo",
+      "label": "Paisaje de ejemplo",
+      "type": "select",
+      "default": "Montaña",
+      "options": [
+        "Montaña",
+        "Playa"
+      ]
+    },
+    {
+      "id": "depth",
+      "label": "Profundidad del paso",
+      "type": "range",
+      "min": 6,
+      "max": 14,
+      "step": 1,
+      "default": 10,
+      "unit": "×"
+    },
+    {
+      "id": "name",
+      "label": "Titular de ejemplo",
+      "type": "text",
+      "default": "Mira el mundo de otra manera."
+    }
+  ],
+  "createdAt": "2026-12-02",
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  }
+}
