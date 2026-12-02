@@ -375,20 +375,36 @@ try {
     const seconds = config.video.seconds.toFixed(2);
     const common = ["-y", "-loglevel", "error", "-ss", start, "-t", seconds, "-i", raw, "-an", "-r", "30"];
     // Si un vídeo pasa del límite, se baja la calidad en pasos pequeños (CRF +3) hasta entrar (kp-validar).
-    const encode = (file, args, crfs) => {
+    // Si ni con el último paso entra (mucho detalle en movimiento: miles de puntos o partículas), se codifica a
+    // dos pasadas con la tasa justa para el límite: a igual peso da más calidad que seguir subiendo el CRF.
+    const encode = (file, args, crfs, twoPass) => {
+      const out = join(mediaDir, file);
       for (const crf of crfs) {
-        execFileSync("ffmpeg", [...common, ...args(String(crf)), join(mediaDir, file)]);
-        if (statSync(join(mediaDir, file)).size < LIMITS.video) return crf;
+        execFileSync("ffmpeg", [...common, ...args(String(crf)), out]);
+        if (statSync(out).size < LIMITS.video) return `CRF ${crf}`;
       }
-      return crfs.at(-1);
+      const kbps = Math.floor((LIMITS.video * 8 * 0.9) / 1000 / config.video.seconds);
+      const log = join(capturesDir, "video", `dos-pasadas-${file}`);
+      execFileSync("ffmpeg", [
+        ...common,
+        ...twoPass(`${kbps}k`),
+        "-pass",
+        "1",
+        "-passlogfile",
+        log,
+        "-f",
+        "null",
+        "/dev/null",
+      ]);
+      execFileSync("ffmpeg", [...common, ...twoPass(`${kbps}k`), "-pass", "2", "-passlogfile", log, out]);
+      return `dos pasadas a ${kbps} kb/s`;
     };
     config.crf = {
       webm: encode(
         "loop.webm",
         (crf) => ["-c:v", "libvpx-vp9", "-b:v", "0", "-crf", crf, "-row-mt", "1", "-pix_fmt", "yuv420p"],
-        // 47 y 50 solo se alcanzan con mucho detalle en movimiento (miles de partículas sobre una foto),
-        // donde VP9 comprime peor que H.264; las piezas que ya entraban no cambian.
-        [38, 41, 44, 47, 50],
+        [38, 41, 44],
+        (rate) => ["-c:v", "libvpx-vp9", "-b:v", rate, "-row-mt", "1", "-pix_fmt", "yuv420p"],
       ),
       mp4: encode(
         "loop.mp4",
@@ -405,6 +421,18 @@ try {
           "+faststart",
         ],
         [27, 30, 33],
+        (rate) => [
+          "-c:v",
+          "libx264",
+          "-b:v",
+          rate,
+          "-preset",
+          "slow",
+          "-pix_fmt",
+          "yuv420p",
+          "-movflags",
+          "+faststart",
+        ],
       ),
     };
 
@@ -465,7 +493,7 @@ const report = [
   `Pesos: ${Object.entries(config.weights ?? {})
     .map(([k, v]) => `${k} ${v}`)
     .join(" · ")}`,
-  config.crf ? `Calidad de compresión: CRF ${config.crf.webm} (WebM) y ${config.crf.mp4} (MP4).` : "",
+  config.crf ? `Calidad de compresión: ${config.crf.webm} (WebM) y ${config.crf.mp4} (MP4).` : "",
   config.posterQuality && config.posterQuality < 80
     ? `Póster en WebP con calidad ${config.posterQuality}.`
     : "",
