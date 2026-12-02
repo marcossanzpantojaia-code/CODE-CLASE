@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Reserva una prueba · Corvo Strada</title>
+    <meta name="description" content="Reserva una prueba de conducción del Corvo Strada: te llamamos para confirmar el día." />
+    <link rel="preload" href="fuentes/unbounded-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="recursos/coche-34-negro.webp" as="image" />
+    <link rel="stylesheet" href="estilo.css" />
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"Product","name":"Corvo Strada","brand":{"@type":"Brand","name":"Corvo"},"category":"Automóvil eléctrico","description":"Gran turismo eléctrico de dos puertas.","offers":{"@type":"Offer","priceCurrency":"EUR","price":"98400","availability":"https://schema.org/PreOrder"}}
+    </script>
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <header class="cabecera">
+      <a class="marca" href="index.html" data-marca>Corvo</a>
+      <nav aria-label="Principal">
+        <a href="index.html#diseno">Diseño</a><a href="index.html#aire">Aire</a><a href="index.html#carretera">Carretera</a><a href="configura.html">Configura</a>
+      </nav>
+      <a class="boton" href="reserva.html">Reservar prueba</a>
+    </header>
+
+    <main id="contenido">
+      <section class="seccion" style="border-top: 0; padding-top: 8rem" data-kp-section="reserva" aria-labelledby="t-reserva">
+        <p class="rotulo">Prueba de conducción</p>
+        <h1 class="titulo" id="t-reserva">Una hora al volante en <span data-ciudad>Madrid</span>.</h1>
+        <p class="parrafo">Te llamamos para confirmar el día. Sin compromiso.</p>
+        <form class="formulario" id="form-reserva" novalidate>
+          <label>Nombre<input name="nombre" autocomplete="name" required /></label>
+          <label>Teléfono<input name="telefono" type="tel" autocomplete="tel" required /></label>
+          <label class="ancho">Correo electrónico<input name="email" type="email" autocomplete="email" required /></label>
+          <label>Versión<select name="version"><option>Strada GT</option><option>Strada R</option></select></label>
+          <label>Día preferido<input name="dia" type="date" required /></label>
+          <label class="ancho casilla"><input type="checkbox" name="acepto" required /><span>Acepto que <span data-marca>Corvo</span> me contacte para esta prueba.</span></label>
+          <p class="aviso-form" id="aviso" role="status" aria-live="polite"></p>
+          <div class="ancho"><button class="boton" type="submit">Reservar prueba</button></div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="pie" data-kp-section="pie">
+      <span><span data-marca>Corvo</span> · Gran turismo eléctrico · <span data-ciudad>Madrid</span></span>
+      <span>Marca ficticia de demostración. Imágenes generadas con IA para esta web.</span>
+      <a href="reserva.html">Contacto</a>
+    </footer>
+    <script src="corvo.js"></script>
+  </body>
+</html>

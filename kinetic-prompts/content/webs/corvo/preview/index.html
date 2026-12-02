@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Corvo Strada · Gran turismo eléctrico</title>
+    <meta name="description" content="Corvo Strada, gran turismo eléctrico: 720 km de autonomía, 0 a 100 en 3,4 s y un interior que viaja contigo. Configúralo y reserva una prueba." />
+    <link rel="preload" href="fuentes/unbounded-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="recursos/coche-34-negro.webp" as="image" />
+    <link rel="stylesheet" href="estilo.css" />
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"Product","name":"Corvo Strada","brand":{"@type":"Brand","name":"Corvo"},"category":"Automóvil eléctrico","description":"Gran turismo eléctrico de dos puertas.","offers":{"@type":"Offer","priceCurrency":"EUR","price":"98400","availability":"https://schema.org/PreOrder"}}
+    </script>
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <header class="cabecera">
+      <a class="marca" href="index.html" data-marca>Corvo</a>
+      <nav aria-label="Principal">
+        <a href="#diseno">Diseño</a><a href="#aire">Aire</a><a href="#carretera">Carretera</a><a href="configura.html">Configura</a>
+      </nav>
+      <a class="boton" href="reserva.html">Reservar prueba</a>
+    </header>
+
+    <main id="contenido">
+      <!-- Acto 1 · Revelar: barra de luz de estudio que recorre la carrocería con el scroll. -->
+      <section class="acto heroe" data-kp-section="hero" style="--largo: 200vh" aria-labelledby="t-heroe">
+        <div class="escenario" data-escena="barrido">
+          <p class="nombre" aria-hidden="true" data-marca>Strada</p>
+          <canvas aria-hidden="true"></canvas>
+          <div class="texto-acto">
+            <p class="rotulo">Gran turismo eléctrico</p>
+            <h1 class="titulo" id="t-heroe">El silencio también corre.</h1>
+            <div class="acciones"><a class="boton" href="configura.html">Configurar</a><a class="boton claro" href="reserva.html">Reservar prueba</a></div>
+          </div>
+          <p class="pista" aria-hidden="true">Desliza</p>
+        </div>
+      </section>
+
+      <!-- Acto 2 · Dibujar: del plano a la carrocería con una costura de luz. -->
+      <section class="acto" id="diseno" data-kp-section="diseno" style="--largo: 220vh" aria-labelledby="t-diseno">
+        <div class="escenario" data-escena="costura">
+          <canvas aria-hidden="true"></canvas>
+          <div class="texto-acto" style="top: clamp(5rem, 14vh, 8rem); bottom: auto">
+            <p class="rotulo">Diseño</p>
+            <h2 class="titulo" id="t-diseno">Dibujado en una sola línea.</h2>
+            <p class="parrafo">Del primer trazo a la chapa, <strong>la misma línea</strong>: un capó largo que cae hacia una cola que corta el aire.</p>
+          </div>
+          <div class="etiquetas" aria-hidden="true"><span class="chip" data-lado="b">Carrocería</span><span class="chip" data-lado="a">Plano</span></div>
+        </div>
+      </section>
+
+      <!-- Acto 3 · Cortar el aire: líneas de flujo alrededor de la silueta real. -->
+      <section class="acto" id="aire" data-kp-section="aire" style="--largo: 220vh" aria-labelledby="t-aire">
+        <div class="escenario" data-escena="tunel">
+          <canvas aria-hidden="true"></canvas>
+          <div class="texto-acto" style="top: clamp(5rem, 14vh, 8rem); bottom: auto">
+            <p class="rotulo">Aerodinámica</p>
+            <h2 class="titulo" id="t-aire">Corta el aire sin hacer ruido.</h2>
+            <p class="parrafo">El túnel de viento dibujó su silueta: el flujo se pega al techo y se suelta limpio en la cola.</p>
+          </div>
+          <div class="cifras-aire"><p><b>0,21</b><span>Coeficiente Cx</span></p><p><b>720 km</b><span>Autonomía WLTP</span></p></div>
+        </div>
+      </section>
+
+      <!-- Capítulo · Recorrer: la carretera con estela de velocidad. -->
+      <section class="acto capitulo" id="carretera" data-kp-section="carretera" style="--largo: 180vh" aria-labelledby="t-carretera">
+        <div class="escenario" data-escena="carretera">
+          <div class="foto" style="background-image: url(recursos/carretera.webp)" role="img" aria-label="El Corvo Strada negro en una carretera de costa al atardecer"></div>
+          <div class="velo"></div>
+          <canvas aria-hidden="true"></canvas>
+          <div class="texto-acto">
+            <p class="rotulo">Recorrer</p>
+            <h2 class="titulo">La costa, a la velocidad que elijas.</h2>
+            <p class="parrafo">Suspensión adaptativa y <strong>tracción total</strong> con dos motores: firme en las curvas, de seda en el paseo.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Capítulo · Habitar: el interior. -->
+      <section class="acto capitulo" id="interior" data-kp-section="interior" style="--largo: 140vh" aria-labelledby="t-interior">
+        <div class="escenario" data-escena="interior">
+          <div class="foto" style="background-image: url(recursos/interior.webp)" role="img" aria-label="Interior del Corvo Strada de noche con luz ambiental ámbar"></div>
+          <div class="velo"></div>
+          <div class="texto-acto">
+            <p class="rotulo">Interior</p>
+            <h2 class="titulo" id="t-interior">Un salón que viaja.</h2>
+            <p class="parrafo">Cuero, aluminio cepillado y una línea de luz ámbar que acompaña la noche.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="seccion" data-kp-section="cifras" aria-labelledby="t-cifras">
+        <p class="rotulo">En cifras</p>
+        <h2 class="titulo" id="t-cifras">Rápido cuando quieres. Lejos siempre.</h2>
+        <div class="rejilla-cifras">
+          <p><b>720 km</b><span>de autonomía WLTP</span></p>
+          <p><b>3,4 s</b><span>de 0 a 100 km/h</span></p>
+          <p><b>18 min</b><span>para cargar del 10 al 80 %</span></p>
+          <p><b>800 V</b><span>de arquitectura eléctrica</span></p>
+        </div>
+        <p class="nota">Cifras de ejemplo de una marca ficticia.</p>
+      </section>
+
+      <section class="seccion" data-kp-section="configurador" aria-labelledby="t-config">
+        <div class="configurador">
+          <div class="lienzo-coche" data-escena="pintura"><canvas aria-hidden="true"></canvas></div>
+          <div>
+            <p class="rotulo">Configura</p>
+            <h2 class="titulo" id="t-config">Elige su color.</h2>
+            <fieldset class="muestras">
+              <legend>Pintura</legend>
+              <label class="muestra"><input type="radio" name="pintura" value="negro" checked /><i style="--tono: #0d0e10"></i>Negro obsidiana</label>
+              <label class="muestra"><input type="radio" name="pintura" value="plata" /><i style="--tono: #b9bcc1"></i>Plata satinada</label>
+            </fieldset>
+            <a class="boton" href="configura.html">Configurar el tuyo</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="seccion" data-kp-section="reserva" aria-labelledby="t-reserva">
+        <div class="banda">
+          <div>
+            <p class="rotulo">Prueba</p>
+            <h2 class="titulo" id="t-reserva">Siéntelo en <span data-ciudad>Madrid</span>.</h2>
+          </div>
+          <a class="boton" href="reserva.html">Reservar prueba</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pie" data-kp-section="pie">
+      <span><span data-marca>Corvo</span> · Gran turismo eléctrico · <span data-ciudad>Madrid</span></span>
+      <span>Marca ficticia de demostración. Imágenes generadas con IA para esta web.</span>
+      <a href="reserva.html">Contacto</a>
+    </footer>
+    <script src="corvo.js"></script>
+  </body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Configura tu Corvo Strada</title>
+    <meta name="description" content="Elige la pintura y la versión del Corvo Strada y mira cómo cambia el color sobre la carrocería." />
+    <link rel="preload" href="fuentes/unbounded-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="recursos/coche-34-negro.webp" as="image" />
+    <link rel="stylesheet" href="estilo.css" />
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"Product","name":"Corvo Strada","brand":{"@type":"Brand","name":"Corvo"},"category":"Automóvil eléctrico","description":"Gran turismo eléctrico de dos puertas.","offers":{"@type":"Offer","priceCurrency":"EUR","price":"98400","availability":"https://schema.org/PreOrder"}}
+    </script>
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <header class="cabecera">
+      <a class="marca" href="index.html" data-marca>Corvo</a>
+      <nav aria-label="Principal">
+        <a href="index.html#diseno">Diseño</a><a href="index.html#aire">Aire</a><a href="index.html#carretera">Carretera</a><a href="configura.html" aria-current="page">Configura</a>
+      </nav>
+      <a class="boton" href="reserva.html">Reservar prueba</a>
+    </header>
+
+    <main id="contenido">
+      <section class="seccion" style="border-top: 0; padding-top: 8rem" data-kp-section="configurador" aria-labelledby="t-config">
+        <div class="configurador">
+          <div class="lienzo-coche" data-escena="pintura"><canvas aria-hidden="true"></canvas></div>
+          <div>
+            <p class="rotulo">Configura tu Strada</p>
+            <h1 class="titulo" id="t-config">Tu color, tu luz.</h1>
+            <fieldset class="muestras">
+              <legend>Pintura</legend>
+              <label class="muestra"><input type="radio" name="pintura" value="negro" checked /><i style="--tono: #0d0e10"></i>Negro obsidiana</label>
+              <label class="muestra"><input type="radio" name="pintura" value="plata" /><i style="--tono: #b9bcc1"></i>Plata satinada</label>
+            </fieldset>
+            <fieldset class="muestras">
+              <legend>Versión</legend>
+              <label class="muestra"><input type="radio" name="version" value="gt" data-precio="98400" checked />Strada GT · 2 motores</label>
+              <label class="muestra"><input type="radio" name="version" value="r" data-precio="124900" />Strada R · 3 motores</label>
+            </fieldset>
+            <p class="parrafo">Precio desde</p>
+            <p class="precio" aria-live="polite"><span id="precio">98 400</span> €</p>
+            <p class="nota">Precio de ejemplo de una marca ficticia.</p>
+            <div class="acciones" style="display: flex; gap: 0.75rem; margin-top: 1.5rem"><a class="boton" href="reserva.html">Reservar prueba</a></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pie" data-kp-section="pie">
+      <span><span data-marca>Corvo</span> · Gran turismo eléctrico · <span data-ciudad>Madrid</span></span>
+      <span>Marca ficticia de demostración. Imágenes generadas con IA para esta web.</span>
+      <a href="reserva.html">Contacto</a>
+    </footer>
+    <script src="corvo.js"></script>
+  </body>
+</html>

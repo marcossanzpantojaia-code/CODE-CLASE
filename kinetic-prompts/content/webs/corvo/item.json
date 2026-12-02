@@ -1,0 +1,87 @@
+{
+  "section": "webs",
+  "slug": "corvo",
+  "title": "Corvo · gran turismo eléctrico",
+  "sector": "producto-y-tecnologia",
+  "level": "cinematografica",
+  "pages": [
+    "index",
+    "configura",
+    "reserva"
+  ],
+  "sections": [
+    "hero",
+    "diseno",
+    "aire",
+    "carretera",
+    "interior",
+    "cifras",
+    "configurador",
+    "reserva",
+    "pie"
+  ],
+  "animations": [
+    "object-light-seam",
+    "page-transition-diagonal",
+    "text-line-reveal"
+  ],
+  "tech": [
+    "Canvas 2D",
+    "View Transitions",
+    "Scroll nativo"
+  ],
+  "status": "IMPLEMENTADO",
+  "knowledgeRefs": [
+    "knowledge/ux/ART-001-direccion-de-arte-producto-heroe.md",
+    "knowledge/architecture/ARCH-001-receta-pagina-completa.md",
+    "knowledge/architecture/CASE-004-casos-verificables-animacion-prerenderizada.md",
+    "knowledge/animations/DEPTH-001-capas-sandwich-tipografia-objeto.md",
+    "knowledge/frontend/AIIMG-001-integracion-de-imagenes-generadas-por-ia-en-escenas-2-5d.md",
+    "knowledge/animations/EDIT-001-edicion-de-transiciones-de-motion-design-a-la-web.md",
+    "knowledge/animations/MOT-002-movimiento-de-producto-cinematografico.md",
+    "knowledge/testing/TEST-003-contraste-sobre-fondos-compuestos.md"
+  ],
+  "params": [
+    {
+      "id": "businessName",
+      "label": "Nombre de la marca",
+      "type": "text",
+      "default": "Corvo"
+    },
+    {
+      "id": "city",
+      "label": "Ciudad del concesionario",
+      "type": "text",
+      "default": "Madrid"
+    },
+    {
+      "id": "palette",
+      "label": "Paleta",
+      "type": "palette",
+      "default": [
+        "#0b0c0e",
+        "#f2efea",
+        "#e09a4f"
+      ]
+    },
+    {
+      "id": "fonts",
+      "label": "Tipografías",
+      "type": "select",
+      "options": [
+        "Técnica (Unbounded y Manrope)"
+      ],
+      "default": "Técnica (Unbounded y Manrope)"
+    },
+    {
+      "id": "language",
+      "label": "Idioma",
+      "type": "select",
+      "options": [
+        "es"
+      ],
+      "default": "es"
+    }
+  ],
+  "createdAt": "2026-12-02"
+}

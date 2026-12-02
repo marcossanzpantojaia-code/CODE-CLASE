@@ -1,0 +1,120 @@
+/* Corvo · identidad propia de la web (no usa el sistema de diseño de la app). kp-permitir-hex */
+@font-face { font-family: "Unbounded"; font-weight: 300; font-display: swap; src: url("fuentes/unbounded-latin-300-normal.woff2") format("woff2"); }
+@font-face { font-family: "Unbounded"; font-weight: 500; font-display: swap; src: url("fuentes/unbounded-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Manrope"; font-weight: 400; font-display: swap; src: url("fuentes/manrope-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Manrope"; font-weight: 600; font-display: swap; src: url("fuentes/manrope-latin-600-normal.woff2") format("woff2"); }
+
+:root {
+  --fondo: #0b0c0e;
+  --texto: #f2efea;
+  --acento: #e09a4f;
+  --tenue: #9a9da3;
+  --linea: rgba(242, 239, 234, 0.14);
+  --display: "Unbounded", system-ui, sans-serif;
+  --texto-fuente: "Manrope", system-ui, sans-serif;
+  --margen: clamp(1.25rem, 4vw, 3.5rem);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--fondo); }
+body { margin: 0; background: var(--fondo); color: var(--texto); font: 400 1rem/1.6 var(--texto-fuente); -webkit-font-smoothing: antialiased; }
+img, canvas { display: block; max-width: 100%; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+.saltar { position: absolute; left: -999px; top: 0; z-index: 100; padding: 0.75rem 1rem; background: var(--texto); color: var(--fondo); }
+.saltar:focus { left: 1rem; top: 1rem; }
+
+/* Cabecera fina: cuatro enlaces y un botón (ART-001). */
+.cabecera { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem var(--margen); background: linear-gradient(var(--fondo), transparent); }
+.marca { font: 500 1rem/1 var(--display); letter-spacing: 0.32em; text-decoration: none; text-transform: uppercase; }
+.cabecera nav { display: flex; gap: clamp(0.75rem, 2vw, 1.75rem); font-size: 0.8rem; }
+.cabecera nav a { text-decoration: none; color: var(--tenue); padding: 0.75rem 0; }
+.cabecera nav a:hover, .cabecera nav a[aria-current="page"] { color: var(--texto); }
+.boton { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0.65rem 1.25rem; border-radius: 999px; border: 1px solid var(--texto); background: var(--texto); color: var(--fondo); font: 600 0.85rem/1 var(--texto-fuente); text-decoration: none; cursor: pointer; transition: background 0.2s, color 0.2s; }
+.boton.claro { background: transparent; color: var(--texto); border-color: var(--linea); }
+.boton:hover { background: var(--acento); border-color: var(--acento); color: var(--fondo); }
+@media (max-width: 760px) { .cabecera nav { display: none; } }
+
+.rotulo { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--acento); margin: 0 0 1rem; }
+.titulo { font: 300 clamp(2.2rem, 1rem + 4.6vw, 5.5rem)/1 var(--display); letter-spacing: -0.03em; margin: 0; max-width: 14ch; }
+.parrafo { color: var(--tenue); max-width: 40ch; margin: 1.25rem 0 0; }
+.parrafo strong { color: var(--texto); font-weight: 600; }
+
+/* Escenas fijadas: la sección es alta y su escenario queda pegado mientras se recorre (scroll nativo). */
+.acto { position: relative; height: var(--largo, 220vh); }
+.escenario { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.escenario canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.texto-acto { position: absolute; z-index: 3; left: var(--margen); bottom: clamp(5rem, 14vh, 9rem); }
+
+/* Héroe: titular gigante detrás del coche (capas, DEPTH-001). */
+.heroe .nombre { position: absolute; z-index: 1; left: 50%; top: 22%; transform: translateX(-50%); margin: 0; font: 300 clamp(4.5rem, 19vw, 20rem)/0.85 var(--display); letter-spacing: -0.06em; color: #1b1d21; white-space: nowrap; }
+.heroe canvas { z-index: 2; }
+.heroe .texto-acto { max-width: min(30vw, 27rem); }
+.heroe .titulo { font-size: clamp(2rem, 1rem + 2.4vw, 3.6rem); max-width: 12ch; }
+@media (max-width: 760px) { .heroe .texto-acto { max-width: none; right: var(--margen); } }
+.heroe .acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+.pista { position: absolute; z-index: 3; right: var(--margen); bottom: 2rem; font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--tenue); }
+
+.etiquetas { position: absolute; z-index: 3; inset: auto var(--margen) clamp(1.5rem, 5vh, 3rem) auto; display: flex; gap: 0.5rem; }
+.chip { padding: 0.35rem 0.75rem; border: 1px solid var(--linea); border-radius: 999px; font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; background: rgba(11, 12, 14, 0.7); }
+.cifras-aire { position: absolute; z-index: 3; right: var(--margen); top: clamp(5rem, 16vh, 9rem); display: grid; gap: 1.25rem; text-align: right; }
+.cifras-aire b { display: block; font: 300 clamp(1.8rem, 1rem + 2vw, 3rem)/1 var(--display); }
+.cifras-aire span { font-size: 0.75rem; color: var(--tenue); letter-spacing: 0.1em; text-transform: uppercase; }
+@media (max-width: 760px) { .cifras-aire { top: auto; bottom: 2rem; grid-auto-flow: column; gap: 2rem; text-align: left; left: var(--margen); right: auto; } }
+
+/* Capítulos a sangre (carretera, interior). */
+.capitulo .foto { position: absolute; inset: -4%; background-size: cover; background-position: center; will-change: transform; }
+.capitulo .velo { position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(11, 12, 14, 0.78), rgba(11, 12, 14, 0.25) 55%, transparent); }
+.capitulo .texto-acto { top: 50%; bottom: auto; transform: translateY(-50%); }
+.capitulo canvas { z-index: 2; pointer-events: none; }
+
+.seccion { padding: clamp(5rem, 12vw, 10rem) var(--margen); border-top: 1px solid var(--linea); }
+.rejilla-cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; margin-top: 3rem; }
+.rejilla-cifras b { display: block; font: 300 clamp(2.4rem, 1rem + 3.4vw, 4.5rem)/1 var(--display); letter-spacing: -0.03em; }
+.rejilla-cifras span { display: block; margin-top: 0.75rem; color: var(--tenue); font-size: 0.85rem; }
+.nota { margin-top: 2rem; font-size: 0.75rem; color: var(--tenue); }
+@media (max-width: 760px) { .rejilla-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Configurador. */
+.configurador { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 4rem); align-items: center; }
+.lienzo-coche { position: relative; aspect-ratio: 1348 / 515; }
+.lienzo-coche canvas { width: 100%; height: 100%; }
+.muestras { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0; padding: 0; border: 0; }
+.muestras legend { width: 100%; margin-bottom: 0.75rem; font-size: 0.8rem; color: var(--tenue); }
+.muestra { position: relative; display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0.35rem 1rem 0.35rem 0.4rem; border: 1px solid var(--linea); border-radius: 999px; cursor: pointer; font-size: 0.85rem; }
+.muestra input { position: absolute; opacity: 0; pointer-events: none; }
+.muestra i { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--linea); background: var(--tono); }
+.muestra:has(input:checked) { border-color: var(--texto); }
+.muestra:has(input:focus-visible) { outline: 2px solid var(--acento); outline-offset: 3px; }
+.precio { font: 300 2rem/1 var(--display); }
+@media (max-width: 900px) { .configurador { grid-template-columns: 1fr; } }
+
+.banda { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 2rem; }
+.pie { padding: 3rem var(--margen); border-top: 1px solid var(--linea); color: var(--tenue); font-size: 0.8rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem; }
+.pie a { color: var(--tenue); }
+
+/* Formulario de reserva. */
+.formulario { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; max-width: 760px; margin-top: 2.5rem; }
+.formulario label { display: grid; gap: 0.4rem; font-size: 0.85rem; color: var(--tenue); }
+.formulario .ancho { grid-column: 1 / -1; }
+.formulario input, .formulario select { min-height: 48px; padding: 0.75rem 1rem; border: 1px solid var(--linea); border-radius: 12px; background: #121418; color: var(--texto); font: inherit; }
+.formulario .casilla { display: flex; gap: 0.75rem; align-items: start; }
+.formulario .casilla input { min-height: 0; width: 20px; height: 20px; margin-top: 0.2rem; }
+.aviso-form { grid-column: 1 / -1; min-height: 1.5rem; color: var(--acento); }
+@media (max-width: 640px) { .formulario { grid-template-columns: 1fr; } }
+
+/* Transición entre páginas (navegación del mismo origen): una barra de luz descubre la página nueva. */
+@view-transition { navigation: auto; }
+::view-transition-new(root) { animation: corvo-barrido 0.7s cubic-bezier(0.65, 0, 0.35, 1) both; }
+::view-transition-old(root) { animation: none; }
+@keyframes corvo-barrido { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* Resalte del constructor (kp:highlight). */
+[data-kp-resaltado] { outline: 3px solid var(--acento); outline-offset: -3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .acto { height: auto; }
+  .escenario { position: relative; height: 100svh; }
+  ::view-transition-new(root) { animation: none; }
+  .capitulo .foto { inset: 0; }
+}
