@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Costura de luz · demo</title>
+    <script>
+      const q = new URLSearchParams(location.search);
+      if (q.get("modo") === "capa") document.documentElement.classList.add("capa");
+      if (q.get("tarjeta") === "1") document.documentElement.classList.add("tarjeta");
+    </script>
+    <style>
+      /* kp-permitir-hex: la demo es autocontenida y lleva su propia paleta. */
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; background: #f1ede6; color: #1d2430; font-family: system-ui, sans-serif; }
+      body { --base: #f1ede6; --color: #f3c983; }
+      #escena { position: relative; isolation: isolate; min-height: 100svh; overflow: hidden; background: var(--base); }
+      #objeto { position: absolute; inset: 9% 4% 15% 38%; z-index: 1; pointer-events: none; border-radius: 20px; overflow: hidden; }
+      .rotulo { position: absolute; left: 0; bottom: 14px; z-index: 3; padding: 0.3rem 0.65rem; border-radius: 999px; background: rgba(20, 24, 30, 0.72); color: #fff; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
+      canvas, #respaldo { display: block; width: 100%; height: 100%; }
+      #respaldo { position: absolute; inset: 0; object-fit: cover; }
+      [hidden] { display: none !important; }
+      .contenido { position: relative; z-index: 2; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding: clamp(1.5rem, 5vw, 4rem); }
+      header, footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; font-size: 0.75rem; }
+      .texto { max-width: 34%; }
+      h1 { max-width: 11ch; margin: 0; font-size: clamp(2.4rem, 1.3rem + 3.4vw, 5rem); font-weight: 600; letter-spacing: -0.05em; line-height: 0.98; overflow-wrap: anywhere; }
+      .etiqueta { font-size: 0.7rem; letter-spacing: 0.14em; color: #6b5427; }
+      .descripcion { max-width: 30ch; font-size: 0.875rem; color: #3b4250; line-height: 1.6; }
+      .controles { display: flex; gap: 0.5rem; }
+      button { min-height: 44px; padding: 0.5rem 1rem; border: 1px solid #5d6470; border-radius: 999px; background: var(--base); color: #1d2430; font: inherit; cursor: pointer; }
+      button:disabled { opacity: 0.45; cursor: default; }
+      button:focus-visible { outline: 2px solid #1d2430; outline-offset: 3px; }
+      #reloj { position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+      #aviso-estatico { position: absolute; bottom: 1rem; right: 1rem; z-index: 3; background: var(--base); color: #1d2430; border: 1px solid #5d6470; border-radius: 999px; padding: 0.5rem 0.75rem; font-size: 0.75rem; }
+      .largo h1 { font-size: clamp(1.75rem, 1rem + 2.4vw, 3.25rem); max-width: 14ch; }
+      @media (max-width: 600px) {
+        .texto { max-width: 100%; margin-top: 1rem; }
+        .contenido { justify-content: flex-start; }
+        .descripcion { display: none; }
+        #objeto { inset: 40% 4% 16%; }
+        h1 { max-width: 12ch; font-size: clamp(2.2rem, 1rem + 7vw, 4rem); }
+        footer { margin-top: auto; }
+      }
+      @media (max-height: 520px) {
+        .contenido header, .contenido .descripcion { display: none; }
+        .contenido { padding: 1rem; gap: 0.75rem; }
+        .texto { max-width: 38%; }
+        h1 { font-size: clamp(1.4rem, 4.5vw, 2.4rem); }
+        button { padding: 0.4rem 0.6rem; }
+        .largo h1 { font-size: 1rem; }
+      }
+      .capa, .capa body, .capa #escena { background: transparent; }
+      .capa .contenido, .tarjeta .contenido { display: none; }
+      .capa #objeto, .tarjeta #objeto { inset: 0; border-radius: 0; }
+    </style>
+  </head>
+  <body>
+    <main id="escena">
+      <div id="objeto" aria-hidden="true">
+        <img id="respaldo" alt="" crossorigin="anonymous" decoding="async" hidden />
+        <canvas id="canvas" hidden></canvas>
+        <span id="aviso-estatico" hidden>Vista estática</span>
+        <span class="rotulo" id="rotulo-a"></span>
+        <span class="rotulo" id="rotulo-b"></span>
+      </div>
+      <div class="contenido">
+        <header><span>ESTUDIO DE VOLUMEN</span><span>Costura de luz</span></header>
+        <div class="texto">
+          <p class="etiqueta">DOS ESTADOS. UNA LÍNEA.</p>
+          <h1 id="titular">Del plano a la obra, sin perder la línea.</h1>
+          <p class="descripcion">Una línea de luz recorre la imagen, se detiene a la mitad para comparar y brilla más cuanto más rápido se mueve.</p>
+        </div>
+        <footer>
+          <span id="estado">Comparación en canvas</span>
+          <div class="controles"><button id="reproducir">Reproducir</button><button id="pausa" disabled>Pausar</button></div>
+        </footer>
+      </div>
+      <!-- Parejas de ejemplo (mismo encuadre): solo se descarga la elegida. -->
+      <img src="recursos/ciudad-plano.webp" alt="" loading="lazy" data-pareja="Edificio" data-lado="a" data-rotulo="Plano" hidden />
+      <img src="recursos/ciudad.webp" alt="" loading="lazy" data-pareja="Edificio" data-lado="b" data-rotulo="Obra" hidden />
+      <img src="recursos/salon-plano.webp" alt="" loading="lazy" data-pareja="Salón" data-lado="a" data-rotulo="Boceto" hidden />
+      <img src="recursos/salon.webp" alt="" loading="lazy" data-pareja="Salón" data-lado="b" data-rotulo="Estancia" hidden />
+    </main>
+    <div id="reloj" aria-hidden="true"></div>
+    <script src="parametros.js"></script>
+    <script src="reloj.js"></script>
+    <script src="escena.js"></script>
+  </body>
+</html>

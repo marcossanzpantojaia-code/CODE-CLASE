@@ -1,0 +1,85 @@
+{
+  "section": "animaciones",
+  "slug": "object-light-seam",
+  "title": "Costura de luz",
+  "summary": "Dos estados del mismo encuadre (el plano y la obra) separados por una línea de luz que recorre la imagen, se detiene a la mitad para compararlos y brilla más cuanto más rápido se mueve.",
+  "category": "objetos",
+  "tech": [
+    "Canvas 2D",
+    "Máscara",
+    "Comparación"
+  ],
+  "difficulty": 2,
+  "performance": "ligero",
+  "status": "VALIDADO",
+  "knowledgeRefs": [
+    "knowledge/transitions/TRN-001-matriz-transformaciones-de-producto.md",
+    "knowledge/animations/EDIT-001-edicion-de-transiciones-de-motion-design-a-la-web.md",
+    "knowledge/animations/MOT-002-movimiento-de-producto-cinematografico.md",
+    "knowledge/frontend/ASSET-001-origen-licencias-y-mascaras-de-recursos-visuales.md"
+  ],
+  "usedIn": [],
+  "brandParam": "color",
+  "nameParam": "name",
+  "tips": [
+    "Las dos imágenes deben tener exactamente el mismo encuadre: la costura solo funciona si los bordes coinciden.",
+    "La mitad del recorrido es una meseta: ahí se comparan los dos estados con calma.",
+    "Los rótulos de cada lado son HTML y siguen a la costura."
+  ],
+  "params": [
+    {
+      "id": "base",
+      "label": "Fondo de la sección",
+      "type": "color",
+      "default": "#f1ede6"
+    },
+    {
+      "id": "color",
+      "label": "Color de la luz",
+      "type": "color",
+      "default": "#f3c983"
+    },
+    {
+      "id": "duration",
+      "label": "Duración del ciclo",
+      "type": "range",
+      "min": 8,
+      "max": 20,
+      "step": 1,
+      "default": 12,
+      "unit": "s"
+    },
+    {
+      "id": "pair",
+      "label": "Pareja de ejemplo",
+      "type": "select",
+      "default": "Edificio",
+      "options": [
+        "Edificio",
+        "Salón"
+      ]
+    },
+    {
+      "id": "tilt",
+      "label": "Inclinación de la costura",
+      "type": "range",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "default": 8,
+      "unit": "grados"
+    },
+    {
+      "id": "name",
+      "label": "Titular de ejemplo",
+      "type": "text",
+      "default": "Del plano a la obra, sin perder la línea."
+    }
+  ],
+  "createdAt": "2026-12-02",
+  "media": {
+    "video": "media/loop.webm",
+    "videoMp4": "media/loop.mp4",
+    "poster": "media/poster.webp"
+  }
+}
