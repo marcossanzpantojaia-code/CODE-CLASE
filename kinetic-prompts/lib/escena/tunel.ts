@@ -116,6 +116,23 @@ export function crearTunel(op: {
   let progFondo: Programa;
   let quad: Malla | null = null;
   let atlas: WebGLTexture | null = null;
+  let pedido = false;
+  let liberado = false;
+
+  /** El atlas (la imagen más pesada del túnel) se pide cuando el túnel está a tres pantallas. */
+  async function cargarAtlas() {
+    try {
+      const a = await cargarImagen(gl, op.atlas.url);
+      if (liberado) {
+        gl.deleteTexture(a.tex);
+        return;
+      }
+      atlas = a.tex;
+      op.fijo?.setAttribute("data-gl", "");
+    } catch {
+      /* sin atlas: se queda el túnel del DOM */
+    }
+  }
   let instancias = 0;
   let aspectoMalla = 0;
   let progreso = 0;
@@ -206,14 +223,12 @@ export function crearTunel(op: {
     margen: 0,
     async iniciar(c) {
       gl = c.gl;
-      const [p1, p2, a] = await Promise.all([
+      const [p1, p2] = await Promise.all([
         compilarAsync(gl, VS, FS),
         compilarAsync(gl, VS_PANTALLA, FS_FONDO),
-        cargarImagen(gl, op.atlas.url),
       ]);
       prog = p1;
       progFondo = p2;
-      atlas = a.tex;
       construir(c.ancho / c.alto);
       // Agrupa las palabras por fila según su `data-palabra` («fila-índice»).
       const grupos = new Map<number, number[]>();
@@ -222,7 +237,6 @@ export function crearTunel(op: {
         grupos.set(f, [...(grupos.get(f) ?? []), i]);
       });
       filas = [...grupos.entries()].sort((x, y) => x[0] - y[0]).map(([, v]) => v);
-      op.fijo?.setAttribute("data-gl", "");
       moverPalabras();
     },
     redimensionar(c) {
@@ -233,6 +247,10 @@ export function crearTunel(op: {
     actualizar(c, visible) {
       if (!op.pista) return;
       const pista = c.rect(op.pista);
+      if (!pedido && pista.y < c.alto * 3 && pista.y + pista.h > -c.alto) {
+        pedido = true;
+        void cargarAtlas();
+      }
       const nuevo = clamp(-pista.y / Math.max(1, pista.h - c.alto));
       if (!visible && nuevo === progreso) return;
       progreso = nuevo;
@@ -303,6 +321,7 @@ export function crearTunel(op: {
       gl.viewport(0, 0, c.escena.w, c.escena.h);
     },
     liberar(gl) {
+      liberado = true;
       liberarMalla(gl, quad);
       if (atlas) gl.deleteTexture(atlas);
       gl.deleteProgram(prog.id);

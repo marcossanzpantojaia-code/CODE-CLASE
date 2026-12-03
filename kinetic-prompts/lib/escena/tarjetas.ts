@@ -4,6 +4,9 @@
  * y se asienta con un muelle de segundo orden; con el cursor encima se acerca, gana volumen (parallax con
  * su mapa de profundidad) y un brillo la recorre. El marco, además, respira despacio y sigue al cursor.
  * En reposo coincide al píxel con el elemento del DOM.
+ *
+ * Contenido primero (CASE-006): las imágenes y sus mapas de profundidad no se piden al arrancar, sino
+ * cuando la tarjeta está a dos pantallas y media. Hasta entonces se ve la imagen del DOM.
  */
 import { cargarImagen } from "./gl";
 import { crearLamina, type Fuente, type Lamina } from "./lamina";
@@ -20,6 +23,10 @@ type Tarjeta = {
   mx: number;
   my: number;
   marco: boolean;
+  /** Ya se han pedido sus imágenes. */
+  pedida: boolean;
+  /** Las imágenes acaban de llegar: el muelle de entrada arranca donde esté la tarjeta. */
+  recien: boolean;
 };
 
 export function crearTarjetas(elementos: HTMLElement[], marco: HTMLElement | null): Modulo {
@@ -38,7 +45,33 @@ export function crearTarjetas(elementos: HTMLElement[], marco: HTMLElement | nul
     mx: 0,
     my: 0,
     marco: esMarco,
+    pedida: false,
+    recien: false,
   });
+  let liberado = false;
+
+  async function cargar(t: Tarjeta) {
+    const src = t.el.dataset.imagen;
+    const prof = t.el.dataset.profundidad;
+    if (!src) return;
+    try {
+      const [i, p] = await Promise.all([
+        cargarImagen(gl, src),
+        prof ? cargarImagen(gl, prof, false) : Promise.resolve(null),
+      ]);
+      if (liberado) {
+        gl.deleteTexture(i.tex);
+        if (p) gl.deleteTexture(p.tex);
+        return;
+      }
+      t.img = i;
+      t.prof = p?.tex ?? null;
+      t.recien = true;
+      t.el.setAttribute("data-gl", "");
+    } catch {
+      /* sin imagen: se queda la del DOM */
+    }
+  }
 
   return {
     orden: 30,
@@ -47,34 +80,25 @@ export function crearTarjetas(elementos: HTMLElement[], marco: HTMLElement | nul
       lamina = await crearLamina(gl);
       for (const el of elementos) tarjetas.push(nueva(el, false));
       if (marco) tarjetas.push(nueva(marco, true));
-      await Promise.all(
-        tarjetas.map(async (t) => {
-          const src = t.el.dataset.imagen;
-          const prof = t.el.dataset.profundidad;
-          if (!src) return;
-          try {
-            const [i, p] = await Promise.all([
-              cargarImagen(gl, src),
-              prof ? cargarImagen(gl, prof, false) : Promise.resolve(null),
-            ]);
-            t.img = i;
-            t.prof = p?.tex ?? null;
-            t.el.setAttribute("data-gl", "");
-          } catch {
-            /* sin imagen: se queda la del DOM */
-          }
-        }),
-      );
     },
     actualizar(c) {
       onda = damp(onda, clamp(-c.velocidad * 0.035, -42, 42), 7, c.dt);
       const p = c.puntero;
       for (const t of tarjetas) {
-        if (!t.img) continue;
         const r = c.rect(t.el);
+        if (!t.pedida && r.y < c.alto * 2.5 && r.y + r.h > -c.alto) {
+          t.pedida = true;
+          void cargar(t);
+        }
+        if (!t.img) continue;
         const visible = r.y < c.alto + 200 && r.y + r.h > -200;
         // Entrada: 0 mientras está bajo el pliegue, 1 cuando ha subido un 35 % del alto de pantalla.
         const objetivo = clamp((c.alto - r.y) / (c.alto * 0.35));
+        if (t.recien) {
+          // Si llega con la tarjeta ya en pantalla, la GL aparece justo encima de la imagen del DOM.
+          t.recien = false;
+          t.entrada.reset([objetivo]);
+        }
         if (!visible) {
           if (r.y > c.alto) t.entrada.reset([0]);
           t.visto = false;
@@ -121,6 +145,7 @@ export function crearTarjetas(elementos: HTMLElement[], marco: HTMLElement | nul
       }
     },
     liberar(gl) {
+      liberado = true;
       for (const t of tarjetas) {
         if (t.img) gl.deleteTexture(t.img.tex);
         if (t.prof) gl.deleteTexture(t.prof);

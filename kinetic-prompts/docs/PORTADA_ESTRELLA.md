@@ -116,6 +116,7 @@ Su punto flojo en Awwwards es la accesibilidad (7,40). Por eso:
   - DPR ≤ 2 con tope de píxeles;
   - escala dinámica de resolución si bajan los fotogramas (la idea de su FSR);
   - nada se dibuja fuera de pantalla;
+  - el motor arranca en cuanto tiene los shaders: imágenes, atlas y vídeo se piden al acercarse a cada acto;
   - los shaders se compilan en paralelo y sin bloquear el hilo principal mientras se espera;
   - el motor deja dos marcas de rendimiento: `kp-escena-arranque` y `kp-escena-primer-fotograma`;
   - `npm run medir:portada [url]` mide LCP, CLS, tareas largas, primer fotograma 3D, bytes por tipo y fotogramas en reposo, en escritorio y en móvil.
@@ -161,23 +162,38 @@ Su punto flojo en Awwwards es la accesibilidad (7,40). Por eso:
   - Las tres frases vuelan hacia la cámara sobre un fondo oscuro, y la luz del final solo se enciende cuando han pasado.
   - Después se funde en papel y el cierre sube encima de ese final, sin dejar una pantalla vacía.
 - **Movimiento reducido o sin WebGL2:** la misma página, quieta y con imágenes.
-- **Peso de la escena:** todos los módulos, el acto «Equilibrio» incluido, van en un archivo de 77,6 KB que ocupa 27,5 KB con gzip. Sin dependencias nuevas.
+- **Peso de la escena:** todos los módulos, el acto «Equilibrio» incluido, van en un archivo de 78,1 KB que ocupa 27,7 KB con gzip. Sin dependencias nuevas.
 
-**Medición** (`npm run medir:portada` contra `npm run build` + `next start`, en local, dos pasadas; Chromium sin GPU, con WebGL por software):
+**Medición** (`npm run medir:portada` contra `npm run build` + `next start`, en local, dos pasadas por versión; Chromium sin GPU, con WebGL por software). «Antes» es el commit del acto «Equilibrio»; «ahora», con las imágenes y el vídeo pedidos al acercarse:
 
-| Medida                               | Escritorio 1440 × 900        | Móvil 390 × 844 (DPR 2)     |
-| ------------------------------------ | ---------------------------- | --------------------------- |
-| LCP                                  | 88–120 ms (imagen del héroe) | 76–96 ms (imagen del héroe) |
-| CLS                                  | 0                            | 0                           |
-| Arranque de la escena                | 177–198 ms                   | 179–184 ms                  |
-| Primer fotograma 3D                  | 539–556 ms                   | 459–482 ms                  |
-| Bloqueo hasta el primer fotograma 3D | 422–434 ms                   | 81–89 ms                    |
-| JavaScript transferido               | 263 KB en 15 archivos        | 263 KB en 15 archivos       |
-| Total de la primera visita           | 1,57 MB                      | 1,57 MB                     |
-| Fotogramas por segundo en reposo     | 9                            | 9–10                        |
+| Medida                               | Escritorio 1440 × 900: antes → ahora | Móvil 390 × 844 (DPR 2): antes → ahora |
+| ------------------------------------ | ------------------------------------ | -------------------------------------- |
+| Total de la primera visita           | 1,57 MB → **504 KB**                 | 1,57 MB → **626 KB**                   |
+| Primer fotograma 3D                  | 539–556 ms → **391 ms**              | 459–482 ms → **291–336 ms**            |
+| Bloqueo hasta el primer fotograma 3D | 422–434 ms → **169–180 ms**          | 81–89 ms → 64–95 ms                    |
+| LCP (imagen del héroe, del DOM)      | 88–120 ms → 104–112 ms               | 76–96 ms → 92–104 ms                   |
+| CLS                                  | 0 → 0                                | 0 → 0                                  |
+| Arranque de la escena                | 177–198 ms → 169–176 ms              | 179–184 ms → 173–189 ms                |
+| JavaScript transferido               | 263 KB en 15 archivos (sin cambios)  | 263 KB en 15 archivos (sin cambios)    |
+| Fotogramas por segundo en reposo     | 9 → 11                               | 10 → 11                                |
+
+- **Qué cambió:** el motor ya no espera a ninguna descarga para pintar el primer fotograma. Solo espera a los shaders. El primer vídeo de la bobina (542 KB), las imágenes de destacados con sus mapas de profundidad y el atlas del túnel se piden al acercarse:
+  - el vídeo, cuando la miniatura está a un cuarto de pantalla;
+  - las tarjetas, a dos pantallas y media;
+  - el túnel, a tres.
+
+  Hasta entonces se ven las imágenes del DOM. Si una imagen llega con la tarjeta ya en pantalla (al saltar a mitad de página), la tarjeta aparece en su sitio sin repetir la entrada.
+
+- **Lo que queda en la primera visita:**
+  - JavaScript, 263 KB (la escena entera son 27,7 KB con gzip);
+  - letras, 87 KB;
+  - el póster del héroe;
+  - los dos pósters de la bobina, que están a menos de una pantalla.
+
+  En el móvil, el navegador adelanta además dos imágenes de destacados con `loading="lazy"`.
 
 - Los fotogramas por segundo y las tareas largas salen de un contenedor sin GPU: con WebGL por software cada fotograma tarda unos 100 ms. Sirven para comparar versiones, no como cifra real. En un equipo con GPU no se ha medido todavía.
-- En la primera visita se descargaban el primer vídeo de la bobina (542 KB) y las texturas de destacados y del túnel, aunque estén lejos de la pantalla.
+- Las cifras de Balance (CASE-006 §11) se midieron por internet y estas en local: los tiempos no se comparan entre sí. Los pesos sí. Balance transfiere 437 KB de JavaScript en la primera visita, y nosotros 263 KB.
 
 **Distinto de lo planeado:**
 

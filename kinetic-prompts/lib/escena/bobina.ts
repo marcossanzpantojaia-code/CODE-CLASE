@@ -3,6 +3,9 @@
  * inclina en el aire y aterriza en la pantalla grande; ya fija, se abre a pantalla completa y vuelve a su
  * sitio antes de irse. Pasa nuestras piezas verificadas en vídeo, una tras otra, con una transición
  * líquida entre ellas (lamina.ts). Los vídeos solo se reproducen mientras la sección está a la vista.
+ *
+ * Contenido primero (CASE-006): el póster en GL y el primer vídeo no se piden al arrancar, sino cuando la
+ * miniatura está a un cuarto de pantalla del borde inferior. Hasta entonces se ven los pósters del DOM.
  */
 import type { ReelClip } from "@/lib/portada";
 
@@ -34,6 +37,8 @@ export function crearBobina(op: {
   let mezcla = -1; // < 0: sin transición en curso
   let reproduciendo = false;
   let onda = 0;
+  let pedido = false;
+  let liberado = false;
   const webm =
     typeof document !== "undefined" && document.createElement("video").canPlayType("video/webm") !== "";
 
@@ -48,9 +53,34 @@ export function crearBobina(op: {
     const marcar = () => {
       r.listo = true;
       r.video.removeEventListener("loadeddata", marcar);
+      if (!liberado) ocultarRespaldo();
     };
     r.video.addEventListener("loadeddata", marcar);
     if (reproduciendo) void r.video.play().catch(() => {});
+  }
+
+  /** La escena ya tiene algo que pintar: se apartan los pósters del DOM. */
+  const ocultarRespaldo = () => {
+    for (const el of [op.mini, op.pantalla]) el?.setAttribute("data-gl", "");
+  };
+
+  async function preparar() {
+    const primera = op.clips[0];
+    if (primera?.poster) {
+      try {
+        const p = await cargarImagen(gl, primera.poster, false);
+        if (liberado) {
+          gl.deleteTexture(p.tex);
+          return;
+        }
+        poster = p;
+        ocultarRespaldo();
+      } catch {
+        poster = null;
+      }
+    }
+    if (liberado) return;
+    if (ranuras[0] && op.clips.length) cargar(ranuras[0], 0);
   }
 
   const fuente = (r: Ranura): Fuente | null =>
@@ -99,18 +129,16 @@ export function crearBobina(op: {
         video.setAttribute("aria-hidden", "true");
         ranuras.push({ video, tv: texturaVideo(gl), listo: false });
       }
-      const primera = op.clips[0];
-      if (primera?.poster) {
-        try {
-          poster = await cargarImagen(gl, primera.poster, false);
-        } catch {
-          poster = null;
-        }
-      }
-      if (ranuras[0] && op.clips.length) cargar(ranuras[0], 0);
-      for (const el of [op.mini, op.pantalla]) el?.setAttribute("data-gl", "");
     },
     actualizar(c, visible) {
+      if (!pedido && op.mini) {
+        const mini = c.rect(op.mini);
+        const fin = op.seccion ? c.rect(op.seccion) : mini;
+        if (mini.y < c.alto * 1.25 && fin.y + fin.h > -c.alto) {
+          pedido = true;
+          void preparar();
+        }
+      }
       const vivo = visible && op.clips.length > 0;
       if (vivo !== reproduciendo) {
         reproduciendo = vivo;
@@ -171,6 +199,7 @@ export function crearBobina(op: {
       });
     },
     liberar(gl) {
+      liberado = true;
       for (const r of ranuras) {
         r.video.pause();
         r.video.removeAttribute("src");
