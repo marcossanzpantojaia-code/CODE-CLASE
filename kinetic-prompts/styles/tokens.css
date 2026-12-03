@@ -126,6 +126,74 @@
   --home-caption-track: 0.12em;
   --home-label-dot: 0.375rem;
 
+  /* Sala: barra, menú a pantalla completa, bobina de la portada y caminos (docs/REDISENO_APP.md). */
+  --bar-glass: color-mix(in srgb, var(--bg) 86%, transparent); /* la translucidez permitida de la cabecera */
+  --reel-height: clamp(32rem, calc(100svh - var(--header-h) - 2rem), 54rem);
+  --reel-title-size: clamp(3rem, 0.5rem + 8.6vw, 9.75rem);
+  --reel-title-track: -0.06em;
+  --reel-scrim: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--stage) 82%, transparent),
+    color-mix(in srgb, var(--stage) 30%, transparent) 58%,
+    transparent
+  );
+  --reel-scrim-bottom: linear-gradient(0deg, color-mix(in srgb, var(--stage) 76%, transparent), transparent 46%);
+  --reel-progress-h: 2px;
+  --menu-type: clamp(2.4rem, 1rem + 4.6vw, 5.75rem);
+  --menu-curve: 14vh; /* altura del borde curvo de la cortina */
+  --menu-preview-w: clamp(16rem, 26vw, 26rem);
+  --menu-stagger: 45ms;
+  --dur-menu: 760ms; /* cortina del menú (firma, como la tarjeta → ficha) */
+  --camino-height: clamp(22rem, 30vw, 31rem);
+  --camino-backdrop: #e8e0d9; /* fondo de estudio de las imágenes APP (medido: 231,223,216 ± 1) */
+  --camino-zoom: 1.035;
+  --vitrina-ratio: 16 / 10;
+
+  /* Portada estrella (docs/PORTADA_ESTRELLA.md, CASE-005): estudio de papel cálido, una escena de noche
+     y los materiales de las imágenes APP-1/2/3 (laca negra, cerámica marfil y latón). Los lee también
+     la escena WebGL (lib/escena) para pintar con los mismos colores. */
+  --escena-papel: #f1eee8;
+  --escena-noche: var(--stage);
+  --escena-laca: #121116;
+  --escena-marfil: #ebe4d6;
+  --escena-laton: #d6a95c;
+  --escena-tinta: #17161c; /* texto sobre el papel: 15,5:1 */
+  --escena-tenue: color-mix(in srgb, var(--escena-tinta) 68%, var(--escena-papel)); /* 5,8:1 */
+  --escena-linea: color-mix(in srgb, var(--escena-tinta) 14%, var(--escena-papel));
+  --escena-pildora: color-mix(in srgb, var(--escena-tinta) 7%, var(--escena-papel));
+  --portada-margen: max(5vw, var(--gutter-mobile));
+  --portada-hueco: 2vw;
+  --portada-radio: var(--r-card);
+  --portada-frase: clamp(1.375rem, 0.9rem + 1.6vw, 2.5rem);
+  --portada-titular: clamp(3.25rem, 1rem + 8.4vw, 11.5rem);
+  --portada-titulo: clamp(2.5rem, 0.8rem + 5.6vw, 8rem);
+  --portada-tunel: clamp(2.25rem, 1rem + 5vw, 7.5rem);
+  --portada-etiqueta: 0.6875rem; /* versalitas de las etiquetas */
+  --portada-etiqueta-track: 0.08em;
+  --portada-cabecera: 2.75rem; /* alto de las píldoras de la cabecera */
+  --portada-panel-alto: max(22rem, calc(100svh - 15rem));
+  --portada-cruz: 0.875rem;
+  --portada-precarga-cifra: clamp(4rem, 2rem + 9vw, 11rem);
+  --portada-trazo: 1.5px; /* trazo de las cruces y guías */
+  --portada-punto: 4px; /* puntos del botón de menú */
+  --portada-perspectiva: 600px; /* palabras del túnel */
+  --portada-menu-ancho: 20rem;
+  --portada-aviso-ancho: 22rem;
+  --portada-mini-ancho: 24rem;
+  --portada-cierre-ancho: 64rem;
+  --portada-tarjeta: clamp(1.5rem, 0.8rem + 1.6vw, 2.75rem);
+  --portada-panel-alto-movil: max(26rem, calc(100svh - 17rem));
+  --portada-escenario: 230svh; /* recorrido de la bobina fija */
+  --portada-escenario-movil: 160svh;
+  --portada-tunel-largo: 420svh; /* recorrido del túnel */
+  --portada-tunel-largo-movil: 320svh;
+  --r-pildora: 999px;
+  --dur-revelado: 900ms; /* entrada de líneas de texto */
+  --dur-precarga: 700ms; /* salida de la precarga */
+  --dur-cifra: 420ms; /* cifras rodantes de la precarga */
+  --dur-trazo: 640ms; /* la barra se dobla en la K */
+  --portada-escalon: 90ms; /* retardo entre líneas */
+
   /* ── Iconos (Lucide) ─────────────────────────────────────────────────────────── */
   --icon-size: 20px;
   --icon-stroke: 1.5;
@@ -147,6 +215,12 @@
     --dur-hover: 100ms;
     --dur-ui: 100ms;
     --dur-signature: 100ms;
+    --dur-menu: 100ms;
+    --dur-revelado: 100ms;
+    --dur-precarga: 100ms;
+    --dur-cifra: 100ms;
+    --dur-trazo: 100ms;
+    --portada-escalon: 0ms;
     --lift: 0px;
     --shift: 0px;
     --press-scale: 1;

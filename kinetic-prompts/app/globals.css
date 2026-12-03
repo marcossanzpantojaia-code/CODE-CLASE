@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../styles/tokens.css";
+@import "../styles/portada.css";
 
 .kp-effect-rail {
   scrollbar-width: thin;

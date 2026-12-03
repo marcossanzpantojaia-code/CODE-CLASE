@@ -2,6 +2,14 @@
   "section": "webs",
   "slug": "basalto",
   "title": "Basalto · estudio de arquitectura",
+  "summary": "Estudio de arquitectura: la ciudad se levanta, el plano se convierte en maqueta y la maqueta en edificio, y las obras se recorren en profundidad.",
+  "cover": "preview/recursos/torre-900.webp",
+  "acts": [
+    "La ciudad se levanta",
+    "Regla y línea de obra",
+    "Galería en profundidad",
+    "Página que sube"
+  ],
   "sector": "arquitectura-e-interiorismo",
   "level": "cinematografica",
   "pages": [
@@ -45,11 +53,46 @@
     "knowledge/testing/TEST-003-contraste-sobre-fondos-compuestos.md"
   ],
   "params": [
-    { "id": "businessName", "label": "Nombre del estudio", "type": "text", "default": "Basalto" },
-    { "id": "city", "label": "Ciudad", "type": "text", "default": "Valencia" },
-    { "id": "palette", "label": "Paleta", "type": "palette", "default": ["#e9e6e1", "#1e1f21", "#b5532f"] },
-    { "id": "fonts", "label": "Tipografías", "type": "select", "options": ["Editorial (Instrument Serif e Inter Tight)"], "default": "Editorial (Instrument Serif e Inter Tight)" },
-    { "id": "language", "label": "Idioma", "type": "select", "options": ["es"], "default": "es" }
+    {
+      "id": "businessName",
+      "label": "Nombre del estudio",
+      "type": "text",
+      "default": "Basalto"
+    },
+    {
+      "id": "city",
+      "label": "Ciudad",
+      "type": "text",
+      "default": "Valencia"
+    },
+    {
+      "id": "palette",
+      "label": "Paleta",
+      "type": "palette",
+      "default": [
+        "#e9e6e1",
+        "#1e1f21",
+        "#b5532f"
+      ]
+    },
+    {
+      "id": "fonts",
+      "label": "Tipografías",
+      "type": "select",
+      "options": [
+        "Editorial (Instrument Serif e Inter Tight)"
+      ],
+      "default": "Editorial (Instrument Serif e Inter Tight)"
+    },
+    {
+      "id": "language",
+      "label": "Idioma",
+      "type": "select",
+      "options": [
+        "es"
+      ],
+      "default": "es"
+    }
   ],
   "createdAt": "2026-12-02"
 }

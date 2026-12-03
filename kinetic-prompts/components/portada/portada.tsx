@@ -1,0 +1,433 @@
+"use client";
+
+import { ArrowRight, ArrowUpRight, Play } from "lucide-react";
+import Link from "next/link";
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+
+import { Icon } from "@/components/ui/icon";
+import { KineticMark } from "@/components/site/kinetic-mark";
+import type { ReelClip } from "@/lib/portada";
+
+import { Cabecera } from "./cabecera";
+import { Precarga } from "./precarga";
+
+export type Destacado = {
+  slug: string;
+  titulo: string;
+  etiquetas: string[];
+  href: string;
+  externo?: boolean;
+  imagen: string;
+  profundidad: string;
+};
+
+export type ApartadoPortada = { id: string; label: string; count: number };
+
+export type DatosPortada = {
+  piezas: number;
+  destacados: Destacado[];
+  bobina: ReelClip[];
+  apartados: ApartadoPortada[];
+  tunel: { atlas: string; columnas: number; filas: number; total: number };
+  builderHref?: string;
+};
+
+type Estado = "estatica" | "cargando" | "viva";
+
+/** Líneas de texto que se revelan desde abajo cuando la sección entra en pantalla. */
+function Lineas({ lineas, retardo = 0 }: { lineas: string[]; retardo?: number }) {
+  return (
+    <>
+      {lineas.map((l, i) => (
+        <span key={i} className="kp-p-linea">
+          <span style={{ "--i": i + retardo } as CSSProperties}>{l}</span>
+          {i < lineas.length - 1 ? " " : null}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/** Fila de cruces «+» alineadas a la rejilla, con un texto en el centro. */
+function Cruces({ texto, n = 4 }: { texto: string; n?: number }) {
+  return (
+    <div className="kp-p-cruces" style={{ "--n": n } as CSSProperties}>
+      {Array.from({ length: n }, (_, i) => (
+        <span key={i} className="kp-p-cruz" aria-hidden="true" />
+      ))}
+      <span className="kp-p-cruces-texto">{texto}</span>
+    </div>
+  );
+}
+
+const PALABRAS_TUNEL = [
+  ["ENTRA", "EN", "LA", "BIBLIOTECA"],
+  ["Y", "DEJA", "QUE", "TU"],
+  ["WEB", "SE", "MUEVA", "SOLA"],
+];
+
+/**
+ * Portada estrella (docs/PORTADA_ESTRELLA.md). Todo el contenido es DOM real y legible sin la escena;
+ * la escena WebGL (lib/escena) se monta detrás, se ancla a los marcadores `data-escena` y, cuando está
+ * viva, los respaldos (imágenes quietas) se apartan. Con movimiento reducido o sin WebGL2 se queda la
+ * versión quieta, completa.
+ */
+export function Portada({ datos }: { datos: DatosPortada }) {
+  const builderHref = datos.builderHref ?? "/crear";
+  const raiz = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [estado, setEstado] = useState<Estado>("estatica");
+  const [progreso, setProgreso] = useState(0);
+  const [precarga, setPrecarga] = useState(false);
+  const [sonido, setSonido] = useState(false);
+  const sonidoRef = useRef<{ activar: (on: boolean) => void; toque: (t: "hover" | "clic") => void } | null>(null);
+
+  // Montaje de la escena.
+  useEffect(() => {
+    const el = raiz.current;
+    const cv = canvas.current;
+    if (!el || !cv) return;
+    const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const probar = document.createElement("canvas").getContext("webgl2");
+    if (reducido || !probar) return;
+    probar.getExtension("WEBGL_lose_context")?.loseContext();
+
+    let destruir: (() => void) | null = null;
+    let cancelado = false;
+    setEstado("cargando");
+    setPrecarga(true);
+    (async () => {
+      try {
+        const { montarEscena } = await import("@/lib/escena/portada");
+        if (cancelado) return;
+        const motor = await montarEscena({
+          raiz: el,
+          canvas: cv,
+          tunel: datos.tunel,
+          bobina: datos.bobina,
+          onProgreso: (p) => setProgreso(p),
+          onError: () => {
+            setEstado("estatica");
+            setPrecarga(false);
+          },
+        });
+        if (cancelado) {
+          motor.destruir();
+          return;
+        }
+        destruir = motor.destruir;
+        setProgreso(1);
+        setEstado("viva");
+      } catch {
+        if (!cancelado) {
+          setEstado("estatica");
+          setPrecarga(false);
+        }
+      }
+    })();
+    return () => {
+      cancelado = true;
+      destruir?.();
+    };
+  }, [datos.tunel, datos.bobina]);
+
+  // Revelado de líneas y tono de la cabecera según la sección que está debajo.
+  useEffect(() => {
+    const el = raiz.current;
+    if (!el) return;
+    const revelables = el.querySelectorAll<HTMLElement>("[data-revelar]");
+    if (typeof IntersectionObserver === "undefined") {
+      revelables.forEach((n) => (n.dataset.visto = "1"));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entradas) => {
+        for (const e of entradas) if (e.isIntersecting) (e.target as HTMLElement).dataset.visto = "1";
+      },
+      { rootMargin: "0px 0px -12% 0px", threshold: 0.01 },
+    );
+    revelables.forEach((n) => io.observe(n));
+    const oscuras = [...el.querySelectorAll<HTMLElement>("[data-tono='oscuro']")];
+    const tono = () => {
+      const y = 36;
+      const sobre = oscuras.some((s) => {
+        const r = s.getBoundingClientRect();
+        return r.top <= y && r.bottom >= y;
+      });
+      if (sobre) document.documentElement.dataset.tono = "oscuro";
+      else delete document.documentElement.dataset.tono;
+    };
+    tono();
+    window.addEventListener("scroll", tono, { passive: true });
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", tono);
+      delete document.documentElement.dataset.tono;
+    };
+  }, []);
+
+  // Sonido: apagado por defecto; la preferencia se recuerda en este navegador.
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("kp-sonido") === "1") setSonido(true);
+    } catch {
+      /* sin almacenamiento: queda apagado */
+    }
+  }, []);
+  useEffect(() => {
+    let vivo = true;
+    if (!sonido && !sonidoRef.current) return;
+    (async () => {
+      if (!sonidoRef.current) {
+        const { crearSonido } = await import("@/lib/escena/sonido");
+        if (!vivo) return;
+        sonidoRef.current = crearSonido();
+      }
+      sonidoRef.current.activar(sonido);
+    })();
+    return () => {
+      vivo = false;
+    };
+  }, [sonido]);
+  useEffect(() => {
+    const el = raiz.current;
+    if (!el) return;
+    const sobre = (e: Event) => {
+      if ((e.target as Element).closest?.("a, button")) sonidoRef.current?.toque("hover");
+    };
+    const clic = (e: Event) => {
+      if ((e.target as Element).closest?.("a, button")) sonidoRef.current?.toque("clic");
+    };
+    el.addEventListener("pointerover", sobre);
+    el.addEventListener("click", clic);
+    return () => {
+      el.removeEventListener("pointerover", sobre);
+      el.removeEventListener("click", clic);
+    };
+  }, []);
+
+  const alternarSonido = useCallback(() => {
+    setSonido((s) => {
+      try {
+        localStorage.setItem("kp-sonido", s ? "0" : "1");
+      } catch {
+        /* sin almacenamiento */
+      }
+      return !s;
+    });
+  }, []);
+
+  return (
+    <div ref={raiz} className="kp-p" data-escena-estado={estado}>
+      <canvas ref={canvas} className="kp-p-canvas" aria-hidden="true" />
+      {precarga ? <Precarga progreso={progreso} onFin={() => setPrecarga(false)} /> : null}
+      <Cabecera actual="inicio" builderHref={builderHref} sonido={sonido} onSonido={alternarSonido} />
+
+      <main id="contenido" className="kp-p-main">
+        {/* ── Acto 1 · Héroe ─────────────────────────────────────────────────────── */}
+        <section className="kp-p-heroe" aria-labelledby="portada">
+          <h1 id="portada" className="kp-p-frase" data-revelar>
+            <Lineas lineas={["Webs que se mueven como cine.", "Elige piezas verificadas", "y móntalas sin código."]} />
+          </h1>
+          <div className="kp-p-panel" data-escena="heroe">
+            {/* Respaldo quieto (sin WebGL2 o con movimiento reducido). */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/app/portada/heroe.webp" alt="" width={1600} height={800} className="kp-p-respaldo" />
+          </div>
+          <Cruces texto="Desliza para explorar" />
+        </section>
+
+        {/* ── Acto 2 · Bobina ────────────────────────────────────────────────────── */}
+        <section className="kp-p-bobina" aria-labelledby="bobina-t">
+          <div className="kp-p-cinta" data-escena="cinta-bobina" aria-hidden="true" />
+          <h2 id="bobina-t" className="kp-p-titular" data-revelar>
+            <Lineas lineas={["Ideas en movimiento,", "listas para usar"]} />
+          </h2>
+          <div className="kp-p-bobina-cuerpo">
+            <div className="kp-p-miniatura" data-escena="bobina-mini">
+              {datos.bobina[0]?.poster ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={datos.bobina[0].poster} alt="" width={1280} height={800} className="kp-p-respaldo" />
+              ) : null}
+            </div>
+            <div className="kp-p-bobina-texto" data-revelar>
+              <p>
+                Unimos diseño, movimiento y 3D en piezas que ya funcionan: fondos, transiciones, letras y escenas
+                verificadas una a una. Elige, ajusta y llévatelas a tu web con su prompt, o sin tocar código.
+              </p>
+              <Link href="/animaciones" className="kp-p-pildora">
+                <span className="kp-p-pildora-punto" aria-hidden="true" />
+                Ver la biblioteca
+                <Icon icon={ArrowRight} className="size-4" />
+              </Link>
+            </div>
+          </div>
+          <div className="kp-p-escenario">
+            <div className="kp-p-escenario-fijo">
+              <div className="kp-p-pantalla" data-escena="bobina">
+                {datos.bobina[1]?.poster ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={datos.bobina[1].poster} alt="" width={1280} height={800} className="kp-p-respaldo" />
+                ) : null}
+                <Link href="/animaciones" className="kp-p-ver">
+                  <span>Ver</span>
+                  <span className="kp-p-ver-boton" aria-hidden="true">
+                    <Icon icon={Play} className="size-5" />
+                  </span>
+                  <span>Bobina</span>
+                  <span className="sr-only">: todas las piezas en movimiento en la biblioteca</span>
+                </Link>
+              </div>
+              <Cruces texto={`${datos.piezas} piezas verificadas`} n={5} />
+            </div>
+          </div>
+        </section>
+
+        {/* ── Acto 3 · Destacados ────────────────────────────────────────────────── */}
+        <section className="kp-p-destacados" aria-labelledby="destacados-t">
+          <div className="kp-p-destacados-cabeza">
+            <h2 id="destacados-t" className="kp-p-titulo" data-revelar>
+              <Lineas lineas={["Lo más destacado"]} />
+            </h2>
+            <p className="kp-p-aviso">Webs premium y piezas verificadas, listas para tu proyecto.</p>
+          </div>
+          <ul className="kp-p-rejilla">
+            {datos.destacados.map((d) => (
+              <li key={d.slug} className="kp-p-tarjeta" data-revelar>
+                <Link href={d.href} className="kp-p-tarjeta-enlace" {...(d.externo ? { target: "_blank", rel: "noopener" } : {})}>
+                  <span
+                    className="kp-p-tarjeta-imagen"
+                    data-escena="tarjeta"
+                    data-imagen={d.imagen}
+                    data-profundidad={d.profundidad}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={d.imagen} alt="" width={1200} height={780} loading="lazy" decoding="async" className="kp-p-respaldo" />
+                  </span>
+                  <span className="kp-p-tarjeta-etiquetas">{d.etiquetas.join(" • ")}</span>
+                  <span className="kp-p-tarjeta-nombre">
+                    <Icon icon={ArrowRight} className="kp-p-tarjeta-flecha" />
+                    <span>{d.titulo}</span>
+                    {d.externo ? <span className="sr-only">(se abre en una pestaña nueva)</span> : null}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link href="/animaciones" className="kp-p-pildora kp-p-pildora-centro">
+            <span className="kp-p-pildora-punto" aria-hidden="true" />
+            Ver toda la biblioteca
+            <Icon icon={ArrowRight} className="size-4" />
+          </Link>
+        </section>
+
+        {/* ── Acto 4 · Objetivo y túnel ──────────────────────────────────────────── */}
+        <section className="kp-p-objetivo" aria-labelledby="objetivo-t">
+          <div className="kp-p-cinta kp-p-cinta-2" data-escena="cinta-objetivo" aria-hidden="true" />
+          <h2 id="objetivo-t" className="kp-p-titulo kp-p-objetivo-titulo" data-revelar>
+            <Lineas lineas={["Donde una idea", "se convierte en una", "web que se mueve"]} />
+          </h2>
+          <div className="kp-p-objetivo-cuerpo">
+            <div className="kp-p-marco" data-escena="marco" aria-hidden="true">
+              {datos.destacados[2] ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={datos.destacados[2].imagen} alt="" width={1200} height={780} className="kp-p-respaldo" />
+              ) : null}
+            </div>
+            <div className="kp-p-objetivo-texto" data-revelar>
+              <p>
+                No seguimos modas ni repetimos plantillas. Cada pieza nace de una ficha de conocimiento con fuentes
+                reales y pasa por un validador antes de publicarse.
+              </p>
+              <p>
+                Tú eliges el tono —letra, colores, ritmo— y la app monta una web coherente que puedes copiar como
+                prompt o descargar terminada.
+              </p>
+            </div>
+          </div>
+          <div className="kp-p-tunel" data-tono="oscuro">
+            <div className="kp-p-tunel-fijo" data-escena="tunel">
+              <p className="kp-p-tunel-texto">
+                {PALABRAS_TUNEL.map((fila, f) => (
+                  <span key={f} className="kp-p-tunel-fila">
+                    {fila.map((p, i) => (
+                      <span key={p + i} className="kp-p-palabra" data-palabra={`${f}-${i}`}>
+                        {p}{" "}
+                      </span>
+                    ))}
+                  </span>
+                ))}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Acto 5 · Cierre ────────────────────────────────────────────────────── */}
+        <section className="kp-p-cierre" aria-labelledby="cierre-t">
+          <div className="kp-p-cierre-caja">
+            <span className="kp-p-cierre-cruces" aria-hidden="true">
+              {Array.from({ length: 5 }, (_, i) => (
+                <span key={i} className="kp-p-cruz" />
+              ))}
+            </span>
+            <p className="kp-p-cierre-sub">¿Tienes una idea a punto?</p>
+            <h2 id="cierre-t" className="kp-p-cierre-titulo">
+              <Link href={builderHref}>
+                Creemos
+                <br />
+                tu web.
+              </Link>
+            </h2>
+          </div>
+          <div className="kp-p-sigue" aria-hidden="true">
+            <span className="kp-p-sigue-flecha" />
+            <span>Sigue bajando</span>
+            <span className="kp-p-sigue-flecha" />
+          </div>
+        </section>
+      </main>
+
+      <footer className="kp-p-pie" data-tono="oscuro">
+        <div className="kp-p-pie-marca">
+          <KineticMark className="kp-p-pie-k" />
+          <p>
+            Kinetic Prompts
+            <br />
+            <span>{datos.piezas} piezas verificadas, cada una con su prompt.</span>
+          </p>
+        </div>
+        <nav aria-label="Destinos" className="kp-p-pie-col">
+          <p className="kp-p-pie-titulo">Destinos</p>
+          <ul>
+            <li>
+              <Link href="/animaciones">Biblioteca</Link>
+            </li>
+            <li>
+              <Link href={builderHref}>Crear web</Link>
+            </li>
+            <li>
+              <Link href="/premium">Premium</Link>
+            </li>
+            <li>
+              <Link href={`${builderHref}#asistente`}>
+                Arquitecto final <Icon icon={ArrowUpRight} className="size-4" />
+              </Link>
+            </li>
+          </ul>
+        </nav>
+        <nav aria-label="Apartados de la biblioteca" className="kp-p-pie-col">
+          <p className="kp-p-pie-titulo">Apartados</p>
+          <ul className="kp-p-pie-apartados">
+            {datos.apartados.map((a) => (
+              <li key={a.id}>
+                <Link href={`/animaciones#${a.id}`}>
+                  {a.label} <span className="kp-p-pie-n">{a.count}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </footer>
+    </div>
+  );
+}

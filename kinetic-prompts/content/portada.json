@@ -1,0 +1,39 @@
+{
+  "bobina": [
+    "scene-flight-globe",
+    "scene-city-rise",
+    "hero-window-reveal",
+    "object-light-seam",
+    "scene-photo-ring",
+    "scene-mobius-ribbon",
+    "scene-photo-warp",
+    "background-silk-aurora"
+  ],
+  "caminos": [
+    {
+      "id": "biblioteca",
+      "numero": "01",
+      "titulo": "Biblioteca",
+      "texto": "Efectos verificados, cada uno con su demo y su prompt listo para copiar.",
+      "href": "/animaciones",
+      "imagen": "/app/caminos/biblioteca"
+    },
+    {
+      "id": "crear",
+      "numero": "02",
+      "titulo": "Crear web",
+      "texto": "Elige textos, fondos y transiciones. El prompt de tu web se escribe solo.",
+      "href": "/crear",
+      "imagen": "/app/caminos/crear"
+    },
+    {
+      "id": "premium",
+      "numero": "03",
+      "titulo": "Premium",
+      "texto": "Webs completas de nivel cine que personalizas eligiendo, sin escribir nada.",
+      "href": "/premium",
+      "imagen": "/app/caminos/premium",
+      "etiqueta": "Suscripción"
+    }
+  ]
+}

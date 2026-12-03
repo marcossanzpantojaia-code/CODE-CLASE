@@ -2,6 +2,14 @@
   "section": "webs",
   "slug": "corvo",
   "title": "Corvo · gran turismo eléctrico",
+  "summary": "Lanzamiento de un gran turismo eléctrico: barrido de luz sobre la carrocería, del plano a la chapa y túnel de viento alrededor de la silueta real.",
+  "cover": "preview/recursos/carretera-900.webp",
+  "acts": [
+    "Barrido de luz",
+    "Costura del plano a la chapa",
+    "Túnel de viento",
+    "Frente de pintura"
+  ],
   "sector": "producto-y-tecnologia",
   "level": "cinematografica",
   "pages": [
