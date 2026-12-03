@@ -12,7 +12,7 @@
  * cerámica difusa con brillo, latón metálico).
  */
 import { marcaK } from "./geometria";
-import { compilar, liberarMalla, malla, type Malla, type Programa, tijera } from "./gl";
+import { compilarAsync, liberarMalla, malla, type Malla, type Programa, tijera } from "./gl";
 import {
   add,
   clamp,
@@ -324,10 +324,12 @@ export function crearHeroe(ancla: Element | null, opciones: { cantidad: number }
     ancla,
     orden: 10,
     margen: 80,
-    iniciar(c) {
+    async iniciar(c) {
       gl = c.gl;
-      prog = compilar(gl, VS, FS);
-      progPanel = compilar(gl, VS_PANEL, FS_PANEL);
+      [prog, progPanel] = await Promise.all([
+        compilarAsync(gl, VS, FS),
+        compilarAsync(gl, VS_PANEL, FS_PANEL),
+      ]);
       const { geo, esferas: es } = marcaK();
       esferas = es.map((e) => ({ c: e.c, r: e.r }));
       k = malla(

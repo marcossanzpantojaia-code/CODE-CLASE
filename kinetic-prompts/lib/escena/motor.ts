@@ -115,6 +115,7 @@ export function crearMotor(op: Opciones) {
   let scrollSuave = window.scrollY;
   let scrollPrevio = window.scrollY;
   let moviendoRueda = false;
+  let pintado = false;
 
   const c: Contexto = {
     gl,
@@ -306,6 +307,11 @@ export function crearMotor(op: Opciones) {
       gl.disable(gl.SCISSOR_TEST);
       resolver(gl, c.escena);
       compositor.componer(c, c.escena.tex);
+      if (!pintado) {
+        pintado = true;
+        // Primer fotograma 3D útil (CASE-006): se mide aparte del LCP, que es del DOM.
+        performance.mark("kp-escena-primer-fotograma");
+      }
     } catch (e) {
       vivo = false;
       op.onError?.(e);
@@ -330,6 +336,7 @@ export function crearMotor(op: Opciones) {
   };
 
   async function arrancar() {
+    performance.mark("kp-escena-arranque");
     leerColores();
     dimensionar();
     const total = modulos.length + 1;

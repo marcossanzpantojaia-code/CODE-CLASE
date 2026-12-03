@@ -89,7 +89,7 @@ export function crearBobina(op: {
     margen: 300,
     async iniciar(c) {
       gl = c.gl;
-      lamina = crearLamina(gl);
+      lamina = await crearLamina(gl);
       for (let i = 0; i < 2; i++) {
         const video = document.createElement("video");
         video.muted = true;

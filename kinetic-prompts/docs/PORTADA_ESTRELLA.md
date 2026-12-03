@@ -34,6 +34,26 @@ Su punto flojo en Awwwards es la accesibilidad (7,40). Por eso:
 - **Menú** con foco atrapado, Esc y foco de vuelta al botón.
 - **Sin dependencias nuevas:** WebGL2 propio, sin three.js (no autorizado) y sin GSAP. El objetivo es que la escena pese menos de 60 KB comprimida, frente a sus 305 KB.
 
+## Segunda referencia: Balance Studio (2026-12-03)
+
+**Pedido del dueño:** «haz lo mismo con esta web [thebalancestudio.es], nútrete de sus conocimientos y aplícalos para mejorar nuestra web… todavía podemos mejorar mucho más».
+
+**Análisis completo:** `knowledge/architecture/CASE-006-balance-studio-escena-3d-y-narrativa.md`, con capturas, lista de recursos y auditoría en `knowledge/evidence/research/2026-12-03-balance/`.
+
+| Se toma (técnica)                                                                           | No se toma (es de Balance)                                    |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Cámara narrativa por fotogramas clave, con FOV que encaja el encuadre en cualquier pantalla | La Tierra, el astronauta y sus textos                         |
+| Geometría hecha en código: cero modelos y cero texturas descargadas                         | Su estética de líneas blancas sobre negro                     |
+| Aristas dibujadas desde la propia geometría (el «plano» que se vuelve materia)              | Los rótulos 3D en lugar de texto (el nuestro sigue en el DOM) |
+| Capítulos del DOM sincronizados con el fotograma más cercano                                | Su scroll suavizado (Lenis): el nuestro sigue siendo nativo   |
+| Transiciones hechas con uniforms, sin recrear nada                                          | Su código (no se reproduce ni una línea)                      |
+
+**Donde la superamos** (medido en la propia referencia, ver CASE-006 §11):
+
+- **Contenido primero de verdad:** en Balance, el LCP fue el texto de su precarga (1,2 s) y después un párrafo (3,0 s). En la nuestra es la imagen del héroe, que se pinta antes de que arranque la escena. Las cifras no se comparan entre sí: la suya se midió por internet y la nuestra en local.
+- **Sin WebGL o con movimiento reducido** su página queda vacía o se mueve igual. La nuestra enseña la imagen fija y los cinco capítulos.
+- **Sombras reales** (mapa de sombras con filtrado PCF) y sombras de contacto, que Balance no tiene.
+
 ## Los actos (nuestra versión)
 
 0. **Precarga.**
@@ -59,12 +79,19 @@ Su punto flojo en Awwwards es la accesibilidad (7,40). Por eso:
 4. **Destacados.**
    - Las webs premium (Corvo, Basalto) y piezas elegidas.
    - Tarjetas que entran con giro en perspectiva y tienen **profundidad con el ratón** (mapa de profundidad propio, GL-003), con seguimiento de segundo orden (f, ζ, r).
-5. **Objetivo y túnel.**
-   - Segunda cinta sobre «Donde una idea se convierte en una web que se mueve».
+5. **Objetivo.** Segunda cinta sobre «Donde una idea se convierte en una web que se mueve».
+6. **Equilibrio** (de CASE-006). Una escultura en equilibrio, hecha en código, cuenta cómo trabaja la app en cinco capítulos fijados en pantalla:
+   - **La idea:** la escultura aparece como plano técnico, solo aristas sobre papel, y un barrido de latón la convierte en materia: travertino, vidrio, latón, laca y cerámica.
+   - **Piezas con fuentes:** se despieza; cada pieza flota en su sitio con su sombra.
+   - **Verificación:** vista cenital, las piezas se alinean en una rejilla y una línea de escaneo las recorre.
+   - **Tu tono:** un frente cruza el espacio y lo que queda detrás pasa de papel a noche, con una costura de latón.
+   - **Tu web:** la escultura se vuelve a montar, ya en noche, y la balanza oscila con un muelle de segundo orden.
+   - La cámara recorre cinco fotogramas clave. El texto va en una tarjeta del DOM a la izquierda (abajo en pantallas verticales) y la proyección se descentra para que la escultura no quede debajo.
+7. **Túnel.**
    - Un póster crece hasta llenar la pantalla y entramos en el **túnel de la biblioteca**: paredes con nuestras 57 piezas.
    - Las palabras «ENTRA · EN · LA · BIBLIOTECA…» vuelan hacia la cámara.
    - Tramos de color: noche → bronce → marfil. El final es un fundido a papel.
-6. **Cierre.** «¿Tienes una idea? Creemos tu web.» con cruces, «SIGUE BAJANDO» y pie con destinos y apartados.
+8. **Cierre.** «¿Tienes una idea? Creemos tu web.» con cruces, «SIGUE BAJANDO» y pie con destinos y apartados.
 
 **Siempre activo:**
 
@@ -75,10 +102,12 @@ Su punto flojo en Awwwards es la accesibilidad (7,40). Por eso:
 ## Arquitectura
 
 - **`lib/escena/`:** motor WebGL2 propio, que solo funciona en el cliente.
-  - `gl`: contexto, programas, render targets, texturas y vídeo.
-  - `mates`: matrices, cuaterniones y segundo orden.
+  - `gl`: contexto, programas (compilados en paralelo con `KHR_parallel_shader_compile` cuando existe), render targets, mapas de sombra, texturas y vídeo.
+  - `mates`: matrices, cuaterniones (con slerp) y segundo orden.
+  - `geometria`: cajas biseladas, esferas y cilindros generados en código.
+  - `camara`: cámara narrativa por fotogramas clave (CASE-006), con pruebas unitarias.
   - `motor`: bucle único, scroll suavizado, rectángulos del DOM y pausa fuera de pantalla.
-  - Un módulo por acto: `heroe`, `cinta`, `bobina`, `tarjetas`, `tunel` y `pintura` (estela y pase final).
+  - Un módulo por acto: `heroe`, `cinta`, `bobina`, `tarjetas`, `equilibrio`, `tunel` y `pintura` (estela y pase final).
   - `sonido`.
 - **`components/portada/`:** el DOM de la portada (la información completa) y el montaje del motor.
   - Cada efecto se ancla a un marcador `data-escena="…"` del DOM, como el `ScrollDomRange` de Lusion.
@@ -87,7 +116,9 @@ Su punto flojo en Awwwards es la accesibilidad (7,40). Por eso:
   - DPR ≤ 2 con tope de píxeles;
   - escala dinámica de resolución si bajan los fotogramas (la idea de su FSR);
   - nada se dibuja fuera de pantalla;
-  - vídeos cargados solo al acercarse.
+  - los shaders se compilan en paralelo y sin bloquear el hilo principal mientras se espera;
+  - el motor deja dos marcas de rendimiento: `kp-escena-arranque` y `kp-escena-primer-fotograma`;
+  - `npm run medir:portada [url]` mide LCP, CLS, tareas largas, primer fotograma 3D, bytes por tipo y fotogramas en reposo, en escritorio y en móvil.
 
 ## Fases
 
@@ -104,7 +135,7 @@ Su punto flojo en Awwwards es la accesibilidad (7,40). Por eso:
 
 ## Estado (2026-12-03)
 
-**Hecho y probado** (lint, tipos, 365 pruebas unitarias, e2e y build en verde; capturas revisadas a 320, 375, 768, 1024, 1280 y 1440):
+**Hecho y probado** (lint, tipos, 370 pruebas unitarias, e2e y build en verde; capturas revisadas a 320, 375, 768, 1024, 1280 y 1440; el acto «Equilibrio», a 390, 768, 1280 y 1440):
 
 - **Precarga** con cifras que ruedan y la barra que se dobla en la K.
   - Es decorativa: no se queda con los clics.
@@ -120,20 +151,41 @@ Su punto flojo en Awwwards es la accesibilidad (7,40). Por eso:
   - «VER ▶ BOBINA» solo aparece al final del vuelo, con la imagen velada debajo.
 - **Cintas de latón** (cara de latón, revés de marfil) detrás de los titulares.
 - **Destacados** con entrada en perspectiva por muelle de segundo orden, y profundidad con el ratón gracias a mapas de profundidad propios por saliencia.
-- **Marco** con la imagen de travertino, cristal y latón (APP-2) y su propio mapa de profundidad.
+- **Equilibrio** (sustituye al marco con la imagen APP-2):
+  - 11 piezas hechas en código, con mapa de sombras real (PCF de 8 muestras), sombras de contacto y luz de contorno;
+  - el plano técnico se dibuja con las aristas de la propia geometría y un barrido lo convierte en materia;
+  - despiece, rejilla con escaneo, barrido espacial de tono con costura de latón y montaje final en noche;
+  - cámara narrativa con cinco fotogramas clave y una tarjeta de capítulos del DOM que la sigue (y cambia de tono cuando el frente pasa por su centro);
+  - modo quieto: una imagen de 13 KB renderizada con nuestra propia escena y los cinco capítulos en lista.
 - **Túnel** con las 57 piezas.
   - Las tres frases vuelan hacia la cámara sobre un fondo oscuro, y la luz del final solo se enciende cuando han pasado.
   - Después se funde en papel y el cierre sube encima de ese final, sin dejar una pantalla vacía.
 - **Movimiento reducido o sin WebGL2:** la misma página, quieta y con imágenes.
-- **Peso de la escena:** unos 27 KB comprimidos con gzip, sin dependencias nuevas.
+- **Peso de la escena:** todos los módulos, el acto «Equilibrio» incluido, van en un archivo de 77,6 KB que ocupa 27,5 KB con gzip. Sin dependencias nuevas.
+
+**Medición** (`npm run medir:portada` contra `npm run build` + `next start`, en local, dos pasadas; Chromium sin GPU, con WebGL por software):
+
+| Medida                               | Escritorio 1440 × 900        | Móvil 390 × 844 (DPR 2)     |
+| ------------------------------------ | ---------------------------- | --------------------------- |
+| LCP                                  | 88–120 ms (imagen del héroe) | 76–96 ms (imagen del héroe) |
+| CLS                                  | 0                            | 0                           |
+| Arranque de la escena                | 177–198 ms                   | 179–184 ms                  |
+| Primer fotograma 3D                  | 539–556 ms                   | 459–482 ms                  |
+| Bloqueo hasta el primer fotograma 3D | 422–434 ms                   | 81–89 ms                    |
+| JavaScript transferido               | 263 KB en 15 archivos        | 263 KB en 15 archivos       |
+| Total de la primera visita           | 1,57 MB                      | 1,57 MB                     |
+| Fotogramas por segundo en reposo     | 9                            | 9–10                        |
+
+- Los fotogramas por segundo y las tareas largas salen de un contenedor sin GPU: con WebGL por software cada fotograma tarda unos 100 ms. Sirven para comparar versiones, no como cifra real. En un equipo con GPU no se ha medido todavía.
+- En la primera visita se descargaban el primer vídeo de la bobina (542 KB) y las texturas de destacados y del túnel, aunque estén lejos de la pantalla.
 
 **Distinto de lo planeado:**
 
 - Entre piezas de la bobina hay una transición líquida, no persianas ni costura de luz.
 - El túnel va de gris a color y termina en papel; no tiene tramos noche → bronce → marfil.
-- En lugar del póster que crece antes del túnel está el marco con profundidad.
+- En lugar del póster que crece antes del túnel está el acto «Equilibrio».
 
 **Pendiente:**
 
 - En el móvil, que la inclinación del teléfono haga de ratón (con permiso en iOS).
-- Medir los fotogramas por segundo en un móvil real.
+- Medir los fotogramas por segundo y las sombras en un equipo con GPU y en un móvil real.

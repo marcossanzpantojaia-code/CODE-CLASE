@@ -44,7 +44,7 @@ export function crearTarjetas(elementos: HTMLElement[], marco: HTMLElement | nul
     orden: 30,
     async iniciar(c) {
       gl = c.gl;
-      lamina = crearLamina(gl);
+      lamina = await crearLamina(gl);
       for (const el of elementos) tarjetas.push(nueva(el, false));
       if (marco) tarjetas.push(nueva(marco, true));
       await Promise.all(

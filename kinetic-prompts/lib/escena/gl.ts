@@ -8,14 +8,11 @@ export type Programa = {
   u: Record<string, WebGLUniformLocation | null>;
 };
 
-export function compilar(gl: WebGL2RenderingContext, vs: string, fs: string): Programa {
+function empezar(gl: WebGL2RenderingContext, vs: string, fs: string) {
   const sh = (tipo: number, src: string) => {
     const s = gl.createShader(tipo)!;
     gl.shaderSource(s, src);
     gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) {
-      throw new Error(`shader: ${gl.getShaderInfoLog(s) ?? "error"}`);
-    }
     return s;
   };
   const p = gl.createProgram()!;
@@ -24,8 +21,17 @@ export function compilar(gl: WebGL2RenderingContext, vs: string, fs: string): Pr
   gl.attachShader(p, v);
   gl.attachShader(p, f);
   gl.linkProgram(p);
+  return { p, v, f };
+}
+
+function terminar(gl: WebGL2RenderingContext, { p, v, f }: ReturnType<typeof empezar>): Programa {
   if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) {
-    throw new Error(`programa: ${gl.getProgramInfoLog(p) ?? "error"}`);
+    const detalle =
+      (!gl.getShaderParameter(v, gl.COMPILE_STATUS) && gl.getShaderInfoLog(v)) ||
+      (!gl.getShaderParameter(f, gl.COMPILE_STATUS) && gl.getShaderInfoLog(f)) ||
+      gl.getProgramInfoLog(p) ||
+      "error";
+    throw new Error(`programa: ${detalle}`);
   }
   gl.deleteShader(v);
   gl.deleteShader(f);
@@ -38,6 +44,33 @@ export function compilar(gl: WebGL2RenderingContext, vs: string, fs: string): Pr
     u[nombre] = gl.getUniformLocation(p, info.name);
   }
   return { id: p, u };
+}
+
+export function compilar(gl: WebGL2RenderingContext, vs: string, fs: string): Programa {
+  return terminar(gl, empezar(gl, vs, fs));
+}
+
+const COMPLETION_STATUS_KHR = 0x91b1;
+
+/**
+ * Compila sin bloquear el hilo principal cuando el navegador lo permite (KHR_parallel_shader_compile,
+ * CASE-006: la compilación de shaders es lo que dispara el INP de una escena 3D). Sin la extensión,
+ * compila como `compilar`. Lee el estado solo cuando el driver dice que ha terminado.
+ */
+export async function compilarAsync(gl: WebGL2RenderingContext, vs: string, fs: string): Promise<Programa> {
+  const ext = gl.getExtension("KHR_parallel_shader_compile");
+  const partes = empezar(gl, vs, fs);
+  if (ext) {
+    const inicio = performance.now();
+    while (
+      !gl.isContextLost() &&
+      !gl.getProgramParameter(partes.p, COMPLETION_STATUS_KHR) &&
+      performance.now() - inicio < 8000
+    ) {
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+    }
+  }
+  return terminar(gl, partes);
 }
 
 /** Vértice del triángulo a pantalla completa (sin búferes: usa gl_VertexID). */
@@ -116,6 +149,34 @@ export function destino(
   }
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   return d;
+}
+
+/** Mapa de sombras: textura de profundidad que se compara al leerla (PCF por hardware). */
+export type MapaSombra = { fb: WebGLFramebuffer; tex: WebGLTexture; tam: number };
+
+export function mapaSombra(gl: WebGL2RenderingContext, tam: number): MapaSombra {
+  const tex = gl.createTexture()!;
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, tam, tam);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+  const fb = gl.createFramebuffer()!;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, tex, 0);
+  gl.drawBuffers([gl.NONE]);
+  gl.readBuffer(gl.NONE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return { fb, tex, tam };
+}
+
+export function liberarSombra(gl: WebGL2RenderingContext, s: MapaSombra | null | undefined) {
+  if (!s) return;
+  gl.deleteFramebuffer(s.fb);
+  gl.deleteTexture(s.tex);
 }
 
 /** Empieza a dibujar en el destino (en el búfer con muestras si lo tiene). */

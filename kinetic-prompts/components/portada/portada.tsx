@@ -60,6 +60,33 @@ function Cruces({ texto, n = 4 }: { texto: string; n?: number }) {
   );
 }
 
+/** Capítulos del acto «Equilibrio» (CASE-006): uno por fotograma clave de la cámara. */
+const CAPITULOS = [
+  {
+    titulo: "La idea",
+    texto: "Empiezas con una idea, no con una plantilla. Primero, un plano: qué tiene que contar tu web.",
+  },
+  {
+    titulo: "Piezas con fuentes",
+    texto:
+      "Cada pieza nace de una ficha de conocimiento con fuentes reales: cómo se hace, cuánto pesa y qué puede fallar.",
+  },
+  {
+    titulo: "Verificación",
+    texto:
+      "Antes de publicarse, cada pieza pasa por un validador: consola limpia, movimiento reducido y rendimiento.",
+  },
+  {
+    titulo: "Tu tono",
+    texto:
+      "Tú eliges letra, colores y ritmo. Las mismas piezas cambian de material sin perder el equilibrio.",
+  },
+  {
+    titulo: "Tu web",
+    texto: "La app monta una web coherente que copias como prompt o descargas terminada.",
+  },
+];
+
 const PALABRAS_TUNEL = [
   ["ENTRA", "EN", "LA", "BIBLIOTECA"],
   ["Y", "DEJA", "QUE", "TU"],
@@ -154,7 +181,8 @@ export function Portada({ datos }: { datos: DatosPortada }) {
       { rootMargin: "0px 0px -12% 0px", threshold: 0.01 },
     );
     revelables.forEach((n) => io.observe(n));
-    const oscuras = [...el.querySelectorAll<HTMLElement>("[data-tono='oscuro']")];
+    // Las secciones con tono (algunas lo cambian con la escena, como el túnel o «Equilibrio»).
+    const oscuras = [...el.querySelectorAll<HTMLElement>("[data-tono]")];
     const tono = () => {
       const y = 36;
       const sobre = oscuras.some((s) => {
@@ -368,26 +396,48 @@ export function Portada({ datos }: { datos: DatosPortada }) {
           <h2 id="objetivo-t" className="kp-p-titulo kp-p-objetivo-titulo" data-revelar>
             <Lineas lineas={["Donde una idea", "se convierte en una", "web que se mueve"]} />
           </h2>
-          <div className="kp-p-objetivo-cuerpo">
-            <div
-              className="kp-p-marco"
-              data-escena="marco"
-              data-imagen="/app/portada/marco.webp"
-              data-profundidad="/app/portada/marco-prof.webp"
-              aria-hidden="true"
-            >
+          {/* Equilibrio (CASE-006): la cámara recorre una escultura hecha en código; cada capítulo es
+              texto real y el fotograma clave más cercano decide cuál se ve. */}
+          <div className="kp-p-equilibrio" data-tono="claro">
+            <div className="kp-p-equilibrio-fijo" data-escena="equilibrio">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/app/portada/marco.webp" alt="" width={1200} height={900} className="kp-p-respaldo" />
-            </div>
-            <div className="kp-p-objetivo-texto" data-revelar>
-              <p>
-                No seguimos modas ni repetimos plantillas. Cada pieza nace de una ficha de conocimiento con
-                fuentes reales y pasa por un validador antes de publicarse.
-              </p>
-              <p>
-                Tú eliges el tono —letra, colores, ritmo— y la app monta una web coherente que puedes copiar
-                como prompt o descargar terminada.
-              </p>
+              <img
+                src="/app/portada/equilibrio.webp"
+                alt=""
+                width={1600}
+                height={1000}
+                loading="lazy"
+                decoding="async"
+                className="kp-p-respaldo kp-p-equilibrio-respaldo"
+              />
+              <div className="kp-p-capitulos">
+                <ol className="kp-p-capitulos-lista">
+                  {CAPITULOS.map((c, i) => (
+                    <li
+                      key={c.titulo}
+                      className="kp-p-capitulo"
+                      data-capitulo={i}
+                      data-activo={i === 0 ? "" : undefined}
+                    >
+                      <span className="kp-p-capitulo-n">
+                        {String(i + 1).padStart(2, "0")} / {String(CAPITULOS.length).padStart(2, "0")}
+                      </span>
+                      <h3 className="kp-p-capitulo-titulo">{c.titulo}</h3>
+                      <p className="kp-p-capitulo-texto">{c.texto}</p>
+                    </li>
+                  ))}
+                </ol>
+                <span className="kp-p-capitulos-puntos" aria-hidden="true">
+                  {CAPITULOS.map((c, i) => (
+                    <span
+                      key={c.titulo}
+                      className="kp-p-capitulos-punto"
+                      data-punto={i}
+                      data-activo={i === 0 ? "" : undefined}
+                    />
+                  ))}
+                </span>
+              </div>
             </div>
           </div>
           <div className="kp-p-tunel" data-tono="oscuro">

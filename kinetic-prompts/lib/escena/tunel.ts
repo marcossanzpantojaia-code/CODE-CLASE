@@ -7,7 +7,7 @@
  */
 import {
   cargarImagen,
-  compilar,
+  compilarAsync,
   liberarMalla,
   malla,
   type Malla,
@@ -206,9 +206,13 @@ export function crearTunel(op: {
     margen: 0,
     async iniciar(c) {
       gl = c.gl;
-      prog = compilar(gl, VS, FS);
-      progFondo = compilar(gl, VS_PANTALLA, FS_FONDO);
-      const a = await cargarImagen(gl, op.atlas.url);
+      const [p1, p2, a] = await Promise.all([
+        compilarAsync(gl, VS, FS),
+        compilarAsync(gl, VS_PANTALLA, FS_FONDO),
+        cargarImagen(gl, op.atlas.url),
+      ]);
+      prog = p1;
+      progFondo = p2;
       atlas = a.tex;
       construir(c.ancho / c.alto);
       // Agrupa las palabras por fila según su `data-palabra` («fila-índice»).

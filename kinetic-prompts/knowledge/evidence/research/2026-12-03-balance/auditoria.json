@@ -1,0 +1,165 @@
+{
+ "fecha": "2026-12-03",
+ "herramienta": "Chromium sin cabeza (Playwright) con WebGL por software (SwiftShader); agente de usuario por defecto",
+ "escritorio": {
+  "viewport": "1440x900",
+  "alto_pagina": 8100,
+  "load_ms": 2243,
+  "nav": {
+   "ttfb": 836,
+   "dcl": 1158,
+   "load": 2239,
+   "htmlTx": 8369,
+   "htmlDec": 42641
+  },
+  "three": "185",
+  "lenis_clase_html": true,
+  "next_app_router": true,
+  "canvas": [
+   {
+    "w": 1440,
+    "h": 900,
+    "css": "1440x900",
+    "pos": "static",
+    "padrePos": "static",
+    "z": "auto",
+    "top": 0,
+    "clase": "",
+    "padre": "DIV."
+   }
+  ],
+  "contexto": [
+   {
+    "tipo": "webgl2",
+    "attrs": "{\"alpha\":true,\"depth\":true,\"stencil\":false,\"antialias\":true,\"premultipliedAlpha\":true,\"preserveDrawingBuffer\":false,\"powerPreference\":\"high-performance\",\"failIfMajorPerformanceCaveat\":false}",
+    "t": 3017
+   }
+  ],
+  "programas": 7,
+  "shaders_glsl300": 14,
+  "texturas_subidas": [
+   [
+    1,
+    1,
+    "datos"
+   ],
+   [
+    1,
+    1,
+    "datos"
+   ],
+   [
+    1,
+    1,
+    "datos"
+   ],
+   [
+    1,
+    1,
+    "datos"
+   ],
+   [
+    1,
+    1,
+    "datos"
+   ],
+   [
+    1,
+    1,
+    "datos"
+   ],
+   [
+    1,
+    1,
+    "datos"
+   ]
+  ],
+  "extensiones": [
+   "EXT_color_buffer_float",
+   "WEBGL_clip_cull_distance",
+   "OES_texture_float_linear",
+   "EXT_color_buffer_half_float",
+   "WEBGL_multisampled_render_to_texture",
+   "WEBGL_render_shared_exponent",
+   "KHR_parallel_shader_compile",
+   "EXT_texture_filter_anisotropic"
+  ],
+  "primer_dibujo_ms": 3179,
+  "lcp_antes_de_interactuar": [
+   {
+    "t": 1176,
+    "el": "DIV.loader__b",
+    "tam": 4806,
+    "url": ""
+   },
+   {
+    "t": 2992,
+    "el": "P.",
+    "tam": 22258,
+    "url": ""
+   }
+  ],
+  "cls": 0.0001,
+  "tareas_largas": 49,
+  "fps_reposo_software": 30,
+  "dibujos_por_segundo_reposo": 750,
+  "fuentes": [
+   "DM Mono 400 normal",
+   "Anton 400 normal"
+  ]
+ },
+ "movil": {
+  "viewport": "390x844",
+  "alto_pagina": 7596,
+  "contexto": [
+   {
+    "tipo": "webgl2",
+    "attrs": "{\"alpha\":true,\"depth\":true,\"stencil\":false,\"antialias\":true,\"premultipliedAlpha\":true,\"preserveDrawingBuffer\":false,\"powerPreference\":\"high-performance\",\"failIfMajorPerformanceCaveat\":false}",
+    "t": 2664
+   }
+  ],
+  "programas": 7,
+  "lcp_antes_de_bajar": [
+   {
+    "t": 872,
+    "el": "DIV.loader__b",
+    "tam": 4806,
+    "url": ""
+   },
+   {
+    "t": 2620,
+    "el": "P.",
+    "tam": 18408,
+    "url": ""
+   }
+  ],
+  "fps_reposo_software": 39
+ },
+ "variantes": {
+  "canvas_contenedor": "canvas < div < div(relative) < div.fr__canvas (position:fixed; z-index:0); sigue en top 0 tras bajar 3000 px; 1 solo canvas",
+  "movimiento_reducido": "la escena 3D se crea y se mueve igual; 2 reglas CSS con prefers-reduced-motion; ninguna en el JS",
+  "sin_webgl": "errores de THREE.WebGLRenderer y página vacía: el texto grande es geometría GL; el h1 del DOM mide 1 px de ancho (solo lector de pantalla)"
+ },
+ "firmas_en_el_js": {
+  "gsap": 0,
+  "ScrollTrigger": 0,
+  "lenis": "1.3.25 (lerp 0.055, wheelMultiplier 0.85, touchMultiplier 1.1)",
+  "@react-three/fiber": "sí (cadenas R3F, useFrame)",
+  "drei": 0,
+  "cargadores_de_modelos (GLTF/DRACO/KTX2)": 0,
+  "EdgesGeometry/LineSegments en el código de la web": "sí",
+  "texto": "contornos propios → Shape/ExtrudeGeometry (sin FontLoader) y aristas con EdgesGeometry",
+  "camara": "fotogramas clave {t, pos, mira, fov, encuadre}; FOV mínimo que encaja el encuadre según el aspecto; suavizado exponencial independiente de los fps; paralaje del puntero; el fotograma clave más cercano decide el capítulo del DOM",
+  "uniforms_de_transicion": [
+   "uComp",
+   "uCorr",
+   "uCorrW",
+   "uVoidR",
+   "uOpen",
+   "uCols",
+   "uSalida"
+  ],
+  "sombras_en_mallas_de_la_web (castShadow/receiveShadow)": 0,
+  "prefers-reduced-motion_en_js": 0
+ }
+}

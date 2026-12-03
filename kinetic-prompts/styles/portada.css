@@ -70,8 +70,7 @@ html:has(.kp-p) body {
 .kp-p:not([data-escena-estado="estatica"]) [data-revelar][data-visto] .kp-p-linea > span {
   transform: none;
 }
-.kp-p:not([data-escena-estado="estatica"]) .kp-p-bobina-texto[data-revelar],
-.kp-p:not([data-escena-estado="estatica"]) .kp-p-objetivo-texto[data-revelar] {
+.kp-p:not([data-escena-estado="estatica"]) .kp-p-bobina-texto[data-revelar] {
   opacity: 0;
   transform: translateY(calc(var(--space-unit) * 10));
   transition:
@@ -660,27 +659,142 @@ a:hover .kp-m-oscura-texto .kp-c-rueda > span + span {
 .kp-p-objetivo {
   padding-top: calc(var(--space-unit) * 40);
 }
-.kp-p-objetivo-cuerpo {
+/* Equilibrio (CASE-006). Quieto (movimiento reducido o sin WebGL2): la imagen y los cinco capítulos a la
+   vista. Con la escena: un escenario fijo de una pantalla que la cámara recorre al bajar; se ve un
+   capítulo cada vez (el del fotograma clave más cercano) dentro de una tarjeta legible sobre cualquier
+   fondo. */
+.kp-p-equilibrio {
+  position: relative;
+  margin-top: calc(var(--space-unit) * 16);
+}
+.kp-p-equilibrio-fijo {
   display: grid;
   grid-template-columns: var(--rejilla);
   column-gap: var(--portada-hueco);
-  align-items: start;
-  margin-top: calc(var(--space-unit) * 16);
+  row-gap: calc(var(--space-unit) * 10);
+  align-items: center;
 }
-.kp-p-marco {
-  grid-column: 1 / span 5;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
+.kp-p-equilibrio-respaldo {
+  grid-column: 1 / span 7;
+  aspect-ratio: 16 / 10;
   border-radius: var(--portada-radio);
-  background-color: var(--escena-noche);
 }
-.kp-p-objetivo-texto {
-  grid-column: 8 / span 4;
+.kp-p-capitulos {
+  grid-column: 8 / span 5;
   display: grid;
-  gap: calc(var(--space-unit) * 5);
+  gap: calc(var(--space-unit) * 6);
+}
+.kp-p-capitulos-lista {
+  display: grid;
+  gap: calc(var(--space-unit) * 6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kp-p-capitulo {
+  display: grid;
+  gap: calc(var(--space-unit) * 2);
+}
+.kp-p-capitulo-n {
+  font-family: var(--family-mono);
+  font-size: var(--portada-etiqueta);
+  letter-spacing: var(--portada-etiqueta-track);
+  color: var(--escena-tenue);
+}
+.kp-p-capitulo-titulo {
+  font-family: var(--family-display);
+  font-size: var(--portada-tarjeta);
+  font-weight: 560;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.kp-p-capitulo-texto {
+  max-width: 34ch;
   font-size: var(--fs-16);
   line-height: 1.45;
 }
+.kp-p-capitulos-puntos {
+  display: none;
+}
+
+.kp-p:not([data-escena-estado="estatica"]) .kp-p-equilibrio {
+  height: var(--portada-equilibrio-largo);
+  margin-inline: calc(var(--portada-margen) * -1);
+}
+.kp-p:not([data-escena-estado="estatica"]) .kp-p-equilibrio-fijo {
+  position: sticky;
+  top: 0;
+  display: block;
+  height: 100svh;
+  overflow: hidden;
+}
+.kp-p:not([data-escena-estado="estatica"]) .kp-p-equilibrio-respaldo {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.kp-p:not([data-escena-estado="estatica"]) .kp-p-capitulos {
+  position: absolute;
+  top: 50%;
+  left: var(--portada-margen);
+  width: min(var(--portada-capitulo-ancho), 36vw);
+  padding: calc(var(--space-unit) * 7);
+  overflow: hidden;
+  border: 1px solid var(--escena-linea);
+  border-radius: var(--portada-radio);
+  background-color: var(--escena-papel);
+  transform: translateY(-50%);
+}
+.kp-p:not([data-escena-estado="estatica"]) .kp-p-equilibrio[data-tono="oscuro"] .kp-p-capitulos {
+  border-color: var(--escena-linea-noche);
+  background-color: var(--stage);
+  color: var(--on-stage);
+}
+.kp-p:not([data-escena-estado="estatica"]) .kp-p-equilibrio[data-tono="oscuro"] .kp-p-capitulo-n {
+  color: var(--stage-muted);
+}
+/* Los cinco capítulos ocupan la misma celda: la tarjeta mide lo del más largo y no salta. */
+.kp-p:not([data-escena-estado="estatica"]) .kp-p-capitulo {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(calc(var(--space-unit) * 3));
+  transition:
+    opacity var(--dur-ui) var(--ease),
+    transform var(--dur-signature) var(--ease);
+}
+.kp-p:not([data-escena-estado="estatica"]) .kp-p-capitulo[data-activo] {
+  opacity: 1;
+  transform: none;
+  transition-delay: var(--dur-hover);
+}
+.kp-p:not([data-escena-estado="estatica"]) .kp-p-capitulos-puntos {
+  display: flex;
+  gap: calc(var(--space-unit) * 1.5);
+}
+.kp-p-capitulos-punto {
+  flex: 1;
+  height: 2px;
+  background-color: currentColor;
+  opacity: 0.18;
+  transition: opacity var(--dur-ui) var(--ease);
+}
+.kp-p-capitulos-punto[data-activo] {
+  opacity: 1;
+}
+/* Avance del recorrido: una línea fina al pie de la tarjeta (solo transform). */
+.kp-p:not([data-escena-estado="estatica"]) .kp-p-capitulos::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background-color: var(--escena-laton);
+  transform: scaleX(var(--equilibrio-p, 0));
+  transform-origin: left;
+}
+
 .kp-p-tunel {
   position: relative;
   height: var(--portada-tunel-largo);
@@ -948,14 +1062,14 @@ a:hover .kp-m-oscura-texto .kp-c-rueda > span + span {
 /* ── Móvil y tableta ────────────────────────────────────────────────────────────── */
 @media (max-width: 1023px) {
   .kp-p-bobina-cuerpo,
-  .kp-p-objetivo-cuerpo {
+  .kp-p-equilibrio-fijo {
     grid-template-columns: 1fr;
     row-gap: calc(var(--space-unit) * 10);
   }
   .kp-p-miniatura,
   .kp-p-bobina-texto,
-  .kp-p-marco,
-  .kp-p-objetivo-texto {
+  .kp-p-equilibrio-respaldo,
+  .kp-p-capitulos {
     grid-column: 1 / -1;
   }
   .kp-p-miniatura {
@@ -1049,6 +1163,9 @@ a:hover .kp-m-oscura-texto .kp-c-rueda > span + span {
   }
   .kp-p-tunel {
     height: var(--portada-tunel-largo-movil);
+  }
+  .kp-p:not([data-escena-estado="estatica"]) .kp-p-equilibrio {
+    height: var(--portada-equilibrio-largo-movil);
   }
   .kp-p[data-escena-estado="viva"] .kp-p-cierre {
     margin-top: calc(var(--portada-tunel-solape-movil) * -1);
@@ -1159,5 +1276,18 @@ a:hover .kp-m-oscura-texto .kp-c-rueda > span + span {
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+}
+
+/* Escenario en vertical (mismo umbral que la cámara de lib/escena/equilibrio.ts): la escultura arriba y
+   la tarjeta del capítulo abajo, a todo el ancho. */
+@media (max-aspect-ratio: 9/10) {
+  .kp-p:not([data-escena-estado="estatica"]) .kp-p-capitulos {
+    top: auto;
+    right: var(--portada-margen);
+    bottom: calc(var(--portada-margen) + env(safe-area-inset-bottom));
+    width: auto;
+    padding: calc(var(--space-unit) * 5);
+    transform: none;
   }
 }

@@ -8,7 +8,7 @@
  * desplaza más en lo cercano que en lo lejano (parallax de oclusión en pocos pasos), lo que da volumen
  * a una foto plana sin 3D real.
  */
-import { compilar, liberarMalla, malla, type Malla, type Programa } from "./gl";
+import { compilarAsync, liberarMalla, malla, type Malla, type Programa } from "./gl";
 import type { Contexto, Rect } from "./motor";
 
 const VS = /* glsl */ `#version 300 es
@@ -156,8 +156,8 @@ export type ParametrosLamina = {
   velo?: number;
 };
 
-export function crearLamina(gl: WebGL2RenderingContext) {
-  const prog: Programa = compilar(gl, VS, FS);
+export async function crearLamina(gl: WebGL2RenderingContext) {
+  const prog: Programa = await compilarAsync(gl, VS, FS);
   // Rejilla fina para que la curva y la onda sean suaves.
   const NX = 48;
   const NY = 24;
@@ -233,4 +233,4 @@ export function crearLamina(gl: WebGL2RenderingContext) {
   };
 }
 
-export type Lamina = ReturnType<typeof crearLamina>;
+export type Lamina = Awaited<ReturnType<typeof crearLamina>>;

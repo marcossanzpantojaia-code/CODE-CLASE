@@ -156,6 +156,7 @@ Versión 0.32.0 · Lotes 0–32 · 2026-11-04 · **Presupuesto 0 €**: solo rec
 | ASSET-001 | Origen, licencias y máscaras de los recursos visuales | [frontend/ASSET-001](frontend/ASSET-001-origen-licencias-y-mascaras-de-recursos-visuales.md) | ambos | INVESTIGADO | Licencias oficiales |
 | CASE-004 | Casos verificables (OPTIKKA, Apple) y clasificación R1–R4 de referencias | [architecture/CASE-004](architecture/CASE-004-casos-verificables-animacion-prerenderizada.md) | cinematográfico | INVESTIGADO | Inspección DOM/red + Awwwards |
 | CASE-005 | Lusion v3 (Site of the Year 2023): escena WebGL única sincronizada con el DOM, física propia, pintura de cursor, túnel, sonido y precarga | [architecture/CASE-005](architecture/CASE-005-lusion-v3-web-de-estudio-3d.md) | cinematográfico | INVESTIGADO | Inspección DOM/CSS/red + capturas + Awwwards (2026-12-02) |
+| CASE-006 | Balance Studio: escena 3D única con cámara por fotogramas clave que gobierna los capítulos del DOM, geometría generada en código, «contenido primero» y cifras publicadas frente a medidas | [architecture/CASE-006](architecture/CASE-006-balance-studio-escena-3d-y-narrativa.md) | cinematográfico | INVESTIGADO | Inspección DOM/red/WebGL + capturas + artículos del estudio + web.dev (2026-12-03) |
 | BLEND-001 | Blender para producto web: modelo, materiales, luz, render con alfa, *holdout*, medir el coste | [threejs/BLEND-001](threejs/BLEND-001-blender-para-producto-web.md) | cinematográfico | INVESTIGADO | Código de Blender + Poly Haven + Sketchfab |
 | PROD-001 | Movimiento corto de producto: 7 alternativas y prueba elegida | [animations/PROD-001](animations/PROD-001-movimiento-corto-de-producto-alternativas.md) | cinematográfico | INVESTIGADO | Síntesis + casos R1 |
 | BLEND-002 | Escena de producto reproducible por script (bpy): patrón, límites, registro, verificación de la API | [threejs/BLEND-002](threejs/BLEND-002-escena-de-producto-por-script-reproducible.md) | cinematográfico | PROPUESTO | Código de Blender v5.2.3 + script propio |
@@ -312,6 +313,8 @@ Versión 0.32.0 · Lotes 0–32 · 2026-11-04 · **Presupuesto 0 €**: solo rec
 | De dónde saco fotos, renders o vídeos y con qué licencia | ASSET-001, `integration/ESTRATEGIA_RECURSOS_VISUALES.md` |
 | ¿Esta referencia es una web real o un vídeo/IA? | CASE-004 |
 | Portada «de premio» con escena 3D, física, cursor que deforma y túnel final | CASE-005, GL-001, GL-003, PHYS-001, INST-001 |
+| Cámara narrativa con el scroll: fotogramas clave, FOV que encaja en cualquier pantalla y capítulos del DOM sincronizados | CASE-006 |
+| ¿El 3D pesa? Contenido primero, geometría en código y cómo comprobar las cifras de un estudio | CASE-006 |
 | Medir cómo entra y sale cada elemento con el scroll | EVAL-001 (C2), `integration/tools/curvas_scroll.mjs` |
 | Fotograma de producto con calidad de anuncio (Blender) | BLEND-001, BLEND-002, ART-001, `integration/INFORME_VIABILIDAD_HITO_A.md` |
 | Generar una escena de Blender por script (sin interfaz) | BLEND-002, `integration/blender/` |

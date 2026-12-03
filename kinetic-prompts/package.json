@@ -19,7 +19,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "contenido": "node scripts/sync-content.mjs",
-    "contenido:watch": "node scripts/sync-content.mjs --watch"
+    "contenido:watch": "node scripts/sync-content.mjs --watch",
+    "medir:portada": "node scripts/medir-portada.mjs"
   },
   "dependencies": {
     "lucide-react": "1.81.0",

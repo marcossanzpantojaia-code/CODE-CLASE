@@ -161,10 +161,13 @@
   --escena-laca: #121116;
   --escena-marfil: #ebe4d6;
   --escena-laton: #d6a95c;
+  --escena-travertino: #d9ccb4; /* acto «Equilibrio» (CASE-006): piedra cálida */
+  --escena-vidrio: #c8d2cf; /* vidrio esmerilado, un punto frío */
   --escena-tinta: #17161c; /* texto sobre el papel: 15,5:1 */
   --escena-tenue: color-mix(in srgb, var(--escena-tinta) 68%, var(--escena-papel)); /* 5,8:1 */
   --escena-linea: color-mix(in srgb, var(--escena-tinta) 14%, var(--escena-papel));
   --escena-pildora: color-mix(in srgb, var(--escena-tinta) 7%, var(--escena-papel));
+  --escena-linea-noche: color-mix(in srgb, var(--on-stage) 16%, var(--stage));
   --portada-margen: max(5vw, var(--gutter-mobile));
   --portada-hueco: 2vw;
   --portada-radio: var(--r-card);
@@ -192,6 +195,9 @@
   --portada-tunel-largo: 420svh; /* recorrido del túnel */
   --portada-tunel-largo-movil: 320svh;
   --portada-tunel-solape: 60svh; /* el cierre sube sobre el final del túnel, ya en papel */
+  --portada-equilibrio-largo: 520svh; /* recorrido del acto «Equilibrio»: cinco capítulos */
+  --portada-equilibrio-largo-movil: 460svh;
+  --portada-capitulo-ancho: 26rem;
   --portada-tunel-solape-movil: 40svh;
   --r-pildora: 999px;
   --dur-revelado: 900ms; /* entrada de líneas de texto */

@@ -70,6 +70,32 @@ export function qIntegrate(q: Q, w: V3, dt: number): Q {
     q[3] + 0.5 * dt * dq[3],
   ]);
 }
+/** Interpolación esférica entre dos orientaciones (por el camino corto). */
+export function qSlerp(a: Q, b: Q, t: number): Q {
+  let d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+  let bb: Q = b;
+  if (d < 0) {
+    d = -d;
+    bb = [-b[0], -b[1], -b[2], -b[3]];
+  }
+  if (d > 0.9995) {
+    return qNorm([
+      a[0] + (bb[0] - a[0]) * t,
+      a[1] + (bb[1] - a[1]) * t,
+      a[2] + (bb[2] - a[2]) * t,
+      a[3] + (bb[3] - a[3]) * t,
+    ]);
+  }
+  const th = Math.acos(d);
+  const s = Math.sin(th);
+  const wa = Math.sin((1 - t) * th) / s;
+  const wb = Math.sin(t * th) / s;
+  return [a[0] * wa + bb[0] * wb, a[1] * wa + bb[1] * wb, a[2] * wa + bb[2] * wb, a[3] * wa + bb[3] * wb];
+}
+/** Orientación a partir de giros en X, Y y Z (en ese orden), en radianes. */
+export function qEuler(x: number, y: number, z: number): Q {
+  return qMul(qMul(qAxis([0, 0, 1], z), qAxis([0, 1, 0], y)), qAxis([1, 0, 0], x));
+}
 export function qRandom(rand: () => number): Q {
   const u1 = rand();
   const u2 = rand() * Math.PI * 2;
@@ -96,6 +122,19 @@ export function perspective(out: M4, fovY: number, aspect: number, near: number,
   out[10] = (far + near) / (near - far);
   out[11] = -1;
   out[14] = (2 * far * near) / (near - far);
+  return out;
+}
+
+/** Proyección ortográfica (para el mapa de sombras de una luz direccional). */
+export function ortho(out: M4, l: number, r: number, b: number, t: number, near: number, far: number) {
+  out.fill(0);
+  out[0] = 2 / (r - l);
+  out[5] = 2 / (t - b);
+  out[10] = -2 / (far - near);
+  out[12] = -(r + l) / (r - l);
+  out[13] = -(t + b) / (t - b);
+  out[14] = -(far + near) / (far - near);
+  out[15] = 1;
   return out;
 }
 

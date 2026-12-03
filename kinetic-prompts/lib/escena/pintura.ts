@@ -11,7 +11,7 @@
  *   - y termina con una viñeta muy suave y un ruido de 1/255 contra las bandas.
  * Sin flotantes en el dispositivo, el campo se guarda en 8 bits centrado en 0,5 (menos precisión).
  */
-import { compilar, destino, type Destino, liberarDestino, type Programa, usar, VS_PANTALLA } from "./gl";
+import { compilarAsync, destino, type Destino, liberarDestino, type Programa, usar, VS_PANTALLA } from "./gl";
 import type { Compositor, Contexto } from "./motor";
 
 const FS_PINTAR = /* glsl */ `#version 300 es
@@ -135,11 +135,13 @@ export function crearPintura(): Compositor & { pintar: boolean } {
 
   const api = {
     pintar: true,
-    iniciar(c: Contexto) {
+    async iniciar(c: Contexto) {
       gl = c.gl;
       codificado = gl.getExtension("EXT_color_buffer_float") ? 0 : 1;
-      pPintar = compilar(gl, VS_PANTALLA, FS_PINTAR);
-      pFinal = compilar(gl, VS_PANTALLA, FS_FINAL);
+      [pPintar, pFinal] = await Promise.all([
+        compilarAsync(gl, VS_PANTALLA, FS_PINTAR),
+        compilarAsync(gl, VS_PANTALLA, FS_FINAL),
+      ]);
       iniciado = true;
     },
     redimensionar(c: Contexto) {

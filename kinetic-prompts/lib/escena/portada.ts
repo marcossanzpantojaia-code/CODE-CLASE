@@ -6,6 +6,7 @@ import type { ReelClip } from "@/lib/portada";
 
 import { crearBobina } from "./bobina";
 import { crearCinta } from "./cinta";
+import { crearEquilibrio } from "./equilibrio";
 import { crearHeroe } from "./heroe";
 import { crearMotor, type Modulo } from "./motor";
 import { crearPintura } from "./pintura";
@@ -65,6 +66,13 @@ export async function montarEscena(op: OpcionesPortada) {
       clips: op.bobina,
     }),
     crearTarjetas(todos('[data-escena="tarjeta"]'), q("marco")),
+    crearEquilibrio({
+      pista: q("equilibrio")?.closest<HTMLElement>(".kp-p-equilibrio") ?? null,
+      fijo: q("equilibrio"),
+      tarjeta: q("equilibrio")?.querySelector<HTMLElement>(".kp-p-capitulos") ?? null,
+      capitulos: todos("[data-capitulo]"),
+      puntos: todos("[data-punto]"),
+    }),
     crearTunel({
       pista: tunel?.closest(".kp-p-tunel") ?? null,
       fijo: tunel,
@@ -88,6 +96,9 @@ export async function montarEscena(op: OpcionesPortada) {
       laca: "--escena-laca",
       marfil: "--escena-marfil",
       laton: "--escena-laton",
+      tinta: "--escena-tinta",
+      travertino: "--escena-travertino",
+      vidrio: "--escena-vidrio",
     },
     suavizarRueda: !movil,
     onProgreso: op.onProgreso,

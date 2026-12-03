@@ -4,7 +4,7 @@
  * se mece despacio y se abomba con la velocidad del scroll. Vive detrás del texto (el canvas está debajo
  * del DOM), así que no tapa nada. Se calcula en la CPU (unos cientos de vértices) solo cuando se ve.
  */
-import { compilar, type Programa } from "./gl";
+import { compilarAsync, type Programa } from "./gl";
 import { clamp, cross, damp, norm, smooth, sub, type V3 } from "./mates";
 import type { Modulo } from "./motor";
 
@@ -152,9 +152,9 @@ export function crearCinta(
     ancla,
     orden: 5,
     margen: 120,
-    iniciar(c) {
+    async iniciar(c) {
       gl = c.gl;
-      prog = compilar(gl, VS, FS);
+      prog = await compilarAsync(gl, VS, FS);
       vao = gl.createVertexArray();
       gl.bindVertexArray(vao);
       const buf = (loc: number, data: Float32Array, size: number) => {

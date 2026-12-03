@@ -176,3 +176,69 @@ export function plano(sx: number, sy: number) {
     }
   return { pos: new Float32Array(pos), uv: new Float32Array(uv), idx: new Uint32Array(idx) };
 }
+
+/** Esfera de radio r (anillos × segmentos), con normales exactas. */
+export function esfera(r: number, anillos = 32, segmentos = 48): Geometria {
+  const pos: number[] = [];
+  const nor: number[] = [];
+  const idx: number[] = [];
+  for (let j = 0; j <= anillos; j++) {
+    const v = j / anillos;
+    const th = v * Math.PI;
+    for (let i = 0; i <= segmentos; i++) {
+      const ph = (i / segmentos) * Math.PI * 2;
+      const n = [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)];
+      nor.push(n[0]!, n[1]!, n[2]!);
+      pos.push(n[0]! * r, n[1]! * r, n[2]! * r);
+    }
+  }
+  const w = segmentos + 1;
+  for (let j = 0; j < anillos; j++)
+    for (let i = 0; i < segmentos; i++) {
+      const a = j * w + i;
+      // Las filas bajan (θ crece): este orden deja la cara exterior en sentido antihorario.
+      idx.push(a, a + 1, a + w, a + 1, a + w + 1, a + w);
+    }
+  return { pos: new Float32Array(pos), nor: new Float32Array(nor), idx: new Uint32Array(idx) };
+}
+
+/**
+ * Cilindro de radio r y altura h sobre el eje Y (centrado), con tapas planas y un bisel de radio b en
+ * los bordes (normales suaves en el bisel: el brillo dibuja el canto, como en una pieza torneada).
+ */
+export function cilindro(r: number, h: number, b = 0.02, segmentos = 56): Geometria {
+  const pos: number[] = [];
+  const nor: number[] = [];
+  const idx: number[] = [];
+  const hy = h / 2;
+  // Perfil (radio, altura, normal radial, normal y) de abajo arriba: tapa, bisel, lado, bisel, tapa.
+  const perfil: [number, number, number, number][] = [[0, -hy, 0, -1]];
+  const pasos = 5;
+  for (let k = 0; k <= pasos; k++) {
+    const a = -Math.PI / 2 + (k / pasos) * (Math.PI / 2);
+    perfil.push([r - b + Math.cos(a) * b, -hy + b + Math.sin(a) * b, Math.cos(a), Math.sin(a)]);
+  }
+  for (let k = 0; k <= pasos; k++) {
+    const a = (k / pasos) * (Math.PI / 2);
+    perfil.push([r - b + Math.cos(a) * b, hy - b + Math.sin(a) * b, Math.cos(a), Math.sin(a)]);
+  }
+  perfil.push([0, hy, 0, 1]);
+  const w = segmentos + 1;
+  for (const [pr, py, nr, ny] of perfil) {
+    for (let i = 0; i <= segmentos; i++) {
+      const ph = (i / segmentos) * Math.PI * 2;
+      const c = Math.cos(ph);
+      const s = Math.sin(ph);
+      pos.push(pr * c, py, pr * s);
+      const l = Math.hypot(nr, ny) || 1;
+      nor.push((nr * c) / l, ny / l, (nr * s) / l);
+    }
+  }
+  for (let j = 0; j < perfil.length - 1; j++)
+    for (let i = 0; i < segmentos; i++) {
+      const a = j * w + i;
+      // Las filas suben: este orden deja la cara exterior (y las tapas) en sentido antihorario.
+      idx.push(a, a + w, a + 1, a + 1, a + w, a + w + 1);
+    }
+  return { pos: new Float32Array(pos), nor: new Float32Array(nor), idx: new Uint32Array(idx) };
+}
