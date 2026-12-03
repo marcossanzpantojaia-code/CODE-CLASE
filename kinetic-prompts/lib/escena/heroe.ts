@@ -12,7 +12,7 @@
  * cerámica difusa con brillo, latón metálico).
  */
 import { marcaK } from "./geometria";
-import { compilar, liberarMalla, malla, type Malla, type Programa } from "./gl";
+import { compilar, liberarMalla, malla, type Malla, type Programa, tijera } from "./gl";
 import {
   add,
   clamp,
@@ -33,7 +33,7 @@ import {
   sub,
   type V3,
 } from "./mates";
-import type { Contexto, Modulo } from "./motor";
+import type { Modulo } from "./motor";
 
 const VS = /* glsl */ `#version 300 es
 layout(location=0) in vec3 aPos;
@@ -104,8 +104,8 @@ void main() {
   vec3 col;
   if (vMat < 0.5) {
     // Laca negra: casi sin difuso; capa transparente que refleja el estudio.
-    vec3 dif = uLaca * (0.35 + 0.65 * entorno(n, 1.0));
-    vec3 spec = entorno(r, 0.04) * mix(0.05, 1.0, fres);
+    vec3 dif = uLaca * (0.5 + 0.9 * entorno(n, 1.0));
+    vec3 spec = entorno(r, 0.04) * mix(0.09, 1.0, fres) * 1.15;
     col = dif + spec;
   } else if (vMat < 1.5) {
     // Cerámica marfil: difusa con luz envolvente y brillo.
@@ -113,11 +113,11 @@ void main() {
     vec3 spec = entorno(r, 0.18) * mix(0.04, 0.9, fres) * 0.7;
     col = dif + spec;
   } else {
-    // Latón: metal, el reflejo toma su color.
-    vec3 refl = entorno(r, 0.22);
+    // Latón: metal, el reflejo toma su color; un difuso cálido para que no se apague en las sombras.
+    vec3 refl = entorno(r, 0.26);
     vec3 f0 = uLaton;
     vec3 f = f0 + (1.0 - f0) * fres;
-    col = refl * f * 0.95 + uLaton * 0.05;
+    col = refl * f * 1.05 + uLaton * (0.12 + 0.22 * entorno(n, 1.0).r);
   }
   col *= mix(1.0, 0.55, vOcl);
   // Profundidad: lo del fondo se funde con la escena (falso desenfoque atmosférico).
@@ -171,7 +171,7 @@ export function crearHeroe(ancla: Element | null, opciones: { cantidad: number }
   const vp = m4();
   const proj = m4();
   const view = m4();
-  const cam: V3 = [0, 0, 15.5];
+  const cam: V3 = [0, 0, 13.5];
   const fov = (25 * Math.PI) / 180;
   const cuerpos: Cuerpo[] = [];
   let esferas: { c: V3; r: number }[] = [];
@@ -180,12 +180,17 @@ export function crearHeroe(ancla: Element | null, opciones: { cantidad: number }
   let aspecto = 2;
   let semiAlto = Math.tan(fov / 2) * cam[2];
   let acumulado = 0;
-  let rayo: { o: V3; d: V3; activo: boolean; fuerza: number } = { o: cam, d: [0, 0, -1], activo: false, fuerza: 0 };
+  let rayo: { o: V3; d: V3; activo: boolean; fuerza: number } = {
+    o: cam,
+    d: [0, 0, -1],
+    activo: false,
+    fuerza: 0,
+  };
   const rand = semilla(20261202);
 
   const elipse = () => {
-    const ax = Math.max(1, aspecto) * 0.62;
-    const ay = Math.max(1, 1 / aspecto) * 0.62;
+    const ax = Math.max(1, aspecto) * 0.95;
+    const ay = Math.max(1, 1 / aspecto) * 0.66;
     return [ax, ay, 1.4] as V3;
   };
 
@@ -201,9 +206,9 @@ export function crearHeroe(ancla: Element | null, opciones: { cantidad: number }
         q: qRandom(rand),
         w: [(rand() - 0.5) * 0.6, (rand() - 0.5) * 0.6, (rand() - 0.5) * 0.6],
         // Reparto de materiales: más laca y marfil, el latón como acento.
-        mat: i % 7 === 3 || i % 7 === 6 ? 2 : i % 2,
+        mat: [1, 2, 0, 1, 2, 1, 0, 2, 1, 0][i % 10]!,
         ocl: 0,
-        esc: 0.92 + rand() * 0.22,
+        esc: 1.22 + rand() * 0.26,
       });
     }
     // Asentar la escena antes del primer fotograma.
@@ -358,6 +363,7 @@ export function crearHeroe(ancla: Element | null, opciones: { cantidad: number }
         aspecto = r.w / Math.max(1, r.h);
       }
       poblar();
+      ancla?.setAttribute("data-gl", "");
     },
     redimensionar(c) {
       if (!ancla) return;
@@ -406,8 +412,7 @@ export function crearHeroe(ancla: Element | null, opciones: { cantidad: number }
       if (w <= 0 || h <= 0) return;
       const radio = 20 * c.escala;
       const col = c.colores;
-      gl.enable(gl.SCISSOR_TEST);
-      gl.scissor(Math.max(0, x), Math.max(0, y), w, h);
+      tijera(gl, x, y, w, h);
       // Panel de fondo (cubre también las esquinas con el papel).
       gl.viewport(0, 0, c.escena.w, c.escena.h);
       gl.disable(gl.DEPTH_TEST);
@@ -447,6 +452,7 @@ export function crearHeroe(ancla: Element | null, opciones: { cantidad: number }
       gl.viewport(0, 0, c.escena.w, c.escena.h);
     },
     liberar(g) {
+      ancla?.removeAttribute("data-gl");
       liberarMalla(g, k);
       if (prog) g.deleteProgram(prog.id);
       if (progPanel) g.deleteProgram(progPanel.id);

@@ -80,7 +80,9 @@ export function Portada({ datos }: { datos: DatosPortada }) {
   const [progreso, setProgreso] = useState(0);
   const [precarga, setPrecarga] = useState(false);
   const [sonido, setSonido] = useState(false);
-  const sonidoRef = useRef<{ activar: (on: boolean) => void; toque: (t: "hover" | "clic") => void } | null>(null);
+  const sonidoRef = useRef<{ activar: (on: boolean) => void; toque: (t: "hover" | "clic") => void } | null>(
+    null,
+  );
 
   // Montaje de la escena.
   useEffect(() => {
@@ -94,10 +96,13 @@ export function Portada({ datos }: { datos: DatosPortada }) {
 
     let destruir: (() => void) | null = null;
     let cancelado = false;
-    setEstado("cargando");
-    setPrecarga(true);
     (async () => {
       try {
+        // El cambio de estado va después de un await: así no se encadena otro render dentro del efecto.
+        await Promise.resolve();
+        if (cancelado) return;
+        setEstado("cargando");
+        setPrecarga(true);
         const { montarEscena } = await import("@/lib/escena/portada");
         if (cancelado) return;
         const motor = await montarEscena({
@@ -106,7 +111,8 @@ export function Portada({ datos }: { datos: DatosPortada }) {
           tunel: datos.tunel,
           bobina: datos.bobina,
           onProgreso: (p) => setProgreso(p),
-          onError: () => {
+          onError: (e) => {
+            console.warn("Escena de la portada desactivada:", e);
             setEstado("estatica");
             setPrecarga(false);
           },
@@ -118,7 +124,8 @@ export function Portada({ datos }: { datos: DatosPortada }) {
         destruir = motor.destruir;
         setProgreso(1);
         setEstado("viva");
-      } catch {
+      } catch (e) {
+        console.warn("Escena de la portada desactivada:", e);
         if (!cancelado) {
           setEstado("estatica");
           setPrecarga(false);
@@ -151,6 +158,7 @@ export function Portada({ datos }: { datos: DatosPortada }) {
     const tono = () => {
       const y = 36;
       const sobre = oscuras.some((s) => {
+        if (s.dataset.tono !== "oscuro") return false;
         const r = s.getBoundingClientRect();
         return r.top <= y && r.bottom >= y;
       });
@@ -168,11 +176,17 @@ export function Portada({ datos }: { datos: DatosPortada }) {
 
   // Sonido: apagado por defecto; la preferencia se recuerda en este navegador.
   useEffect(() => {
-    try {
-      if (localStorage.getItem("kp-sonido") === "1") setSonido(true);
-    } catch {
-      /* sin almacenamiento: queda apagado */
-    }
+    let vivo = true;
+    void Promise.resolve().then(() => {
+      try {
+        if (vivo && localStorage.getItem("kp-sonido") === "1") setSonido(true);
+      } catch {
+        /* sin almacenamiento: queda apagado */
+      }
+    });
+    return () => {
+      vivo = false;
+    };
   }, []);
   useEffect(() => {
     let vivo = true;
@@ -227,7 +241,9 @@ export function Portada({ datos }: { datos: DatosPortada }) {
         {/* ── Acto 1 · Héroe ─────────────────────────────────────────────────────── */}
         <section className="kp-p-heroe" aria-labelledby="portada">
           <h1 id="portada" className="kp-p-frase" data-revelar>
-            <Lineas lineas={["Webs que se mueven como cine.", "Elige piezas verificadas", "y móntalas sin código."]} />
+            <Lineas
+              lineas={["Webs que se mueven como cine.", "Elige piezas verificadas", "y móntalas sin código."]}
+            />
           </h1>
           <div className="kp-p-panel" data-escena="heroe">
             {/* Respaldo quieto (sin WebGL2 o con movimiento reducido). */}
@@ -247,13 +263,20 @@ export function Portada({ datos }: { datos: DatosPortada }) {
             <div className="kp-p-miniatura" data-escena="bobina-mini">
               {datos.bobina[0]?.poster ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={datos.bobina[0].poster} alt="" width={1280} height={800} className="kp-p-respaldo" />
+                <img
+                  src={datos.bobina[0].poster}
+                  alt=""
+                  width={1280}
+                  height={800}
+                  className="kp-p-respaldo"
+                />
               ) : null}
             </div>
             <div className="kp-p-bobina-texto" data-revelar>
               <p>
-                Unimos diseño, movimiento y 3D en piezas que ya funcionan: fondos, transiciones, letras y escenas
-                verificadas una a una. Elige, ajusta y llévatelas a tu web con su prompt, o sin tocar código.
+                Unimos diseño, movimiento y 3D en piezas que ya funcionan: fondos, transiciones, letras y
+                escenas verificadas una a una. Elige, ajusta y llévatelas a tu web con su prompt, o sin tocar
+                código.
               </p>
               <Link href="/animaciones" className="kp-p-pildora">
                 <span className="kp-p-pildora-punto" aria-hidden="true" />
@@ -267,7 +290,13 @@ export function Portada({ datos }: { datos: DatosPortada }) {
               <div className="kp-p-pantalla" data-escena="bobina">
                 {datos.bobina[1]?.poster ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={datos.bobina[1].poster} alt="" width={1280} height={800} className="kp-p-respaldo" />
+                  <img
+                    src={datos.bobina[1].poster}
+                    alt=""
+                    width={1280}
+                    height={800}
+                    className="kp-p-respaldo"
+                  />
                 ) : null}
                 <Link href="/animaciones" className="kp-p-ver">
                   <span>Ver</span>
@@ -278,7 +307,7 @@ export function Portada({ datos }: { datos: DatosPortada }) {
                   <span className="sr-only">: todas las piezas en movimiento en la biblioteca</span>
                 </Link>
               </div>
-              <Cruces texto={`${datos.piezas} piezas verificadas`} n={5} />
+              <Cruces texto={`${datos.piezas} piezas verificadas`} />
             </div>
           </div>
         </section>
@@ -294,7 +323,11 @@ export function Portada({ datos }: { datos: DatosPortada }) {
           <ul className="kp-p-rejilla">
             {datos.destacados.map((d) => (
               <li key={d.slug} className="kp-p-tarjeta" data-revelar>
-                <Link href={d.href} className="kp-p-tarjeta-enlace" {...(d.externo ? { target: "_blank", rel: "noopener" } : {})}>
+                <Link
+                  href={d.href}
+                  className="kp-p-tarjeta-enlace"
+                  {...(d.externo ? { target: "_blank", rel: "noopener" } : {})}
+                >
                   <span
                     className="kp-p-tarjeta-imagen"
                     data-escena="tarjeta"
@@ -302,7 +335,15 @@ export function Portada({ datos }: { datos: DatosPortada }) {
                     data-profundidad={d.profundidad}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={d.imagen} alt="" width={1200} height={780} loading="lazy" decoding="async" className="kp-p-respaldo" />
+                    <img
+                      src={d.imagen}
+                      alt=""
+                      width={1200}
+                      height={780}
+                      loading="lazy"
+                      decoding="async"
+                      className="kp-p-respaldo"
+                    />
                   </span>
                   <span className="kp-p-tarjeta-etiquetas">{d.etiquetas.join(" • ")}</span>
                   <span className="kp-p-tarjeta-nombre">
@@ -328,20 +369,24 @@ export function Portada({ datos }: { datos: DatosPortada }) {
             <Lineas lineas={["Donde una idea", "se convierte en una", "web que se mueve"]} />
           </h2>
           <div className="kp-p-objetivo-cuerpo">
-            <div className="kp-p-marco" data-escena="marco" aria-hidden="true">
-              {datos.destacados[2] ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={datos.destacados[2].imagen} alt="" width={1200} height={780} className="kp-p-respaldo" />
-              ) : null}
+            <div
+              className="kp-p-marco"
+              data-escena="marco"
+              data-imagen="/app/portada/marco.webp"
+              data-profundidad="/app/portada/marco-prof.webp"
+              aria-hidden="true"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/app/portada/marco.webp" alt="" width={1200} height={900} className="kp-p-respaldo" />
             </div>
             <div className="kp-p-objetivo-texto" data-revelar>
               <p>
-                No seguimos modas ni repetimos plantillas. Cada pieza nace de una ficha de conocimiento con fuentes
-                reales y pasa por un validador antes de publicarse.
+                No seguimos modas ni repetimos plantillas. Cada pieza nace de una ficha de conocimiento con
+                fuentes reales y pasa por un validador antes de publicarse.
               </p>
               <p>
-                Tú eliges el tono —letra, colores, ritmo— y la app monta una web coherente que puedes copiar como
-                prompt o descargar terminada.
+                Tú eliges el tono —letra, colores, ritmo— y la app monta una web coherente que puedes copiar
+                como prompt o descargar terminada.
               </p>
             </div>
           </div>

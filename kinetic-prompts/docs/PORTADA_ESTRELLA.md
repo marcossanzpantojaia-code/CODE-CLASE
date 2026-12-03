@@ -6,17 +6,18 @@
 
 ## Qué copiamos y qué no
 
-| Se reproduce (oficio) | No se copia (es de Lusion) |
-| --- | --- |
-| Una escena WebGL única detrás del DOM, sincronizada con cada sección | Su nombre, logotipo, textos y frases |
-| Física propia de objetos que se atraen al centro, chocan y huyen del cursor | Las cruces de tubo, el astronauta, la tableta y el cristal roto |
-| Estela del cursor que deforma e irisa | Sus colores (`#f0f1fa` / `#1a2ffb`) y su letra (Aeonik, de pago) |
-| Miniatura que crece hasta un plano curvo; tarjetas con mapa de profundidad | Sus proyectos, imágenes, vídeos y sonidos |
-| Precarga con cifras que ruedan y una barra que forma el logotipo | Su código (no se reproduce ni una línea) |
-| Túnel final con palabras que vuelan hacia la cámara y tramos de color | |
-| Menú de tarjetas apiladas, píldoras, texto que rueda, rejilla con cruces «+» | |
+| Se reproduce (oficio)                                                        | No se copia (es de Lusion)                                       |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Una escena WebGL única detrás del DOM, sincronizada con cada sección         | Su nombre, logotipo, textos y frases                             |
+| Física propia de objetos que se atraen al centro, chocan y huyen del cursor  | Las cruces de tubo, el astronauta, la tableta y el cristal roto  |
+| Estela del cursor que deforma e irisa                                        | Sus colores (`#f0f1fa` / `#1a2ffb`) y su letra (Aeonik, de pago) |
+| Miniatura que crece hasta un plano curvo; tarjetas con mapa de profundidad   | Sus proyectos, imágenes, vídeos y sonidos                        |
+| Precarga con cifras que ruedan y una barra que forma el logotipo             | Su código (no se reproduce ni una línea)                         |
+| Túnel final con palabras que vuelan hacia la cámara y tramos de color        |                                                                  |
+| Menú de tarjetas apiladas, píldoras, texto que rueda, rejilla con cruces «+» |                                                                  |
 
 «Exactamente igual» sería una copia de la identidad de otro estudio. Lo que hacemos es su **nivel** y su **estructura**, con lo que es nuestro:
+
 - **la marca K en 3D** como protagonista;
 - **nuestras 57 piezas** como material del túnel y de la bobina;
 - **nuestras transiciones** del catálogo dentro de los shaders.
@@ -24,6 +25,7 @@
 ## Mejoras sobre la referencia
 
 Su punto flojo en Awwwards es la accesibilidad (7,40). Por eso:
+
 - **Scroll nativo** (no virtual): buscar en la página, el teclado y el lector de pantalla siguen funcionando.
 - **Todo el texto es DOM real** (SEO), revelado con `transform` y `opacity`.
 - **Movimiento reducido:** no se crea el canvas; quedan pósters quietos y la misma información.
@@ -65,6 +67,7 @@ Su punto flojo en Awwwards es la accesibilidad (7,40). Por eso:
 6. **Cierre.** «¿Tienes una idea? Creemos tu web.» con cruces, «SIGUE BAJANDO» y pie con destinos y apartados.
 
 **Siempre activo:**
+
 - estela del cursor que deforma la escena GL e irisa;
 - viñeta y ruido contra bandas;
 - en móvil, la inclinación del teléfono hace de ratón, con permiso en iOS.
@@ -79,7 +82,7 @@ Su punto flojo en Awwwards es la accesibilidad (7,40). Por eso:
   - `sonido`.
 - **`components/portada/`:** el DOM de la portada (la información completa) y el montaje del motor.
   - Cada efecto se ancla a un marcador `data-escena="…"` del DOM, como el `ScrollDomRange` de Lusion.
-- **Colores:** siempre de `styles/tokens.css`, leídos con `getComputedStyle` y pasados como *uniforms*. Ningún color suelto en la interfaz.
+- **Colores:** siempre de `styles/tokens.css`, leídos con `getComputedStyle` y pasados como _uniforms_. Ningún color suelto en la interfaz.
 - **Rendimiento:**
   - DPR ≤ 2 con tope de píxeles;
   - escala dinámica de resolución si bajan los fotogramas (la idea de su FSR);
@@ -98,3 +101,39 @@ Su punto flojo en Awwwards es la accesibilidad (7,40). Por eso:
    - movimiento reducido y sin WebGL;
    - fotogramas por segundo;
    - lint, tipos, pruebas, e2e y build en verde.
+
+## Estado (2026-12-03)
+
+**Hecho y probado** (lint, tipos, 365 pruebas unitarias, e2e y build en verde; capturas revisadas a 320, 375, 768, 1024, 1280 y 1440):
+
+- **Precarga** con cifras que ruedan y la barra que se dobla en la K.
+  - Es decorativa: no se queda con los clics.
+- **Cabecera** de píldoras legibles sobre cualquier fondo, con texto que rueda.
+  - Menú de tres tarjetas con foco atrapado, Esc y foco de vuelta al botón.
+  - En el móvil quedan marca, «Crear mi web» y menú; el sonido solo aparece a partir de 768 px.
+- **Héroe** con 17 K (10 en el móvil) de latón, laca y marfil.
+  - Física de nubes de esferas: atracción al centro, choques y el cursor que las aparta.
+- **Bobina.**
+  - La miniatura vuela, se curva y aterriza en la pantalla.
+  - Ya fija, se abre a todo el viewport y vuelve a su sitio.
+  - Las piezas en vídeo cambian con una transición líquida hecha en el shader (`lamina.ts`).
+  - «VER ▶ BOBINA» solo aparece al final del vuelo, con la imagen velada debajo.
+- **Cintas de latón** (cara de latón, revés de marfil) detrás de los titulares.
+- **Destacados** con entrada en perspectiva por muelle de segundo orden, y profundidad con el ratón gracias a mapas de profundidad propios por saliencia.
+- **Marco** con la imagen de travertino, cristal y latón (APP-2) y su propio mapa de profundidad.
+- **Túnel** con las 57 piezas.
+  - Las tres frases vuelan hacia la cámara sobre un fondo oscuro, y la luz del final solo se enciende cuando han pasado.
+  - Después se funde en papel y el cierre sube encima de ese final, sin dejar una pantalla vacía.
+- **Movimiento reducido o sin WebGL2:** la misma página, quieta y con imágenes.
+- **Peso de la escena:** unos 27 KB comprimidos con gzip, sin dependencias nuevas.
+
+**Distinto de lo planeado:**
+
+- Entre piezas de la bobina hay una transición líquida, no persianas ni costura de luz.
+- El túnel va de gris a color y termina en papel; no tiene tramos noche → bronce → marfil.
+- En lugar del póster que crece antes del túnel está el marco con profundidad.
+
+**Pendiente:**
+
+- En el móvil, que la inclinación del teléfono haga de ratón (con permiso en iOS).
+- Medir los fotogramas por segundo en un móvil real.

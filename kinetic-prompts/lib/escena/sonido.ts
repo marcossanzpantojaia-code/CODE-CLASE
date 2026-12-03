@@ -7,7 +7,8 @@
 export function crearSonido() {
   const AC: typeof AudioContext | undefined =
     typeof window !== "undefined"
-      ? (window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext)
+      ? (window.AudioContext ??
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext)
       : undefined;
   let ctx: AudioContext | null = null;
   let maestro: GainNode | null = null;

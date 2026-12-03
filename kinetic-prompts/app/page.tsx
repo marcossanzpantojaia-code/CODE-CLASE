@@ -35,7 +35,9 @@ const PIEZAS = [
 ];
 
 function leerTunel(): DatosPortada["tunel"] {
-  const f = JSON.parse(readFileSync(join(process.cwd(), "public", "app", "portada", "tunel.json"), "utf8")) as {
+  const f = JSON.parse(
+    readFileSync(join(process.cwd(), "public", "app", "portada", "tunel.json"), "utf8"),
+  ) as {
     columnas: number;
     filas: number;
     total: number;

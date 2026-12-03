@@ -159,8 +159,8 @@ export function crearPintura(): Compositor & { pintar: boolean } {
     actualizar(c: Contexto) {
       if (!a || !b) return;
       const p = c.puntero;
-      const vx = (p.x - p.px) || 0;
-      const vy = (p.y - p.py) || 0;
+      const vx = p.x - p.px || 0;
+      const vy = p.y - p.py || 0;
       const velocidad = Math.hypot(vx, vy);
       if (!hayAnterior) {
         ax = p.x;
@@ -181,7 +181,10 @@ export function crearPintura(): Compositor & { pintar: boolean } {
       gl.uniform2f(pPintar.u.uVel!, vx, vy);
       const radio = Math.min(110, 18 + velocidad * 2.2);
       gl.uniform1f(pPintar.u.uRadio!, radio);
-      gl.uniform1f(pPintar.u.uFuerza!, api.pintar && p.activo && velocidad > 0.3 ? Math.min(1, velocidad / 30) : 0);
+      gl.uniform1f(
+        pPintar.u.uFuerza!,
+        api.pintar && p.activo && velocidad > 0.3 ? Math.min(1, velocidad / 30) : 0,
+      );
       gl.uniform1f(pPintar.u.uDisVel!, Math.pow(0.9, c.dt * 60));
       gl.uniform1f(pPintar.u.uDisPeso!, Math.pow(0.955, c.dt * 60));
       gl.uniform1f(pPintar.u.uCodificado!, codificado);

@@ -8,7 +8,7 @@
  * movimiento reducido. La resolución baja sola si los fotogramas no llegan.
  */
 import { type Destino, destino, liberarDestino, resolver, token, usar } from "./gl";
-import { clamp, damp } from "./mates";
+import { clamp, damp, m4, perspective } from "./mates";
 
 export type Rect = { x: number; y: number; w: number; h: number };
 
@@ -25,13 +25,29 @@ export type Contexto = {
   scroll: number;
   /** Velocidad del scroll en px/s, suavizada. */
   velocidad: number;
-  puntero: { x: number; y: number; px: number; py: number; vx: number; vy: number; activo: boolean; tactil: boolean };
+  puntero: {
+    x: number;
+    y: number;
+    px: number;
+    py: number;
+    vx: number;
+    vy: number;
+    activo: boolean;
+    tactil: boolean;
+  };
   /** Inclinación del teléfono normalizada (−1..1), si el usuario la activó. */
   inclinacion: { x: number; y: number; activa: boolean };
   colores: Record<string, [number, number, number]>;
   escena: Destino;
   /** Rectángulo de un elemento respecto al viewport, sin leer el layout en cada fotograma. */
   rect: (el: Element) => Rect;
+  /**
+   * Rectángulo de `el`, que vive dentro de `fijo` (un hijo `position: sticky; top: 0` de `pista`). Se calcula
+   * con la posición de la pista, porque la caché de `rect` no sirve para lo que se queda pegado.
+   */
+  fijo: (pista: Element, fijo: Element, el?: Element) => Rect;
+  /** Cámara de píxeles: perspectiva en la que el plano z = 0 coincide 1:1 con los px CSS del viewport. */
+  camara: { proj: Float32Array; dist: number; fov: number };
   /** Pasa un rectángulo en px CSS a viewport de GL (origen abajo) en px de canvas. */
   viewport: (r: Rect) => [number, number, number, number];
 };
@@ -88,6 +104,7 @@ export function crearMotor(op: Opciones) {
   const muestras = Math.min(4, gl.getParameter(gl.MAX_SAMPLES) as number);
 
   const absolutos = new Map<Element, { top: number; left: number; w: number; h: number }>();
+  const desfases = new Map<Element, { dy: number; x: number; w: number; h: number; hf: number }>();
   let escalaDinamica = 1;
   let vivo = true;
   let raf = 0;
@@ -109,7 +126,16 @@ export function crearMotor(op: Opciones) {
     dt: 1 / 60,
     scroll: window.scrollY,
     velocidad: 0,
-    puntero: { x: innerWidth / 2, y: innerHeight / 2, px: innerWidth / 2, py: innerHeight / 2, vx: 0, vy: 0, activo: false, tactil: false },
+    puntero: {
+      x: innerWidth / 2,
+      y: innerHeight / 2,
+      px: innerWidth / 2,
+      py: innerHeight / 2,
+      vx: 0,
+      vy: 0,
+      activo: false,
+      tactil: false,
+    },
     inclinacion: { x: 0, y: 0, activa: false },
     colores: {},
     escena: null as unknown as Destino,
@@ -122,9 +148,27 @@ export function crearMotor(op: Opciones) {
       }
       return { x: a.left - window.scrollX, y: a.top - c.scroll, w: a.w, h: a.h };
     },
+    fijo(pista, fijo, el = fijo) {
+      let d = desfases.get(el);
+      if (!d) {
+        const a = el.getBoundingClientRect();
+        const b = fijo.getBoundingClientRect();
+        d = { dy: a.top - b.top, x: a.left, w: a.width, h: a.height, hf: b.height };
+        desfases.set(el, d);
+      }
+      const t = c.rect(pista);
+      const y = Math.min(Math.max(t.y, 0), t.y + t.h - d.hf);
+      return { x: d.x, y: y + d.dy, w: d.w, h: d.h };
+    },
+    camara: { proj: m4(), dist: 1, fov: (30 * Math.PI) / 180 },
     viewport(r) {
       const s = c.escala;
-      return [Math.round(r.x * s), Math.round((c.alto - r.y - r.h) * s), Math.round(r.w * s), Math.round(r.h * s)];
+      return [
+        Math.round(r.x * s),
+        Math.round((c.alto - r.y - r.h) * s),
+        Math.round(r.w * s),
+        Math.round(r.h * s),
+      ];
     },
   };
 
@@ -134,15 +178,20 @@ export function crearMotor(op: Opciones) {
 
   const medir = () => {
     absolutos.clear();
+    desfases.clear();
     for (const m of modulos) if (m.ancla) c.rect(m.ancla);
   };
 
   const dimensionar = () => {
     c.ancho = innerWidth;
     c.alto = innerHeight;
+    const cam = c.camara;
+    cam.dist = c.alto / 2 / Math.tan(cam.fov / 2);
+    perspective(cam.proj, cam.fov, c.ancho / c.alto, cam.dist * 0.05, cam.dist * 4);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     let escala = dpr * escalaDinamica;
-    if (c.ancho * c.alto * escala * escala > TOPE_PIXELES) escala = Math.sqrt(TOPE_PIXELES / (c.ancho * c.alto));
+    if (c.ancho * c.alto * escala * escala > TOPE_PIXELES)
+      escala = Math.sqrt(TOPE_PIXELES / (c.ancho * c.alto));
     c.escala = escala;
     const w = Math.max(1, Math.round(c.ancho * escala));
     const h = Math.max(1, Math.round(c.alto * escala));
@@ -151,7 +200,11 @@ export function crearMotor(op: Opciones) {
       canvas.height = h;
     }
     liberarDestino(gl, c.escena);
-    c.escena = destino(gl, w, h, { muestras: muestras > 1 ? muestras : 0, profundidad: true, flotante: false });
+    c.escena = destino(gl, w, h, {
+      muestras: muestras > 1 ? muestras : 0,
+      profundidad: true,
+      flotante: false,
+    });
     medir();
     for (const m of modulos) m.redimensionar?.(c);
     compositor.redimensionar(c);
@@ -172,7 +225,8 @@ export function crearMotor(op: Opciones) {
   const onWheel = (e: WheelEvent) => {
     if (e.ctrlKey || e.defaultPrevented) return;
     const t = e.target as Element | null;
-    if (t?.closest?.("[data-scroll-propio], dialog, [role='dialog'], [data-radix-popper-content-wrapper]")) return;
+    if (t?.closest?.("[data-scroll-propio], dialog, [role='dialog'], [data-radix-popper-content-wrapper]"))
+      return;
     if (document.documentElement.dataset.menuAbierto) return;
     e.preventDefault();
     const d = e.deltaMode === 1 ? e.deltaY * linea : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;

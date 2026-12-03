@@ -139,9 +139,10 @@ export function marcaK() {
     const bx = (x2 - cx) * S;
     const by = -(y2 - cy) * S;
     const largo = Math.hypot(bx - ax, by - ay);
-    const grueso = ancho * S;
+    // Trazos más gruesos que en el SVG: a esta escala la K se lee como letra maciza y no como palos.
+    const grueso = ancho * S * 1.45;
     const ang = Math.atan2(by - ay, bx - ax);
-    const caja = cajaRedondeada(largo / 2 + grueso * 0.08, grueso / 2, grueso * 0.46, grueso * 0.34, 6);
+    const caja = cajaRedondeada(largo / 2 + grueso * 0.08, grueso / 2, grueso * 0.5, grueso * 0.3, 6);
     partes.push(colocar(caja, ang, (ax + bx) / 2, (ay + by) / 2));
     const n = Math.max(1, Math.round(largo / (grueso * 1.15)));
     for (let i = 0; i < n; i++) {

@@ -79,7 +79,13 @@ export function Cabecera({
             </span>
           </Popover.Trigger>
           <Popover.Portal>
-            <Popover.Content className="kp-m" align="end" sideOffset={8} collisionPadding={16} aria-label="Menú">
+            <Popover.Content
+              className="kp-m"
+              align="end"
+              sideOffset={8}
+              collisionPadding={16}
+              aria-label="Menú"
+            >
               <nav aria-label="Principal" className="kp-m-tarjeta kp-m-destinos">
                 <ul>
                   {DESTINOS.map((d, i) => (
@@ -103,7 +109,9 @@ export function Cabecera({
                   <br />
                   una suscripción.
                 </p>
-                <p className="kp-m-texto">Elige letra, colores y transiciones. Sin prompts y sin tocar código.</p>
+                <p className="kp-m-texto">
+                  Elige letra, colores y transiciones. Sin prompts y sin tocar código.
+                </p>
                 <Link href="/premium" className="kp-m-ir" onClick={() => setAbierto(false)}>
                   Ver Premium <Icon icon={ArrowRight} className="size-4" />
                 </Link>

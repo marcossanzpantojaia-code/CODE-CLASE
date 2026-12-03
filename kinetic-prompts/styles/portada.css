@@ -44,7 +44,11 @@ html:has(.kp-p) body {
   object-fit: cover;
   transition: opacity var(--dur-signature) var(--ease);
 }
-.kp-p[data-escena-estado="viva"] .kp-p-respaldo {
+/* Lo que ya pinta la escena (atributo data-gl, lo pone cada módulo al estar listo). */
+.kp-p [data-gl] {
+  background-color: transparent;
+}
+.kp-p [data-gl] .kp-p-respaldo {
   opacity: 0;
 }
 
@@ -60,19 +64,23 @@ html:has(.kp-p) body {
 }
 .kp-p:not([data-escena-estado="estatica"]) [data-revelar] .kp-p-linea > span {
   transform: translateY(110%);
-  transition: transform var(--dur-revelado) var(--ease) calc(var(--i, 0) * var(--portada-escalon) + var(--portada-escalon));
+  transition: transform var(--dur-revelado) var(--ease)
+    calc(var(--i, 0) * var(--portada-escalon) + var(--portada-escalon));
 }
 .kp-p:not([data-escena-estado="estatica"]) [data-revelar][data-visto] .kp-p-linea > span {
   transform: none;
 }
 .kp-p:not([data-escena-estado="estatica"]) .kp-p-bobina-texto[data-revelar],
-.kp-p:not([data-escena-estado="estatica"]) .kp-p-objetivo-texto[data-revelar],
-.kp-p:not([data-escena-estado="estatica"]) .kp-p-tarjeta[data-revelar] {
+.kp-p:not([data-escena-estado="estatica"]) .kp-p-objetivo-texto[data-revelar] {
   opacity: 0;
   transform: translateY(calc(var(--space-unit) * 10));
   transition:
     opacity var(--dur-revelado) var(--ease),
     transform var(--dur-revelado) var(--ease);
+}
+.kp-p:not([data-escena-estado="estatica"]) .kp-p-tarjeta[data-revelar] {
+  opacity: 0;
+  transition: opacity var(--dur-revelado) var(--ease);
 }
 .kp-p:not([data-escena-estado="estatica"]) [data-revelar][data-visto] {
   opacity: 1;
@@ -104,11 +112,14 @@ html[data-tono="oscuro"] .kp-c {
   align-items: center;
   gap: calc(var(--space-unit) * 2);
   height: var(--portada-cabecera);
+  padding-inline: calc(var(--space-unit) * 4) calc(var(--space-unit) * 5);
+  border-radius: var(--r-pildora);
+  background-color: var(--surface);
+  color: var(--escena-tinta);
   font-size: var(--fs-20);
   font-weight: 560;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: inherit;
   text-decoration: none;
 }
 .kp-c-k {
@@ -119,6 +130,10 @@ html[data-tono="oscuro"] .kp-c {
   display: flex;
   align-items: center;
   gap: calc(var(--space-unit) * 2);
+}
+.kp-c-acciones > * {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .kp-c-crear,
 .kp-c-menu,
@@ -148,6 +163,10 @@ html[data-tono="oscuro"] .kp-c {
   background-color: var(--escena-tinta);
   color: var(--escena-papel);
 }
+html[data-tono="oscuro"] .kp-c-crear {
+  background-color: var(--escena-laton);
+  color: var(--escena-tinta);
+}
 .kp-c-punto {
   width: var(--home-label-dot);
   height: var(--home-label-dot);
@@ -157,12 +176,12 @@ html[data-tono="oscuro"] .kp-c {
 .kp-c-menu {
   gap: calc(var(--space-unit) * 3);
   padding-inline: calc(var(--space-unit) * 5);
-  background-color: var(--escena-pildora);
+  background-color: var(--surface);
   color: var(--escena-tinta);
 }
 .kp-c-sonido {
   width: var(--portada-cabecera);
-  background-color: var(--escena-pildora);
+  background-color: var(--surface);
   color: var(--escena-tinta);
 }
 .kp-c-sonido canvas {
@@ -447,9 +466,6 @@ a:hover .kp-m-oscura-texto .kp-c-rueda > span + span {
   border-radius: var(--portada-radio);
   background-color: var(--escena-noche);
 }
-.kp-p[data-escena-estado="viva"] .kp-p-panel {
-  background-color: transparent;
-}
 
 /* ── Acto 2 · Bobina ────────────────────────────────────────────────────────────── */
 .kp-p-bobina {
@@ -485,9 +501,6 @@ a:hover .kp-m-oscura-texto .kp-c-rueda > span + span {
   overflow: hidden;
   border-radius: var(--r-control);
   background-color: var(--escena-noche);
-}
-.kp-p[data-escena-estado="viva"] .kp-p-miniatura {
-  background-color: transparent;
 }
 .kp-p-bobina-texto {
   grid-column: 6 / span 4;
@@ -526,11 +539,10 @@ a:hover .kp-m-oscura-texto .kp-c-rueda > span + span {
   position: absolute;
   inset: 0;
 }
-.kp-p[data-escena-estado="viva"] .kp-p-pantalla {
-  background-color: transparent;
-}
 .kp-p-ver {
   position: relative;
+  /* Solo aparece en el último tramo del vuelo, cuando la imagen ya está velada debajo. */
+  opacity: calc((var(--llegada, 1) - 0.6) * 2.5);
   display: inline-flex;
   align-items: center;
   gap: 0.25em;
@@ -601,9 +613,6 @@ a:hover .kp-m-oscura-texto .kp-c-rueda > span + span {
   border-radius: var(--r-control);
   background-color: var(--escena-noche);
 }
-.kp-p[data-escena-estado="viva"] .kp-p-tarjeta-imagen {
-  background-color: transparent;
-}
 .kp-p-tarjeta-etiquetas {
   margin-top: calc(var(--space-unit) * 5);
   font-size: var(--portada-etiqueta);
@@ -665,9 +674,6 @@ a:hover .kp-m-oscura-texto .kp-c-rueda > span + span {
   border-radius: var(--portada-radio);
   background-color: var(--escena-noche);
 }
-.kp-p[data-escena-estado="viva"] .kp-p-marco {
-  background-color: transparent;
-}
 .kp-p-objetivo-texto {
   grid-column: 8 / span 4;
   display: grid;
@@ -691,9 +697,6 @@ a:hover .kp-m-oscura-texto .kp-c-rueda > span + span {
   overflow: hidden;
   background-color: var(--escena-noche);
   perspective: var(--portada-perspectiva);
-}
-.kp-p[data-escena-estado="viva"] .kp-p-tunel-fijo {
-  background-color: transparent;
 }
 .kp-p-tunel-texto {
   display: grid;
@@ -725,6 +728,11 @@ a:hover .kp-m-oscura-texto .kp-c-rueda > span + span {
   gap: calc(var(--space-unit) * 16);
   padding-top: calc(var(--space-unit) * 40);
   padding-bottom: calc(var(--space-unit) * 24);
+}
+/* Con la escena viva el túnel acaba en papel, así que el cierre sube encima de ese final y no queda
+   una pantalla vacía. Sin escena el túnel es oscuro hasta el final y el cierre va detrás. */
+.kp-p[data-escena-estado="viva"] .kp-p-cierre {
+  margin-top: calc(var(--portada-tunel-solape) * -1);
 }
 .kp-p-cierre-caja {
   position: relative;
@@ -861,6 +869,8 @@ a:hover .kp-m-oscura-texto .kp-c-rueda > span + span {
   position: fixed;
   inset: 0;
   z-index: 80;
+  /* Es decorativa (aria-hidden): no se queda con los clics que llegan mientras sube. */
+  pointer-events: none;
   display: grid;
   place-items: center;
   background-color: var(--escena-noche);
@@ -964,8 +974,21 @@ a:hover .kp-m-oscura-texto .kp-c-rueda > span + span {
     padding-top: calc(var(--space-unit) * 6);
   }
   .kp-p-frase {
-    width: 34%;
+    width: 46%;
     margin-left: calc(25% + var(--portada-hueco) * 0.25);
+  }
+}
+/* En portátiles la frase no cabe entre la marca y los botones: baja a su propia fila. */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .kp-p-heroe {
+    padding-top: calc(var(--space-unit) * 20);
+  }
+  .kp-p-frase {
+    width: auto;
+  }
+  .kp-p-panel {
+    height: var(--portada-panel-alto-movil);
+    margin-top: calc(var(--space-unit) * 6);
   }
 }
 
@@ -979,11 +1002,27 @@ a:hover .kp-m-oscura-texto .kp-c-rueda > span + span {
 }
 
 @media (max-width: 767px) {
+  /* En estrecho solo quedan las cruces de los extremos: las de dentro chocarían con el texto. */
+  .kp-p-cruces .kp-p-cruz:not(:first-child):not(:nth-last-child(2)) {
+    visibility: hidden;
+  }
   .kp-c {
     padding-top: calc(var(--space-unit) * 4);
   }
-  .kp-c-crear {
+  /* En el móvil el sonido se queda fuera y las pastillas se aprietan: así caben marca,
+     «Crear mi web» y menú en 375 px. */
+  .kp-c-sonido {
     display: none;
+  }
+  .kp-c-crear {
+    padding-inline: calc(var(--space-unit) * 4);
+  }
+  .kp-c-crear .kp-c-punto {
+    display: none;
+  }
+  .kp-c-menu {
+    gap: calc(var(--space-unit) * 2);
+    padding-inline: calc(var(--space-unit) * 4);
   }
   .kp-p-heroe {
     padding-top: calc(var(--space-unit) * 20);
@@ -1011,6 +1050,9 @@ a:hover .kp-m-oscura-texto .kp-c-rueda > span + span {
   .kp-p-tunel {
     height: var(--portada-tunel-largo-movil);
   }
+  .kp-p[data-escena-estado="viva"] .kp-p-cierre {
+    margin-top: calc(var(--portada-tunel-solape-movil) * -1);
+  }
   .kp-p-pie {
     grid-template-columns: 1fr;
   }
@@ -1019,5 +1061,103 @@ a:hover .kp-m-oscura-texto .kp-c-rueda > span + span {
   }
   .kp-pc {
     --marca: calc(var(--space-unit) * 20);
+  }
+}
+
+/* ── Página Premium ─────────────────────────────────────────────────────────────── */
+.kp-pr {
+  display: grid;
+  gap: calc(var(--space-unit) * 24);
+  padding: calc(var(--space-unit) * 40) var(--portada-margen) calc(var(--space-unit) * 24);
+}
+.kp-pr-cabeza {
+  display: grid;
+  gap: calc(var(--space-unit) * 6);
+  max-width: var(--portada-cierre-ancho);
+}
+.kp-pr-entrada {
+  max-width: var(--measure);
+  font-size: var(--fs-20);
+  line-height: 1.4;
+  color: var(--escena-tenue);
+}
+.kp-pr-resumen {
+  margin-top: calc(var(--space-unit) * 3);
+  max-width: var(--measure);
+  font-size: var(--fs-16);
+  line-height: 1.45;
+}
+.kp-pr-meta {
+  margin-top: calc(var(--space-unit) * 3);
+  font-size: var(--portada-etiqueta);
+  font-weight: 560;
+  letter-spacing: var(--portada-etiqueta-track);
+  text-transform: uppercase;
+  color: var(--escena-tenue);
+}
+.kp-pr-suscripcion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(var(--space-unit) * 12);
+  padding: calc(var(--space-unit) * 16) calc(var(--space-unit) * 12);
+  border-radius: var(--portada-radio);
+  background-color: var(--escena-noche);
+  color: var(--on-stage);
+}
+.kp-pr-suscripcion-titulo {
+  margin: 0;
+  font-size: var(--portada-tunel);
+  font-weight: 450;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.kp-pr-suscripcion-texto {
+  max-width: var(--measure);
+  margin-top: calc(var(--space-unit) * 6);
+  font-size: var(--fs-16);
+  line-height: 1.45;
+  color: var(--stage-muted);
+}
+.kp-pr-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--space-unit) * 6);
+}
+.kp-pr-enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--space-unit) * 2);
+  font-size: var(--fs-14);
+  font-weight: 560;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+@media (max-width: 767px) {
+  .kp-pr {
+    padding-top: calc(var(--space-unit) * 32);
+  }
+  .kp-pr-suscripcion {
+    padding: calc(var(--space-unit) * 12) calc(var(--space-unit) * 6);
+  }
+}
+
+/* En los móviles más estrechos el menú se queda en sus dos puntos; «Menú» sigue siendo su nombre. */
+@media (max-width: 359px) {
+  .kp-c-menu {
+    position: relative;
+    justify-content: center;
+    width: var(--portada-cabecera);
+    padding-inline: 0;
+  }
+  .kp-c-menu-texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

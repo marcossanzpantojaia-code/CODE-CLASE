@@ -23,6 +23,7 @@ export function Precarga({ progreso, onFin }: { progreso: number; onFin: () => v
   const [mostrado, setMostrado] = useState(0);
   const [fase, setFase] = useState<"carga" | "marca" | "salida">("carga");
   const inicio = useRef(0);
+  const actual = useRef(0);
   const fin = useRef(onFin);
 
   useEffect(() => {
@@ -36,26 +37,24 @@ export function Precarga({ progreso, onFin }: { progreso: number; onFin: () => v
     const tic = () => {
       const tiempo = Math.min(1, (performance.now() - inicio.current) / MINIMO);
       const objetivo = Math.min(progreso, tiempo);
-      setMostrado((m) => {
-        const n = m + (objetivo - m) * 0.18;
-        return objetivo - n < 0.004 ? objetivo : n;
-      });
-      raf = requestAnimationFrame(tic);
+      const m = actual.current;
+      const n = m + (objetivo - m) * 0.18;
+      actual.current = objetivo - n < 0.004 ? objetivo : n;
+      setMostrado(actual.current);
+      // Al llegar a 100 la barra se dobla en la K; después la pantalla sube y se va.
+      if (actual.current >= 1) setFase((f) => (f === "carga" ? "marca" : f));
+      else raf = requestAnimationFrame(tic);
     };
     raf = requestAnimationFrame(tic);
     return () => cancelAnimationFrame(raf);
   }, [progreso]);
 
   useEffect(() => {
-    if (fase !== "carga" || mostrado < 1) return;
-    setFase("marca");
-    const a = setTimeout(() => setFase("salida"), 750);
-    const b = setTimeout(() => fin.current(), 750 + 760);
-    return () => {
-      clearTimeout(a);
-      clearTimeout(b);
-    };
-  }, [mostrado, fase]);
+    if (fase === "carga") return;
+    const t =
+      fase === "marca" ? setTimeout(() => setFase("salida"), 750) : setTimeout(() => fin.current(), 760);
+    return () => clearTimeout(t);
+  }, [fase]);
 
   const pct = Math.round(mostrado * 100);
   const cifras = String(pct).padStart(3, "0").split("");

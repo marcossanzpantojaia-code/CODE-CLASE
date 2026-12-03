@@ -14,7 +14,8 @@ export const smooth = (t: number) => {
   return x * x * (3 - 2 * x);
 };
 /** Suavizado exponencial independiente de los fotogramas. */
-export const damp = (a: number, b: number, lambda: number, dt: number) => mix(a, b, 1 - Math.exp(-lambda * dt));
+export const damp = (a: number, b: number, lambda: number, dt: number) =>
+  mix(a, b, 1 - Math.exp(-lambda * dt));
 export const rango = (v: number, a: number, b: number) => clamp((v - a) / (b - a));
 
 export const v3 = (x = 0, y = 0, z = 0): V3 => [x, y, z];
@@ -62,7 +63,12 @@ export function qRot(q: Q, v: V3): V3 {
 /** Integra la velocidad angular ω (rad/s, en el mundo) durante dt. */
 export function qIntegrate(q: Q, w: V3, dt: number): Q {
   const dq = qMul([w[0], w[1], w[2], 0], q);
-  return qNorm([q[0] + 0.5 * dt * dq[0], q[1] + 0.5 * dt * dq[1], q[2] + 0.5 * dt * dq[2], q[3] + 0.5 * dt * dq[3]]);
+  return qNorm([
+    q[0] + 0.5 * dt * dq[0],
+    q[1] + 0.5 * dt * dq[1],
+    q[2] + 0.5 * dt * dq[2],
+    q[3] + 0.5 * dt * dq[3],
+  ]);
 }
 export function qRandom(rand: () => number): Q {
   const u1 = rand();
@@ -97,7 +103,15 @@ export function perspective(out: M4, fovY: number, aspect: number, near: number,
  * Perspectiva con el centro óptico desplazado (ox, oy en unidades de pantalla −1..1): sirve para
  * encuadrar sin girar la cámara, como un objetivo descentrable.
  */
-export function perspectiveOff(out: M4, fovY: number, aspect: number, near: number, far: number, ox: number, oy: number) {
+export function perspectiveOff(
+  out: M4,
+  fovY: number,
+  aspect: number,
+  near: number,
+  far: number,
+  ox: number,
+  oy: number,
+) {
   perspective(out, fovY, aspect, near, far);
   out[8] = ox;
   out[9] = oy;
@@ -191,7 +205,7 @@ export class SegundoOrden {
 
   constructor(x0: number[], f = 1, z = 0.6, r = 2) {
     this.k1 = z / (Math.PI * f);
-    this.k2 = 1 / ((2 * Math.PI * f) * (2 * Math.PI * f));
+    this.k2 = 1 / (2 * Math.PI * f * (2 * Math.PI * f));
     this.k3 = (r * z) / (2 * Math.PI * f);
     this.xp = [...x0];
     this.y = [...x0];

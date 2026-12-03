@@ -59,7 +59,13 @@ export type Destino = {
   depth?: WebGLRenderbuffer;
 };
 
-export function textura(gl: WebGL2RenderingContext, w: number, h: number, flotante = false, filtro = gl.LINEAR) {
+export function textura(
+  gl: WebGL2RenderingContext,
+  w: number,
+  h: number,
+  flotante = false,
+  filtro = gl.LINEAR,
+) {
   const tex = gl.createTexture()!;
   gl.bindTexture(gl.TEXTURE_2D, tex);
   if (flotante) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
@@ -88,7 +94,13 @@ export function destino(
     gl.bindFramebuffer(gl.FRAMEBUFFER, mfb);
     const color = gl.createRenderbuffer()!;
     gl.bindRenderbuffer(gl.RENDERBUFFER, color);
-    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, muestras, opciones.flotante ? gl.RGBA16F : gl.RGBA8, w, h);
+    gl.renderbufferStorageMultisample(
+      gl.RENDERBUFFER,
+      muestras,
+      opciones.flotante ? gl.RGBA16F : gl.RGBA8,
+      w,
+      h,
+    );
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, color);
     const depth = gl.createRenderbuffer()!;
     gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
@@ -138,7 +150,10 @@ export function liberarDestino(gl: WebGL2RenderingContext, d: Destino | null | u
 export async function cargarImagen(gl: WebGL2RenderingContext, url: string, mipmaps = true) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`imagen ${url}: ${res.status}`);
-  const bmp = await createImageBitmap(await res.blob(), { imageOrientation: "flipY", premultiplyAlpha: "none" });
+  const bmp = await createImageBitmap(await res.blob(), {
+    imageOrientation: "flipY",
+    premultiplyAlpha: "none",
+  });
   const tex = gl.createTexture()!;
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
@@ -186,6 +201,14 @@ export function texturaVideo(gl: WebGL2RenderingContext) {
       return true;
     },
   };
+}
+
+/** Recorta el dibujo a un rectángulo de viewport (x, y, w, h en px de canvas) que puede salirse del canvas. */
+export function tijera(gl: WebGL2RenderingContext, x: number, y: number, w: number, h: number) {
+  const x0 = Math.max(0, x);
+  const y0 = Math.max(0, y);
+  gl.enable(gl.SCISSOR_TEST);
+  gl.scissor(x0, y0, Math.max(0, x + w - x0), Math.max(0, y + h - y0));
 }
 
 /** Malla con atributos entrelazados por nombre; devuelve el VAO y el número de índices. */

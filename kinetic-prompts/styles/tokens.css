@@ -137,7 +137,11 @@
     color-mix(in srgb, var(--stage) 30%, transparent) 58%,
     transparent
   );
-  --reel-scrim-bottom: linear-gradient(0deg, color-mix(in srgb, var(--stage) 76%, transparent), transparent 46%);
+  --reel-scrim-bottom: linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--stage) 76%, transparent),
+    transparent 46%
+  );
   --reel-progress-h: 2px;
   --menu-type: clamp(2.4rem, 1rem + 4.6vw, 5.75rem);
   --menu-curve: 14vh; /* altura del borde curvo de la cortina */
@@ -187,6 +191,8 @@
   --portada-escenario-movil: 160svh;
   --portada-tunel-largo: 420svh; /* recorrido del túnel */
   --portada-tunel-largo-movil: 320svh;
+  --portada-tunel-solape: 60svh; /* el cierre sube sobre el final del túnel, ya en papel */
+  --portada-tunel-solape-movil: 40svh;
   --r-pildora: 999px;
   --dur-revelado: 900ms; /* entrada de líneas de texto */
   --dur-precarga: 700ms; /* salida de la precarga */
