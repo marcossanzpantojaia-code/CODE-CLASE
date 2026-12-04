@@ -2,7 +2,7 @@
 
 import { ArrowRight, ArrowUpRight, Play } from "lucide-react";
 import Link from "next/link";
-import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 import { Icon } from "@/components/ui/icon";
 import { KineticMark } from "@/components/site/kinetic-mark";
@@ -60,6 +60,36 @@ function Cruces({ texto, n = 4 }: { texto: string; n?: number }) {
       ))}
       <span className="kp-p-cruces-texto">{texto}</span>
     </div>
+  );
+}
+
+/**
+ * Enlace de una tarjeta de «Lo más destacado». Las webs premium (`externo`) son archivos estáticos de
+ * `public/contenido` y se abren en otra pestaña: van con un `<a>` normal, porque `<Link>` los tomaría por rutas
+ * de la app y los precargaría como RSC (peticiones inútiles que devuelven un HTML que el router no puede usar).
+ * Las piezas de la biblioteca sí son rutas de la app y siguen con `<Link>`. Las dos ramas pintan el mismo `<a>`
+ * con la misma clase, así que la tarjeta no cambia de aspecto ni de movimiento.
+ */
+function EnlaceTarjeta({
+  href,
+  externo,
+  children,
+}: {
+  href: string;
+  externo?: boolean;
+  children: ReactNode;
+}) {
+  if (externo) {
+    return (
+      <a href={href} target="_blank" rel="noopener" className="kp-p-tarjeta-enlace">
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link href={href} className="kp-p-tarjeta-enlace">
+      {children}
+    </Link>
   );
 }
 
@@ -411,11 +441,7 @@ export function Portada({ datos }: { datos: DatosPortada }) {
             <ul className="kp-p-rejilla">
               {datos.destacados.map((d) => (
                 <li key={d.slug} className="kp-p-tarjeta" data-revelar>
-                  <Link
-                    href={d.href}
-                    className="kp-p-tarjeta-enlace"
-                    {...(d.externo ? { target: "_blank", rel: "noopener" } : {})}
-                  >
+                  <EnlaceTarjeta href={d.href} externo={d.externo}>
                     <span
                       className="kp-p-tarjeta-imagen"
                       data-escena="tarjeta"
@@ -439,7 +465,7 @@ export function Portada({ datos }: { datos: DatosPortada }) {
                       <span>{d.titulo}</span>
                       {d.externo ? <span className="sr-only">(se abre en una pestaña nueva)</span> : null}
                     </span>
-                  </Link>
+                  </EnlaceTarjeta>
                 </li>
               ))}
             </ul>
