@@ -10,6 +10,8 @@ import { Ancla, Paso } from "@/components/site/paso";
 import { Icon } from "@/components/ui/icon";
 import { getPremiumWebs } from "@/lib/premium";
 
+import { ImagenPortada } from "./_components/imagen-portada";
+
 export const metadata: Metadata = {
   title: "Premium · Kinetic Prompts",
   description: "Webs completas de nivel cine, personalizables eligiendo opciones, con una sola suscripción.",
@@ -48,15 +50,7 @@ export default function PremiumPage() {
               <li key={web.slug} className="kp-p-tarjeta" {...mov("sube", 4 + i)}>
                 <a href={web.demo} target="_blank" rel="noopener" className="kp-p-tarjeta-enlace">
                   <span className="kp-p-tarjeta-imagen" {...mov("telon", 4 + i)}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={web.cover}
-                      alt=""
-                      width={900}
-                      height={600}
-                      decoding="async"
-                      className="kp-p-respaldo"
-                    />
+                    <ImagenPortada src={web.cover} />
                   </span>
                   <span className="kp-p-tarjeta-etiquetas">{web.acts.join(" • ")}</span>
                   <span className="kp-p-tarjeta-nombre">

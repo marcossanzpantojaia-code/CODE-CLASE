@@ -95,6 +95,23 @@ Navegar desde Inicio y volver a él puso a prueba la escena 3D. Se ha ajustado a
 - **El lienzo cambia de tamaño justo antes de pintar.** Si la escena baja su resolución en un equipo lento, ya no
   se ve un fotograma en negro.
 
+### Premium y sus portadas
+
+Las portadas son el LCP de Premium y el telón las descubre al llegar, así que tienen que estar listas antes del
+paso. Están hechas así:
+
+- **Se pintan desde el cliente** (`app/premium/_components/imagen-portada.tsx`). Desde un Server Component,
+  React mete en el payload de la ruta una pista de precarga por cada `<img>` sin `loading="lazy"`, y Next la
+  aplica también cuando solo precarga `/premium` desde el menú o el pie de Inicio. Allí nadie usaba las
+  portadas y Chrome avisaba a los pocos segundos («preloaded using link preload but not used»). En la carga
+  directa, la respuesta sigue precargándolas (cabecera `Link`).
+- **Inicio las calienta** con `useCalentarRuta` (`components/site/calentar.ts`) cuando un enlace a Premium se
+  acerca a la pantalla, con el mismo margen de 200 px con el que Next precarga la ruta. Las pide con
+  `new Image()`, sin `<link rel="preload">`: si no se navega, no hay aviso; si se navega, el paso las encuentra
+  listas.
+- **Ni `loading="lazy"` ni `fetchPriority="low"`** en las portadas que se ven al llegar: React no las precargaría
+  y el LCP llegaría más tarde.
+
 ## Movimiento reducido
 
 Los tokens dejan los desplazamientos en 0 y las duraciones en 100 ms, sin escalonado. Además:

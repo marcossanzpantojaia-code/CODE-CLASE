@@ -5,6 +5,7 @@ import { Portada, type DatosPortada, type Destacado } from "@/components/portada
 import { APARTADOS } from "@/lib/apartados";
 import { getGalleryItems } from "@/lib/gallery";
 import { getReel } from "@/lib/portada";
+import { getPremiumWebs } from "@/lib/premium";
 
 /** Webs premium destacadas: se abren en su vista previa completa. */
 const WEBS: Omit<Destacado, "imagen" | "profundidad">[] = [
@@ -80,6 +81,7 @@ export default function Home() {
       count: items.filter((item) => item.category === a.id).length,
     })),
     tunel: leerTunel(),
+    portadasPremium: getPremiumWebs().map((w) => w.cover),
     builderHref: "/crear",
   };
 

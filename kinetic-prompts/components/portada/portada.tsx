@@ -5,6 +5,7 @@ import Link from "next/link";
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 
 import { Icon } from "@/components/ui/icon";
+import { useCalentarRuta } from "@/components/site/calentar";
 import { KineticMark } from "@/components/site/kinetic-mark";
 import { Lineas as LineasMov } from "@/components/site/lineas";
 import { mov } from "@/components/site/movimiento";
@@ -32,6 +33,8 @@ export type DatosPortada = {
   bobina: ReelClip[];
   apartados: ApartadoPortada[];
   tunel: { atlas: string; columnas: number; filas: number; total: number };
+  /** Portadas de las webs premium: se calientan cuando un enlace a /premium se acerca a la pantalla. */
+  portadasPremium: string[];
   builderHref?: string;
 };
 
@@ -126,6 +129,9 @@ export function Portada({ datos }: { datos: DatosPortada }) {
   const sonidoRef = useRef<{ activar: (on: boolean) => void; toque: (t: "hover" | "clic") => void } | null>(
     null,
   );
+  // Premium pinta sus portadas desde el cliente (sin pista de precarga en su payload): se calientan aquí cuando el
+  // pie o el menú enseñan un enlace a Premium, para que el paso las encuentre listas.
+  useCalentarRuta("/premium", datos.portadasPremium);
 
   // Montaje de la escena.
   useEffect(() => {
