@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import { KineticMark } from "./kinetic-mark";
 
 const navLink =
-  "px-2 py-2 text-14 font-medium underline-offset-4 transition-colors duration-(--dur-hover) ease-kp outline-none kp-focus:outline-2 kp-focus:outline-offset-2 kp-focus:outline-accent kp-hover:text-accent kp-hover:underline kp-active:text-accent-press";
+  "px-2 py-2 text-14 font-medium underline-offset-4 transition-colors duration-(--dur-hover) ease-kp outline-none kp-focus:outline-2 kp-focus:outline-solid kp-focus:outline-offset-2 kp-focus:outline-accent kp-hover:text-accent kp-hover:underline kp-active:text-accent-press";
 
 export function SiteHeader({ count }: { count: number }) {
   const pathname = usePathname();
@@ -18,7 +18,7 @@ export function SiteHeader({ count }: { count: number }) {
         <Link
           href="/"
           aria-label="Kinetic Prompts"
-          className="flex items-center gap-3 rounded-control outline-none kp-focus:outline-2 kp-focus:outline-offset-2 kp-focus:outline-accent"
+          className="flex items-center gap-3 rounded-control outline-none kp-focus:outline-2 kp-focus:outline-offset-2 kp-focus:outline-accent kp-focus:outline-solid"
         >
           <span aria-hidden="true" className="grid size-8 place-items-center text-accent">
             <KineticMark className="size-6" />

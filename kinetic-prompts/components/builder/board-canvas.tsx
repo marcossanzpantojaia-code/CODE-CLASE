@@ -163,7 +163,7 @@ export function BoardCanvas({
               !editable && node.kind === "heading" && "text-40 sm:text-(length:--node-font)",
               editable && selected === node.id && "outline-2 outline-offset-2 outline-accent",
               editable &&
-                "cursor-grab rounded-control kp-focus:outline-2 kp-focus:outline-offset-2 kp-focus:outline-accent kp-active:cursor-grabbing",
+                "cursor-grab rounded-control kp-focus:outline-2 kp-focus:outline-offset-2 kp-focus:outline-accent kp-focus:outline-solid kp-active:cursor-grabbing",
             )}
             role={editable ? "button" : undefined}
             tabIndex={editable ? 0 : undefined}
@@ -190,7 +190,7 @@ export function BoardCanvas({
               {!editable && node.kind === "button" ? (
                 <a
                   href={safeDestination(node.href) || "#"}
-                  className="block size-full rounded-control outline-none kp-focus:outline-2 kp-focus:outline-offset-2 kp-focus:outline-current"
+                  className="block size-full rounded-control outline-none kp-focus:outline-2 kp-focus:outline-offset-2 kp-focus:outline-current kp-focus:outline-solid"
                 >
                   {content}
                 </a>

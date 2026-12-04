@@ -480,7 +480,7 @@ export function WebBuilder({
             href={`#${view.id}`}
             aria-current={panel === view.id ? "page" : undefined}
             className={cn(
-              "grid min-h-12 place-items-center rounded-control px-2 py-2 text-center text-14 font-medium outline-none sm:px-4 kp-focus:outline-2 kp-focus:outline-offset-2 kp-focus:outline-accent",
+              "grid min-h-12 place-items-center rounded-control px-2 py-2 text-center text-14 font-medium outline-none sm:px-4 kp-focus:outline-2 kp-focus:outline-offset-2 kp-focus:outline-accent kp-focus:outline-solid",
               panel === view.id
                 ? "bg-accent text-on-accent"
                 : "text-text-muted kp-hover:bg-surface-2 kp-hover:text-text",
@@ -867,7 +867,7 @@ export function WebBuilder({
                       <a
                         href={`#paso-${s.id}`}
                         aria-current={step?.id === s.id ? "location" : undefined}
-                        className="flex justify-between gap-3 rounded-control py-2 outline-none kp-hover:bg-surface-2 kp-focus:outline-2 kp-focus:outline-accent"
+                        className="flex justify-between gap-3 rounded-control py-2 outline-none kp-hover:bg-surface-2 kp-focus:outline-2 kp-focus:outline-accent kp-focus:outline-solid"
                       >
                         <span className="text-text-muted">{s.label}</span>
                         <span className="text-right text-text">{item.title}</span>

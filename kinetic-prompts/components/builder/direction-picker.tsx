@@ -46,7 +46,7 @@ export function DirectionPicker({
             onClick={() => onApply(direction)}
             aria-label={`Aplicar dirección ${direction.label}`}
             className={cn(
-              "group flex min-w-0 flex-col overflow-hidden rounded-card border text-left transition-colors duration-(--dur-hover) outline-none kp-hover:border-accent kp-focus:outline-2 kp-focus:outline-offset-2 kp-focus:outline-accent kp-active:border-accent",
+              "group flex min-w-0 flex-col overflow-hidden rounded-card border text-left transition-colors duration-(--dur-hover) outline-none kp-hover:border-accent kp-focus:outline-2 kp-focus:outline-offset-2 kp-focus:outline-accent kp-focus:outline-solid kp-active:border-accent",
               selected === direction.id ? "border-accent" : "border-border",
             )}
           >

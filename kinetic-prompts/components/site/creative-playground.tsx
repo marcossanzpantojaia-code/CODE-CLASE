@@ -122,7 +122,7 @@ export function CreativePlayground({ builderHref }: { builderHref: string }) {
                 setDirectionId(option.id);
                 setReplay((value) => value + 1);
               }}
-              className="absolute inset-0 size-full cursor-pointer appearance-none rounded-control outline-none kp-focus:outline-2 kp-focus:outline-offset-2 kp-focus:outline-accent"
+              className="absolute inset-0 size-full cursor-pointer appearance-none rounded-control outline-none kp-focus:outline-2 kp-focus:outline-offset-2 kp-focus:outline-accent kp-focus:outline-solid"
             />
             {option.label}
           </label>
