@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type RefObject, useEffect, useRef, useState } from "react";
 
 /**
  * Precarga (CASE-005 §4, con nuestra marca): pantalla de escena con tres cifras que ruedan de 000 a 100
@@ -8,6 +8,9 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
  * El avance real lo da la escena (`progreso` de 0 a 1); nunca dura menos de MINIMO ni bloquea el contenido
  * para lectores de pantalla (es decorativa y desaparece sola). Sin escena (movimiento reducido o sin
  * WebGL2) no se muestra.
+ *
+ * Las cifras y la barra se escriben en el DOM en cada fotograma, sin estado de React: un render por fotograma
+ * competiría con la página nueva si se navega mientras carga.
  */
 const MINIMO = 1100;
 
@@ -19,11 +22,10 @@ const TRAZOS = [
   { x: 34, y: 22, l: 8.5, g: 3, a: 45 },
 ];
 
-export function Precarga({ progreso, onFin }: { progreso: number; onFin: () => void }) {
-  const [mostrado, setMostrado] = useState(0);
+export function Precarga({ progreso, onFin }: { progreso: RefObject<number>; onFin: () => void }) {
   const [fase, setFase] = useState<"carga" | "marca" | "salida">("carga");
-  const inicio = useRef(0);
-  const actual = useRef(0);
+  const cifras = useRef<(HTMLSpanElement | null)[]>([]);
+  const barra = useRef<HTMLSpanElement>(null);
   const fin = useRef(onFin);
 
   useEffect(() => {
@@ -32,17 +34,19 @@ export function Precarga({ progreso, onFin }: { progreso: number; onFin: () => v
 
   // El número sigue al progreso real, pero sin correr más que el reloj mínimo.
   useEffect(() => {
+    const inicio = performance.now();
+    let actual = 0;
     let raf = 0;
-    if (!inicio.current) inicio.current = performance.now();
     const tic = () => {
-      const tiempo = Math.min(1, (performance.now() - inicio.current) / MINIMO);
-      const objetivo = Math.min(progreso, tiempo);
-      const m = actual.current;
-      const n = m + (objetivo - m) * 0.18;
-      actual.current = objetivo - n < 0.004 ? objetivo : n;
-      setMostrado(actual.current);
+      const tiempo = Math.min(1, (performance.now() - inicio) / MINIMO);
+      const objetivo = Math.min(progreso.current, tiempo);
+      const n = actual + (objetivo - actual) * 0.18;
+      actual = objetivo - n < 0.004 ? objetivo : n;
+      const texto = String(Math.round(actual * 100)).padStart(3, "0");
+      cifras.current.forEach((el, i) => el?.style.setProperty("--d", texto[i] ?? "0"));
+      barra.current?.style.setProperty("--p", String(actual));
       // Al llegar a 100 la barra se dobla en la K; después la pantalla sube y se va.
-      if (actual.current >= 1) setFase((f) => (f === "carga" ? "marca" : f));
+      if (actual >= 1) setFase("marca");
       else raf = requestAnimationFrame(tic);
     };
     raf = requestAnimationFrame(tic);
@@ -56,15 +60,17 @@ export function Precarga({ progreso, onFin }: { progreso: number; onFin: () => v
     return () => clearTimeout(t);
   }, [fase]);
 
-  const pct = Math.round(mostrado * 100);
-  const cifras = String(pct).padStart(3, "0").split("");
-
   return (
     <div className="kp-pc" data-fase={fase} aria-hidden="true">
       <div className="kp-pc-cifras">
-        {cifras.map((d, i) => (
+        {[0, 1, 2].map((i) => (
           <span key={i} className="kp-pc-cifra">
-            <span style={{ "--d": Number(d) } as CSSProperties}>
+            <span
+              ref={(el) => {
+                cifras.current[i] = el;
+              }}
+              style={{ "--d": 0 } as CSSProperties}
+            >
               {"0123456789".split("").map((n) => (
                 <span key={n}>{n}</span>
               ))}
@@ -73,7 +79,7 @@ export function Precarga({ progreso, onFin }: { progreso: number; onFin: () => v
         ))}
       </div>
       <div className="kp-pc-marca">
-        <span className="kp-pc-barra" style={{ "--p": mostrado } as CSSProperties} />
+        <span ref={barra} className="kp-pc-barra" style={{ "--p": 0 } as CSSProperties} />
         {TRAZOS.map((t, i) => (
           <span
             key={i}

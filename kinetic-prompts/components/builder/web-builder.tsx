@@ -1,11 +1,12 @@
 "use client";
 
 import { ArrowLeft, Contrast, Eye, PenLine, RotateCcw, Sparkles } from "lucide-react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { type CSSProperties, useEffect, useState, useSyncExternalStore } from "react";
 
 import { ParamControl } from "@/components/catalog/param-control";
 import type { GalleryItem } from "@/components/catalog/types";
 import { ApartadoIcon } from "@/components/site/apartado-icon";
+import { mov } from "@/components/site/movimiento";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { ColorPicker } from "@/components/ui/color-picker";
@@ -118,6 +119,15 @@ export function WebBuilder({
         ? "asistente"
         : "constructor";
   const step = steps.find((step) => destination === `paso-${step.id}`);
+  // Al cambiar de apartado, el nuevo entra deslizándose desde la derecha si se avanza y desde la izquierda si
+  // se vuelve atrás (styles/movimiento.css, variante «desliza»).
+  const stepIndex = step ? steps.indexOf(step) : -1;
+  const [lastStep, setLastStep] = useState(stepIndex);
+  const [stepDirection, setStepDirection] = useState(1);
+  if (stepIndex !== lastStep) {
+    setLastStep(stepIndex);
+    setStepDirection(stepIndex >= lastStep ? 1 : -1);
+  }
   const directionOpen = destination === "direccion-visual";
   const textOpen = destination === "tu-texto";
   const directoryOpen = !step && !directionOpen && !textOpen;
@@ -625,6 +635,7 @@ export function WebBuilder({
                   key={step.id}
                   aria-labelledby={`paso-${step.id}`}
                   className="flex flex-col gap-6 rounded-panel border border-border bg-surface p-4 md:p-6"
+                  {...mov("desliza", 0, { "--sentido": stepDirection } as CSSProperties)}
                 >
                   <header className="flex items-start gap-4">
                     <div className="flex flex-col gap-1">

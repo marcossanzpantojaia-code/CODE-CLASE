@@ -1187,10 +1187,11 @@ a:hover .kp-m-oscura-texto .kp-c-rueda > span + span {
   gap: calc(var(--space-unit) * 24);
   padding: calc(var(--space-unit) * 40) var(--portada-margen) calc(var(--space-unit) * 24);
 }
+/* Sin tope de ancho: el titular va en dos líneas fijas (components/site/lineas.tsx) y así cada una cabe entera;
+   el párrafo de entrada tiene su propia medida. */
 .kp-pr-cabeza {
   display: grid;
   gap: calc(var(--space-unit) * 6);
-  max-width: var(--portada-cierre-ancho);
 }
 .kp-pr-entrada {
   max-width: var(--measure);

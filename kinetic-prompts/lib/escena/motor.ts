@@ -107,6 +107,8 @@ export function crearMotor(op: Opciones) {
   const desfases = new Map<Element, { dy: number; x: number; w: number; h: number; hf: number }>();
   let escalaDinamica = 1;
   let vivo = true;
+  // En pausa mientras se navega a otro apartado: el hilo principal queda para la página nueva.
+  let suspendido = false;
   let raf = 0;
   let ultimo = 0;
   let tiempoFrames = 0;
@@ -245,8 +247,11 @@ export function crearMotor(op: Opciones) {
   };
 
   let ro: ResizeObserver | null = null;
+  // Cambiar el tamaño del lienzo lo borra: se hace al principio del fotograma siguiente, justo antes de pintar,
+  // para que nunca se vea un fotograma en negro.
+  let pendienteDimensionar = false;
   const onResize = () => {
-    dimensionar();
+    pendienteDimensionar = true;
   };
 
   const onLost = (e: Event) => {
@@ -260,9 +265,13 @@ export function crearMotor(op: Opciones) {
   const frame = (ahora: number) => {
     if (!vivo) return;
     raf = requestAnimationFrame(frame);
-    if (document.hidden) {
+    if (document.hidden || suspendido) {
       ultimo = ahora;
       return;
+    }
+    if (pendienteDimensionar) {
+      pendienteDimensionar = false;
+      dimensionar();
     }
     const dt = Math.min(0.05, ultimo ? (ahora - ultimo) / 1000 : 1 / 60);
     ultimo = ahora;
@@ -331,7 +340,7 @@ export function crearMotor(op: Opciones) {
       const antes = escalaDinamica;
       if (medio > 0.024) escalaDinamica = Math.max(0.55, escalaDinamica * 0.85);
       else if (medio < 0.0135 && escalaDinamica < 1) escalaDinamica = Math.min(1, escalaDinamica * 1.12);
-      if (antes !== escalaDinamica) dimensionar();
+      if (antes !== escalaDinamica) pendienteDimensionar = true;
     }
   };
 
@@ -372,6 +381,10 @@ export function crearMotor(op: Opciones) {
     flotante,
     arrancar,
     medir,
+    /** Deja de pintar (true) o vuelve a hacerlo (false), sin soltar nada de lo cargado. */
+    suspender(si: boolean) {
+      suspendido = si;
+    },
     destruir() {
       vivo = false;
       cancelAnimationFrame(raf);
@@ -386,7 +399,9 @@ export function crearMotor(op: Opciones) {
       for (const m of modulos) m.liberar?.(gl);
       compositor.liberar(gl);
       liberarDestino(gl, c.escena);
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      // El contexto no se pierde a propósito: al salir de la portada, Next la guarda oculta y, al volver, el motor
+      // nuevo reutiliza este mismo lienzo. Un contexto perdido no se recupera en el mismo lienzo y la escena se
+      // quedaría en blanco. Lo que ocupa memoria (texturas, mallas, destinos) ya se ha liberado arriba.
     },
   };
 }

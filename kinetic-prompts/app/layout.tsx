@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 
+import { Revelador } from "@/components/site/revelador";
 import { UIProviders } from "@/components/ui/providers";
 
 import "./globals.css";
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="es" className={`${sans.variable} ${mono.variable}`}>
       <body>
         <UIProviders>{children}</UIProviders>
+        <Revelador />
       </body>
     </html>
   );

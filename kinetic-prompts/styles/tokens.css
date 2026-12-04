@@ -219,6 +219,20 @@
   --lift: -2px; /* la tarjeta sube 2 px en hover */
   --shift: 8px; /* desplazamiento de menús, chips y toasts al aparecer */
   --press-scale: 0.98; /* estado activo (pulsado) */
+
+  /* Movimiento de los apartados (docs/MOVIMIENTO_APARTADOS.md): revelado al entrar y paso entre rutas. */
+  --mov-escalon: 70ms; /* retardo entre elementos de un mismo grupo */
+  --mov-sube: calc(var(--space-unit) * 6); /* lo que suben al revelarse (24 px) */
+  --mov-desliza: calc(var(--space-unit) * 12); /* paso de un apartado del constructor a otro (48 px) */
+  --mov-telon: 1.12; /* la imagen se asienta desde este zoom mientras el telón se retira */
+  --mov-cifra: 1100ms; /* contadores que suben una sola vez */
+  --mov-linea: 120%; /* cada línea de un titular sube desde detrás de su máscara */
+  --mov-raya: 1px; /* la raya que trazan las cabeceras de apartado (la de su borde) */
+  --mov-salta: 1.18; /* la cruz de lo elegido aparece con un pequeño salto */
+  --dur-paso: 700ms; /* paso entre apartados (View Transitions) */
+  /* La página nueva entra subiendo 40 px (la que se va sube la mitad). */
+  --paso-sube: calc(var(--space-unit) * 10);
+  --paso-filo: 2px; /* grosor de la línea del color de acento que barre la pantalla */
 }
 
 /* Movimiento reducido: todo pasa a fundidos de 100 ms, sin desplazamientos ni escalas. */
@@ -236,5 +250,14 @@
     --lift: 0px;
     --shift: 0px;
     --press-scale: 1;
+    --mov-escalon: 0ms;
+    --mov-sube: 0px;
+    --mov-desliza: 0px;
+    --mov-telon: 1;
+    --mov-cifra: 0ms;
+    --mov-linea: 0%;
+    --mov-salta: 1;
+    --dur-paso: 100ms;
+    --paso-sube: 0px;
   }
 }

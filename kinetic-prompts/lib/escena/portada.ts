@@ -105,5 +105,5 @@ export async function montarEscena(op: OpcionesPortada) {
     onError: op.onError,
   });
   await motor.arrancar();
-  return { destruir: motor.destruir };
+  return { destruir: motor.destruir, suspender: motor.suspender };
 }

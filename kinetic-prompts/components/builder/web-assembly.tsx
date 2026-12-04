@@ -233,7 +233,10 @@ export function WebAssembly({ items, review = false }: { items: GalleryItem[]; r
       }, 2500);
       return;
     }
-    if (typeof document.startViewTransition === "function") document.startViewTransition(swap);
+    // Si el paso se corta (por ejemplo, porque cambia el tamaño de la ventana), el cambio ya está hecho: no es un
+    // error que deba llegar a la consola.
+    if (typeof document.startViewTransition === "function")
+      document.startViewTransition(swap).ready.catch(() => {});
     else swap();
   }
 

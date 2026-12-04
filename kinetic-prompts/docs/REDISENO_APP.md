@@ -3,6 +3,7 @@
 Pedido del dueño (2026-12-02): el menú y las pantallas de la app se ven pobres al lado de webs como Corvo y Basalto. Hay que hacerlos más atractivos, con transiciones, animaciones e imágenes con IA.
 
 **Principio:** la app es nuestro mejor escaparate. Usa nuestras propias piezas (verificadas) y el mismo oficio que las webs premium:
+
 - mesetas;
 - un protagonista por pantalla;
 - movimiento con intención;
@@ -42,6 +43,7 @@ Se mantienen los tokens de `styles/tokens.css`, ampliados donde haga falta y jus
 ## 3. Transiciones entre pantallas
 
 - **View Transitions entre rutas:** una línea del color de acento barre la pantalla y la página nueva entra con un leve ascenso.
+  Hecho el 2026-12-04, junto con la entrada de cada apartado: `docs/MOVIMIENTO_APARTADOS.md`.
 - **La tarjeta que se convierte en ficha** (ya existe) se mantiene.
 - **De una web premium a su constructor,** la portada de la web crece hasta la vista previa con un elemento compartido.
 
@@ -70,6 +72,7 @@ Se mantienen los tokens de `styles/tokens.css`, ampliados donde haga falta y jus
 ## 6. Imágenes de IA
 
 El encargo está en `docs/ENCARGO_IMAGENES_APP.md`:
+
 - **3 imprescindibles:** los tres caminos;
 - **12 deseables:** los apartados de la biblioteca.
 

@@ -1,0 +1,312 @@
+/*
+ * Movimiento de los apartados (docs/MOVIMIENTO_APARTADOS.md). Solo tokens de styles/tokens.css, un único
+ * easing (--ease) y solo transform y opacity (el contador anima un entero registrado, que solo cambia su
+ * texto). Con movimiento reducido los tokens dejan fundidos de 100 ms sin desplazamientos.
+ *
+ * 1. Entrada. Todo elemento con data-mov="…" se anima al aparecer en el DOM: con la primera pintura, al
+ *    llegar de otro apartado, al filtrar o al cambiar de paso. No depende de JavaScript: lo que se ve al
+ *    cargar entra enseguida y, sin JavaScript, nada se queda oculto.
+ * 2. Revelado al bajar. components/site/revelador.tsx marca con data-mov-espera lo que nace por debajo de la
+ *    pantalla (oculto y sin animar) y se lo quita al llegar: la animación empieza entonces.
+ * 3. Paso entre apartados. View Transitions de React (components/site/paso.tsx): la página que se va
+ *    retrocede y se funde, la nueva sube, una línea del color de acento barre la pantalla y la cabecera
+ *    se queda.
+ *
+ * Variantes de data-mov: sube · lineas · filo · telon · cifra · desliza. El orden dentro de un grupo es --i
+ * (o --mov-lote, que pone el revelador al llegar) × --mov-escalon, con un tope de 8 pasos.
+ */
+
+[data-mov] {
+  --mov-orden: min(var(--mov-lote, var(--i, 0)), 8);
+}
+
+/* ── 1. Entrada ─────────────────────────────────────────────────────────────────── */
+
+/* sube: aparece subiendo. */
+[data-mov="sube"] {
+  animation: kp-mov-sube var(--dur-revelado) var(--ease) calc(var(--mov-orden) * var(--mov-escalon)) backwards;
+}
+
+/* lineas: cada línea (components/site/lineas.tsx) sube desde detrás de su máscara. */
+.kp-mov-linea {
+  display: block;
+  overflow: hidden;
+  /* Hueco para los descendentes, que la máscara no corte la «p» ni la «g». */
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+/* Arriba del todo: sin el hueco que deja la línea base, la máscara mide justo una línea y nada asoma. */
+.kp-mov-linea > span {
+  display: inline-block;
+  vertical-align: top;
+}
+[data-mov="lineas"] .kp-mov-linea > span {
+  --mov-retardo-linea: calc((var(--mov-orden, 0) + var(--linea, 0)) * var(--mov-escalon));
+  animation:
+    kp-mov-linea var(--dur-revelado) var(--ease) var(--mov-retardo-linea) backwards,
+    kp-mov-aparece var(--dur-ui) var(--ease) var(--mov-retardo-linea) backwards;
+}
+
+/* filo: la cabecera de un apartado traza su raya de izquierda a derecha y su contenido sube detrás. */
+[data-mov="filo"] {
+  position: relative;
+}
+[data-mov="filo"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--mov-raya);
+  background-color: var(--border);
+  transform-origin: left center;
+  animation: kp-mov-raya var(--dur-revelado) var(--ease) calc(var(--mov-orden) * var(--mov-escalon)) backwards;
+}
+[data-mov="filo"] > * {
+  animation: kp-mov-sube var(--dur-revelado) var(--ease) calc((var(--mov-orden) + 2) * var(--mov-escalon))
+    backwards;
+}
+
+/* telon: un telón del color del fondo se retira hacia arriba y la imagen se asienta desde --mov-telon. */
+.kp-p {
+  --mov-cubierta: var(--escena-papel);
+}
+[data-mov="telon"] {
+  position: relative;
+}
+[data-mov="telon"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--mov-cubierta, var(--bg));
+  transform-origin: center top;
+  transform: scaleY(0);
+  pointer-events: none;
+  animation: kp-mov-telon var(--dur-revelado) var(--ease) calc(var(--mov-orden) * var(--mov-escalon))
+    backwards;
+}
+[data-mov="telon"] img {
+  animation: kp-mov-asienta calc(var(--dur-revelado) * 1.5) var(--ease)
+    calc(var(--mov-orden) * var(--mov-escalon)) backwards;
+}
+
+/* cifra: el número sube desde 0 una sola vez (components/site/cifra.tsx); el lector lee el número final. */
+@property --kp-cifra {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+.kp-mov-cifra {
+  --kp-cifra: var(--cifra, 0);
+  display: inline-block;
+  min-width: calc(var(--digitos, 1) * 1ch);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  counter-reset: kp-cifra var(--kp-cifra);
+}
+.kp-mov-cifra::after {
+  content: counter(kp-cifra);
+}
+[data-mov="cifra"] {
+  animation:
+    kp-mov-cuenta var(--mov-cifra) var(--ease) calc(var(--mov-orden) * var(--mov-escalon)) backwards,
+    kp-mov-aparece var(--dur-ui) var(--ease) calc(var(--mov-orden) * var(--mov-escalon)) backwards;
+}
+
+/* desliza: entra de lado; --sentido (1 o -1) dice si se avanza o se vuelve (pasos del constructor). */
+[data-mov="desliza"] {
+  animation: kp-mov-desliza var(--dur-signature) var(--ease) calc(var(--mov-orden) * var(--mov-escalon))
+    backwards;
+}
+
+/* La cruz de lo elegido en el constructor aparece con un pequeño salto. */
+[data-marca-seleccion="elegida"] > svg {
+  animation: kp-mov-salta var(--dur-ui) var(--ease) backwards;
+}
+
+@keyframes kp-mov-sube {
+  from {
+    opacity: 0;
+    transform: translateY(var(--mov-sube));
+  }
+}
+@keyframes kp-mov-aparece {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes kp-mov-linea {
+  from {
+    transform: translateY(var(--mov-linea));
+  }
+}
+@keyframes kp-mov-raya {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes kp-mov-telon {
+  from {
+    transform: scaleY(1);
+  }
+}
+@keyframes kp-mov-asienta {
+  from {
+    transform: scale(var(--mov-telon));
+  }
+}
+@keyframes kp-mov-cuenta {
+  from {
+    --kp-cifra: 0;
+  }
+}
+@keyframes kp-mov-desliza {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--mov-desliza) * var(--sentido, 1)));
+  }
+}
+@keyframes kp-mov-salta {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(var(--mov-salta));
+  }
+}
+@keyframes kp-mov-desvela {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+/* ── 2. Lo que espera por debajo de la pantalla ─────────────────────────────────── */
+[data-mov][data-mov-espera] {
+  opacity: 0;
+}
+[data-mov-espera],
+[data-mov-espera] *,
+[data-mov-espera]::before,
+[data-mov-espera]::after {
+  animation-name: none !important;
+}
+/* Al imprimir no hay pantalla a la que llegar: se ve todo. */
+@media print {
+  [data-mov][data-mov-espera] {
+    opacity: 1;
+  }
+}
+
+/* ── 3. Paso entre apartados ────────────────────────────────────────────────────── */
+/* Los clics no se pierden mientras dura el paso. */
+::view-transition {
+  pointer-events: none;
+}
+/* Todo fluye hacia arriba: la página que se va sube un poco y se funde deprisa; la nueva sube y aparece
+   encima. Las dos son una pareja (mismo nombre): el grupo no se transforma y cada imagen lleva su animación,
+   sin la mezcla aditiva que el navegador usa para los fundidos cruzados. */
+::view-transition-group(.kp-paso) {
+  animation-duration: var(--dur-ui);
+  animation-timing-function: var(--ease);
+}
+::view-transition-old(.kp-paso),
+::view-transition-old(.kp-sale) {
+  mix-blend-mode: normal;
+  animation: kp-paso-sale var(--dur-ui) var(--ease) both;
+}
+::view-transition-new(.kp-paso) {
+  mix-blend-mode: normal;
+  animation:
+    kp-paso-sube var(--dur-paso) var(--ease) both,
+    kp-mov-aparece var(--dur-ui) var(--ease) var(--dur-hover) both;
+}
+/* La cabecera se queda: la nueva sustituye a la anterior sin moverse y por encima de las páginas. */
+::view-transition-group(.kp-ancla) {
+  animation: none;
+  z-index: 3;
+}
+::view-transition-old(.kp-ancla) {
+  display: none;
+}
+::view-transition-new(.kp-ancla) {
+  animation: none;
+}
+/* La línea del color de acento barre de abajo arriba (docs/REDISENO_APP.md §3). Fuera del paso espera
+   justo bajo el borde inferior: así cuenta como «a la vista» para React (si no, no la anima) y no engaña a
+   Next, que mide la página nueva para decidir si la sube arriba del todo. Solo tiene color mientras dura un
+   paso: en reposo no aparece en una captura de página completa ni al imprimir. */
+.kp-paso-filo {
+  position: fixed;
+  inset: auto 0 0;
+  height: var(--paso-filo);
+  transform: translateY(100%);
+  pointer-events: none;
+}
+:active-view-transition .kp-paso-filo {
+  background-color: var(--accent);
+}
+::view-transition-group(.kp-filo) {
+  animation: kp-paso-filo var(--dur-paso) var(--ease) both;
+  z-index: 2;
+}
+::view-transition-old(.kp-filo) {
+  display: none;
+}
+::view-transition-new(.kp-filo) {
+  animation: none;
+}
+
+@keyframes kp-paso-sale {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--paso-sube) * -0.5));
+  }
+}
+@keyframes kp-paso-sube {
+  from {
+    transform: translateY(var(--paso-sube));
+  }
+}
+@keyframes kp-paso-filo {
+  0% {
+    opacity: 0;
+    transform: translateY(100vh) scaleX(0.3);
+  }
+  20%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0) scaleX(1);
+  }
+}
+
+/* ── Movimiento reducido: fundidos cortos, sin barridos ni saltos ───────────────── */
+@media (prefers-reduced-motion: reduce) {
+  [data-mov="filo"]::before {
+    animation-name: kp-mov-aparece;
+  }
+  [data-mov="telon"]::after {
+    animation-name: kp-mov-desvela;
+  }
+  [data-mov="telon"] img {
+    animation-name: none;
+  }
+  [data-marca-seleccion="elegida"] > svg {
+    animation-name: kp-mov-aparece;
+  }
+  /* Fundido cruzado de 100 ms: la nueva aparece mientras la anterior se va, sin hueco entre las dos. */
+  ::view-transition-new(.kp-paso) {
+    animation-delay: 0s;
+  }
+  ::view-transition-group(.kp-filo) {
+    animation: none;
+    opacity: 0;
+  }
+}
