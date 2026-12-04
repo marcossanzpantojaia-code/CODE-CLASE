@@ -1,6 +1,6 @@
 /**
- * Geometría procedural de la escena: la marca K en 3D (barras de caja redondeada con normales exactas),
- * su nube de esferas para los choques y un plano subdividido.
+ * Geometría procedural de la escena: cajas redondeadas con normales exactas, esferas, cilindros y un plano
+ * subdividido.
  */
 
 export type Geometria = { pos: Float32Array; nor: Float32Array; idx: Uint32Array };
@@ -74,89 +74,6 @@ export function cajaRedondeada(hx: number, hy: number, hz: number, r: number, cu
       }
   }
   return { pos: new Float32Array(pos), nor: new Float32Array(nor), idx: new Uint32Array(idx) };
-}
-
-/** Coloca una geometría: giro en el plano XY (ángulo) y traslación. */
-function colocar(g: Geometria, ang: number, tx: number, ty: number): Geometria {
-  const c = Math.cos(ang);
-  const s = Math.sin(ang);
-  const pos = new Float32Array(g.pos.length);
-  const nor = new Float32Array(g.nor.length);
-  for (let i = 0; i < g.pos.length; i += 3) {
-    const x = g.pos[i]!;
-    const y = g.pos[i + 1]!;
-    pos[i] = x * c - y * s + tx;
-    pos[i + 1] = x * s + y * c + ty;
-    pos[i + 2] = g.pos[i + 2]!;
-    const nx = g.nor[i]!;
-    const ny = g.nor[i + 1]!;
-    nor[i] = nx * c - ny * s;
-    nor[i + 1] = nx * s + ny * c;
-    nor[i + 2] = g.nor[i + 2]!;
-  }
-  return { pos, nor, idx: g.idx };
-}
-
-function unir(partes: Geometria[]): Geometria {
-  const nv = partes.reduce((n, p) => n + p.pos.length, 0);
-  const ni = partes.reduce((n, p) => n + p.idx.length, 0);
-  const pos = new Float32Array(nv);
-  const nor = new Float32Array(nv);
-  const idx = new Uint32Array(ni);
-  let ov = 0;
-  let oi = 0;
-  for (const p of partes) {
-    pos.set(p.pos, ov);
-    nor.set(p.nor, ov);
-    const base = ov / 3;
-    for (let i = 0; i < p.idx.length; i++) idx[oi + i] = p.idx[i]! + base;
-    ov += p.pos.length;
-    oi += p.idx.length;
-  }
-  return { pos, nor, idx };
-}
-
-/**
- * La K de la marca (components/site/kinetic-mark.tsx, caja de 40 × 40) en 3D:
- * asta vertical, brazo superior, brazo inferior desplazado y el trazo suelto.
- * Devuelve la malla unida y la nube de esferas para los choques. Unidades: la K mide ≈ 1,9 de alto.
- */
-export function marcaK() {
-  const S = 1 / 14;
-  const cx = 21;
-  const cy = 20;
-  const trazos: [number, number, number, number, number][] = [
-    [9, 7, 9, 33, 5],
-    [30, 7, 16, 20, 5],
-    [16, 20, 30, 33, 5],
-    [31, 19, 37, 25, 3],
-  ];
-  const partes: Geometria[] = [];
-  const esferas: Esfera[] = [];
-  for (const [x1, y1, x2, y2, ancho] of trazos) {
-    const ax = (x1 - cx) * S;
-    const ay = -(y1 - cy) * S;
-    const bx = (x2 - cx) * S;
-    const by = -(y2 - cy) * S;
-    const largo = Math.hypot(bx - ax, by - ay);
-    // Trazos más gruesos que en el SVG: a esta escala la K se lee como letra maciza y no como palos.
-    const grueso = ancho * S * 1.45;
-    const ang = Math.atan2(by - ay, bx - ax);
-    const caja = cajaRedondeada(largo / 2 + grueso * 0.08, grueso / 2, grueso * 0.5, grueso * 0.3, 6);
-    partes.push(colocar(caja, ang, (ax + bx) / 2, (ay + by) / 2));
-    const n = Math.max(1, Math.round(largo / (grueso * 1.15)));
-    for (let i = 0; i < n; i++) {
-      const t = n === 1 ? 0.5 : i / (n - 1);
-      const m = 0.5 * grueso;
-      const px = ax + (bx - ax) * t;
-      const py = ay + (by - ay) * t;
-      // Esferas un poco hacia dentro en los extremos para no sobresalir.
-      const ix = n === 1 ? px : px + Math.cos(ang) * m * (0.5 - t) * 0.6;
-      const iy = n === 1 ? py : py + Math.sin(ang) * m * (0.5 - t) * 0.6;
-      esferas.push({ c: [ix, iy, 0], r: grueso * 0.56 });
-    }
-  }
-  return { geo: unir(partes), esferas };
 }
 
 /** Plano de 1 × 1 (−0,5..0,5) subdividido, con UV; para superficies que se curvan. */

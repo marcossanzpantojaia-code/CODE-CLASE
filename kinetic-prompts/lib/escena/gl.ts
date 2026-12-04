@@ -8,7 +8,7 @@ export type Programa = {
   u: Record<string, WebGLUniformLocation | null>;
 };
 
-function empezar(gl: WebGL2RenderingContext, vs: string, fs: string) {
+function empezar(gl: WebGL2RenderingContext, vs: string, fs: string, salidas?: string[]) {
   const sh = (tipo: number, src: string) => {
     const s = gl.createShader(tipo)!;
     gl.shaderSource(s, src);
@@ -20,6 +20,8 @@ function empezar(gl: WebGL2RenderingContext, vs: string, fs: string) {
   const f = sh(gl.FRAGMENT_SHADER, fs);
   gl.attachShader(p, v);
   gl.attachShader(p, f);
+  // Programa de cálculo (transform feedback): las salidas del vértice se guardan en un búfer, entrelazadas.
+  if (salidas) gl.transformFeedbackVaryings(p, salidas, gl.INTERLEAVED_ATTRIBS);
   gl.linkProgram(p);
   return { p, v, f };
 }
@@ -57,9 +59,14 @@ const COMPLETION_STATUS_KHR = 0x91b1;
  * CASE-006: la compilación de shaders es lo que dispara el INP de una escena 3D). Sin la extensión,
  * compila como `compilar`. Lee el estado solo cuando el driver dice que ha terminado.
  */
-export async function compilarAsync(gl: WebGL2RenderingContext, vs: string, fs: string): Promise<Programa> {
+export async function compilarAsync(
+  gl: WebGL2RenderingContext,
+  vs: string,
+  fs: string,
+  salidas?: string[],
+): Promise<Programa> {
   const ext = gl.getExtension("KHR_parallel_shader_compile");
-  const partes = empezar(gl, vs, fs);
+  const partes = empezar(gl, vs, fs, salidas);
   if (ext) {
     const inicio = performance.now();
     while (

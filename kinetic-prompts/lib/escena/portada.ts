@@ -7,7 +7,7 @@ import type { ReelClip } from "@/lib/portada";
 import { crearBobina } from "./bobina";
 import { crearCinta } from "./cinta";
 import { crearEquilibrio } from "./equilibrio";
-import { crearHeroe } from "./heroe";
+import { crearMascara } from "./mascara";
 import { crearMotor, type Modulo } from "./motor";
 import { crearPintura } from "./pintura";
 import { crearTarjetas } from "./tarjetas";
@@ -30,7 +30,7 @@ export async function montarEscena(op: OpcionesPortada) {
   const pantalla = q("bobina");
   const tunel = q("tunel");
   const modulos: Modulo[] = [
-    crearHeroe(q("heroe"), { cantidad: movil ? 10 : 17 }),
+    crearMascara(q("heroe"), { movil }),
     // Cintas: entran por un lado, se enroscan detrás del titular y salen por el otro.
     crearCinta(q("cinta-bobina"), [
       [-0.08, 0.7, 0],

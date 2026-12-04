@@ -465,6 +465,10 @@ a:hover .kp-m-oscura-texto .kp-c-rueda > span + span {
   border-radius: var(--portada-radio);
   background-color: var(--escena-noche);
 }
+/* Con la escena viva, el panel abre y cierra la máscara del héroe. */
+.kp-p-panel[data-gl] {
+  cursor: pointer;
+}
 
 /* ── Acto 2 · Bobina ────────────────────────────────────────────────────────────── */
 .kp-p-bobina {

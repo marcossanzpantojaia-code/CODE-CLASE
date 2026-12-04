@@ -18,7 +18,7 @@
 
 «Exactamente igual» sería una copia de la identidad de otro estudio. Lo que hacemos es su **nivel** y su **estructura**, con lo que es nuestro:
 
-- **la marca K en 3D** como protagonista;
+- **un busto con una máscara de latón**, de diseño propio, como protagonista del héroe (la K sigue en la precarga y en la cabecera);
 - **nuestras 57 piezas** como material del túnel y de la bobina;
 - **nuestras transiciones** del catálogo dentro de los shaders.
 
@@ -67,9 +67,13 @@ Su punto flojo en Awwwards es la accesibilidad (7,40). Por eso:
      - Premium por suscripción;
      - una tarjeta oscura con la Pizarra y el Arquitecto final.
    - En móvil, capa del color de escena a pantalla completa.
-2. **Héroe.**
-   - Panel de escena redondeado con unas 26 K en 3D de **laca negra, cerámica marfil y latón** (los materiales de las imágenes APP-1/2/3).
-   - Se atraen al centro, chocan (nubes de esferas) y el cursor las aparta.
+2. **Héroe «Máscara».** Diseño propio: no reproduce ningún personaje ni a ninguna persona real.
+   - Panel de escena redondeado con un busto anónimo de **cerámica marfil**, con los ojos cerrados, y una máscara ovalada de siete láminas de **latón**, con **laca** por dentro (los materiales de las imágenes APP-1/2/3).
+   - El busto se esculpe en código: una superficie radial (cráneo y cara unidos con suavidad y una veintena de relieves) que la GPU calcula una sola vez con _transform feedback_.
+   - Tras la precarga, las láminas llegan girando alrededor de la cabeza y encajan de la barbilla a la frente, cada una con una costura de luz.
+   - Al bajar la página se abren de la frente a la barbilla. Al pulsar el panel, o con Intro y Espacio cuando tiene el foco, se abren o se cierran.
+   - La cabeza mira hacia el cursor (o según la inclinación del teléfono) y respira un poco.
+   - Sombras reales (mapa de profundidad, 8 muestras) y un contraluz cálido contra la noche del panel.
    - «DESLIZA PARA EXPLORAR» entre cruces «+».
 3. **Bobina.**
    - Una cinta de latón cruza el titular gigante.
@@ -107,7 +111,8 @@ Su punto flojo en Awwwards es la accesibilidad (7,40). Por eso:
   - `geometria`: cajas biseladas, esferas y cilindros generados en código.
   - `camara`: cámara narrativa por fotogramas clave (CASE-006), con pruebas unitarias.
   - `motor`: bucle único, scroll suavizado, rectángulos del DOM y pausa fuera de pantalla.
-  - Un módulo por acto: `heroe`, `cinta`, `bobina`, `tarjetas`, `equilibrio`, `tunel` y `pintura` (estela y pase final).
+  - Un módulo por acto: `mascara` (héroe), `cinta`, `bobina`, `tarjetas`, `equilibrio`, `tunel` y `pintura` (estela y pase final).
+  - `mascara-plan`: el orden en que se abren y se cierran las láminas, sin WebGL y con pruebas unitarias.
   - `sonido`.
 - **`components/portada/`:** el DOM de la portada (la información completa) y el montaje del motor.
   - Cada efecto se ancla a un marcador `data-escena="…"` del DOM, como el `ScrollDomRange` de Lusion.
@@ -134,17 +139,20 @@ Su punto flojo en Awwwards es la accesibilidad (7,40). Por eso:
    - fotogramas por segundo;
    - lint, tipos, pruebas, e2e y build en verde.
 
-## Estado (2026-12-03)
+## Estado (2026-12-04)
 
-**Hecho y probado** (lint, tipos, 370 pruebas unitarias, e2e y build en verde; capturas revisadas a 320, 375, 768, 1024, 1280 y 1440; el acto «Equilibrio», a 390, 768, 1280 y 1440):
+**Hecho y probado** (lint, tipos, 375 pruebas unitarias, e2e y build en verde; capturas revisadas a 320, 375, 768, 1024, 1280 y 1440; el acto «Equilibrio», a 390, 768, 1280 y 1440):
 
 - **Precarga** con cifras que ruedan y la barra que se dobla en la K.
   - Es decorativa: no se queda con los clics.
 - **Cabecera** de píldoras legibles sobre cualquier fondo, con texto que rueda.
   - Menú de tres tarjetas con foco atrapado, Esc y foco de vuelta al botón.
   - En el móvil quedan marca, «Crear mi web» y menú; el sonido solo aparece a partir de 768 px.
-- **Héroe** con 17 K (10 en el móvil) de latón, laca y marfil.
-  - Física de nubes de esferas: atracción al centro, choques y el cursor que las aparta.
+- **Héroe «Máscara»** (2026-12-04; sustituye a las 17 K de latón, laca y marfil).
+  - Las láminas encajan tras la precarga, se abren al bajar y se abren o se cierran al pulsar el panel o con Intro y Espacio (`aria-pressed` dice si está cerrada).
+  - El orden de las láminas tiene 5 pruebas unitarias (`lib/escena/mascara-plan.test.ts`).
+  - Revisado en la portada real a 375, 768, 1280 y 1440, con clic, teclado y scroll, sin avisos en la consola.
+  - Con movimiento reducido o sin WebGL se ve el póster nuevo (16 KB): el primer fotograma de la escena.
 - **Bobina.**
   - La miniatura vuela, se curva y aterriza en la pantalla.
   - Ya fija, se abre a todo el viewport y vuelve a su sitio.
