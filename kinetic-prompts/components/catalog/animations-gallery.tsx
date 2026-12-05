@@ -51,6 +51,13 @@ export function AnimationsGallery({ items }: { items: GalleryItem[] }) {
     (a) => (apartado === null || a.id === apartado) && matches.some((item) => item.category === a.id),
   );
   const resultCount = matches.filter((item) => apartado === null || item.category === apartado).length;
+  const termino = search.trim();
+  // Sin resultados: tres apartados para seguir, los que más efectos tienen (salvo el que ya está elegido).
+  const sugeridos = withItems
+    .filter((a) => a.id !== apartado)
+    .map((a) => ({ ...a, total: items.filter((i) => i.category === a.id).length }))
+    .sort((x, y) => y.total - x.total)
+    .slice(0, 3);
   const galeria = useRef<HTMLDivElement>(null);
   const medir = useRecolocar(galeria, `${apartado}|${nivel}|${query}`);
   /** Cada cambio de filtro mide antes dónde está cada pieza, para que se recoloque deslizándose. */
@@ -109,10 +116,32 @@ export function AnimationsGallery({ items }: { items: GalleryItem[] }) {
 
       {items.length > 0 && resultCount === 0 ? (
         <div className="flex flex-col items-start gap-4 rounded-panel border border-border bg-surface p-8">
-          <h2 className="text-28">Todavía no encontramos ese movimiento.</h2>
-          <p className="text-16 text-text-muted">Prueba con otro nombre, una técnica o un nivel distinto.</p>
+          <h2 className="max-w-full text-28 break-words">
+            {termino ? `Todavía no encontramos «${termino}».` : "Todavía no encontramos ese movimiento."}
+          </h2>
+          <p className="text-16 text-text-muted">
+            Prueba con otro nombre, una técnica o un nivel distinto, o empieza por uno de estos apartados:
+          </p>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Apartados sugeridos">
+            {sugeridos.map((a) => (
+              <Button
+                key={a.id}
+                variant="secundario"
+                onClick={() =>
+                  filtrar(() => {
+                    setSearch("");
+                    setNivel(null);
+                    setApartado(a.id);
+                  })
+                }
+              >
+                <ApartadoIcon id={a.id} className="text-text-muted" />
+                {a.label} ({a.total})
+              </Button>
+            ))}
+          </div>
           <Button
-            variant="secundario"
+            variant="fantasma"
             onClick={() =>
               filtrar(() => {
                 setSearch("");

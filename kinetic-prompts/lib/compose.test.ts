@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { composeWebPrompt, embedPiece, headlineContrast } from "./compose";
+import { composeReviewPrompt, composeWebPrompt, embedPiece, headlineContrast } from "./compose";
 import { CATEGORIES, defaultValues, getPublishedAnimations } from "./content";
 
 const items = getPublishedAnimations();
@@ -67,5 +67,25 @@ describe("headlineContrast", () => {
         item.params.some((p) => p.id === "color" && p.type === "color"),
         item.slug,
       ).toBe(true);
+  });
+});
+
+describe("composeReviewPrompt", () => {
+  test("pide comprobar consola, móvil, contraste, movimiento reducido y teclado, y nombra cada pieza", () => {
+    const pieces = ["texto", "fondos", "transiciones"].map(pick);
+    const text = composeReviewPrompt({ pieces, name: "Café Norte" });
+    expect(text.startsWith("# Revisión de mi web: Café Norte")).toBe(true);
+    for (const check of ["Consola", "375 px", "Contraste", "prefers-reduced-motion", "Teclado"])
+      expect(text).toContain(check);
+    for (const p of pieces) expect(text).toContain(`${p.categoryLabel}: ${p.title}`);
+    // En el orden de construcción: el fondo antes que las letras.
+    expect(text.indexOf(pick("fondos").title)).toBeLessThan(text.indexOf(pick("texto").title));
+    expect(text).not.toMatch(/\{\{|<!--|undefined/);
+  });
+
+  test("sin piezas ni nombre, sigue siendo una revisión completa", () => {
+    const text = composeReviewPrompt({ pieces: [] });
+    expect(text.startsWith("# Revisión de mi web\n")).toBe(true);
+    expect(text).toContain("Lo que pide el prompt se ve y funciona");
   });
 });

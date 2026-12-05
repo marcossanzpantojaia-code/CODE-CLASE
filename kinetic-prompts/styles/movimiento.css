@@ -116,6 +116,12 @@
   animation: kp-mov-desliza var(--dur-signature) var(--ease) calc(var(--mov-orden) * var(--mov-escalon))
     backwards;
 }
+/* Lo que entra de lado no puede ensanchar la página: en el móvil, Chrome agrandaría el viewport para que cupiera, la
+   página se vería más pequeña un instante y se cortaría el paso entre apartados («Viewport size changed»). El <main>
+   que lo lleva recorta en horizontal; clip no crea un contenedor de scroll, así que lo sticky sigue funcionando. */
+main:has([data-mov="desliza"]) {
+  overflow-x: clip;
+}
 
 /* La cruz de lo elegido en el constructor aparece con un pequeño salto. */
 [data-marca-seleccion="elegida"] > svg {

@@ -30,14 +30,14 @@ lo pedido en `docs/REDISENO_APP.md`:
 
 ## Variantes de entrada (`data-mov`)
 
-| Variante  | Movimiento                                                                   | Dónde                                |
-| --------- | ---------------------------------------------------------------------------- | ------------------------------------ |
-| `sube`    | Aparece subiendo `--mov-sube`.                                               | Antetítulos, textos, tarjetas, pie   |
-| `lineas`  | Cada línea del titular sube desde detrás de su máscara.                      | Titulares de cada apartado           |
-| `filo`    | La raya superior se traza de izquierda a derecha y el contenido sube detrás. | Cabeceras de la biblioteca           |
-| `telon`   | Un telón del color del fondo se retira hacia arriba y la imagen se asienta.  | Imágenes de Premium                  |
-| `cifra`   | El número cuenta desde 0 una sola vez (`--mov-cifra`).                       | Recuentos de Biblioteca y Premium    |
-| `desliza` | Entra de lado; `--sentido` (1 o -1) dice si se avanza o se vuelve.           | Pasos del constructor y su recorrido |
+| Variante  | Movimiento                                                                                                                                                                                                                               | Dónde                                |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `sube`    | Aparece subiendo `--mov-sube`.                                                                                                                                                                                                           | Antetítulos, textos, tarjetas, pie   |
+| `lineas`  | Cada línea del titular sube desde detrás de su máscara.                                                                                                                                                                                  | Titulares de cada apartado           |
+| `filo`    | La raya superior se traza de izquierda a derecha y el contenido sube detrás.                                                                                                                                                             | Cabeceras de la biblioteca           |
+| `telon`   | Un telón del color del fondo se retira hacia arriba y la imagen se asienta.                                                                                                                                                              | Imágenes de Premium                  |
+| `cifra`   | El número cuenta desde 0 una sola vez (`--mov-cifra`).                                                                                                                                                                                   | Recuentos de Biblioteca y Premium    |
+| `desliza` | Entra de lado; `--sentido` (1 o -1) dice si se avanza o se vuelve. El `<main>` que lo lleva recorta en horizontal (`overflow-x: clip`): en el móvil, lo que se sale un instante agrandaba el viewport y cortaba el paso entre apartados. | Pasos del constructor y su recorrido |
 
 El orden dentro de un grupo es `--i` (o `--mov-lote`, que pone el revelador según el orden de llegada) ×
 `--mov-escalon`, con un tope de 8 pasos. La cruz de lo elegido en el constructor (`SelectionMark`) aparece con

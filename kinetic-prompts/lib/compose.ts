@@ -199,6 +199,51 @@ export function composeTextPrompt({
 }
 
 /** Valores por defecto de los parámetros de una pieza (lo que copia el constructor en su primera versión). */
+/**
+ * Prompt de revisión: se pega en la IA cuando ha terminado de construir la web con el prompt del constructor. Le pide
+ * comprobar en el navegador lo que más falla (consola, móvil, contraste, movimiento reducido, teclado) y arreglarlo,
+ * pieza a pieza.
+ */
+export function composeReviewPrompt({
+  pieces,
+  name,
+}: {
+  pieces: { title: string; category: string; categoryLabel: string }[];
+  name?: string;
+}): string {
+  const ordered = [...pieces].sort(
+    (a, b) => BUILD_ORDER.indexOf(a.category) - BUILD_ORDER.indexOf(b.category),
+  );
+  const nombre = name?.trim();
+  return [
+    `# Revisión de mi web${nombre ? `: ${nombre}` : ""}`,
+    "",
+    "Ya has construido la web con el prompt de Kinetic Prompts. Antes de darla por terminada, revísala en el navegador y arregla lo que falle. No me digas que algo está bien sin haberlo comprobado.",
+    "",
+    "## 1. Lo que hay que comprobar",
+    "",
+    "1. **Consola:** abre cada página. Ni errores ni avisos en la consola del navegador.",
+    "2. **Móvil:** mírala a 375 px de ancho. Nada se sale por los lados (sin scroll horizontal), los textos se leen sin zoom y los botones se pulsan bien con el dedo (44 px como mínimo).",
+    "3. **Contraste:** cada texto se lee sobre su fondo, también encima de los fondos animados: 4,5:1 como mínimo (3:1 en titulares grandes).",
+    "4. **Movimiento reducido:** con «prefers-reduced-motion: reduce» no hay desplazamientos grandes ni bucles, y todo el contenido se ve y se puede usar.",
+    "5. **Teclado:** se llega a todo con Tab, el foco se ve, y los menús y diálogos se cierran con Escape.",
+    "6. **Fluidez:** las animaciones mueven solo transform y opacity, las imágenes llevan su tamaño y las que no se ven al cargar se cargan después.",
+    "",
+    "## 2. Cada pieza, en su sitio",
+    "",
+    ...(ordered.length
+      ? ordered.map(
+          (p) =>
+            `- **${p.categoryLabel}: ${p.title}.** Se ve y funciona como pide el prompt, junto a las demás y sin taparlas.`,
+        )
+      : ["- Lo que pide el prompt se ve y funciona en todas las páginas."]),
+    "",
+    "## 3. Cómo responder",
+    "",
+    "Dime qué has comprobado, qué has arreglado y qué no has podido comprobar, y por qué.",
+  ].join("\n");
+}
+
 export function paramDefaults(params: { id: string; default: ParamValue }[]): Record<string, ParamValue> {
   return Object.fromEntries(params.map((p) => [p.id, p.default]));
 }

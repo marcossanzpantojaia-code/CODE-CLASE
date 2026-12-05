@@ -25,7 +25,7 @@ Lo que pide el dueño del proyecto, con sus palabras:
 
 ## 2. Qué hay hecho
 
-**Páginas:** `/` (inicio con menú lateral), `/animaciones` (biblioteca con búsqueda y panel de cada efecto), `/crear` (constructor), `/crear/vista` (la web montada), `/design` (sistema de diseño). Solo en desarrollo: `/revision` y `/revision/vista`, que añaden las piezas en IMPLEMENTADO para revisarlas.
+**Páginas:** `/` (inicio con menú lateral), `/animaciones` (biblioteca con búsqueda y panel de cada efecto), `/crear` (constructor), `/crear/vista` (la web montada), `/design` (sistema de diseño). Solo en desarrollo: `/revision` y `/revision/vista`, que añaden las piezas en IMPLEMENTADO para revisarlas. Las direcciones que no existen dan una 404 en español con caminos de vuelta (`app/not-found.tsx`). En la biblioteca, una búsqueda sin resultados dice lo buscado y propone tres apartados.
 
 **Constructor (`/crear`):**
 
@@ -35,6 +35,9 @@ Lo que pide el dueño del proyecto, con sus palabras:
 - Una pieza por apartado. Con todas las escenas elegidas, la web montada tiene **7 capas**.
 - Nombre y sector del negocio; el nombre llega a los textos de las piezas (`nameParam`). Color de marca con botones (`brandParam`). «Tu proyecto»: Next.js, Astro o HTML.
 - Miniatura en vivo, «Ver en grande» y «Copiar el prompt de mi web». Aviso si el titular no llega a 4,5:1 sobre el fondo, con arreglo de un clic.
+- «Ver en grande» enseña la web como en escritorio, tablet (768 px) o móvil (390 px): el marco toma el ancho del aparato, sin recargarse.
+- **La web se guarda sola** (`lib/web-guardada.ts`): comprimida en la URL (`/crear?web=…`), así que recargar la conserva y el servidor la pinta desde el primer momento, y en el navegador (`localStorage`, clave `kp-constructor`). Al volver a `/crear` sin la web en la URL, el aviso «Tienes una web a medias» ofrece «Seguir con ella» o «Empezar de cero». «Copiar el enlace de mi web» la abre igual en otro navegador. Lo que llega por la URL se comprueba con lo publicado (`leerWeb`).
+- Después de copiar el prompt, «Y ahora, en tu IA» explica qué hacer con él y «Copiar la revisión» copia un prompt de revisión (consola, móvil, contraste, movimiento reducido, teclado y cada pieza; `composeReviewPrompt`).
 - `lib/compose.ts` compone el prompt: brief, orden de montaje, reglas de convivencia y una sección por pieza.
 
 **Piezas: 43, todas VALIDADO en Chromium** (16 hechas por Claude y 27 de Codex, validadas y corregidas por Claude el 2026-11-30):

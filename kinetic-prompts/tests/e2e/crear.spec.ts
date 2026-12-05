@@ -27,6 +27,44 @@ async function pickFirst(page: Page, id: string) {
   await expect(option).toBeChecked();
 }
 
+type ConAncho = typeof window & { __anchoMaximo?: number };
+
+/**
+ * Anota en cada fotograma el mayor ancho que han tenido el viewport y el documento. En el móvil, si algo se sale por
+ * la derecha aunque sea un instante (un bloque que entra deslizándose, por ejemplo), Chrome agranda el viewport para
+ * que quepa: la página se ve más pequeña y la transición de página en curso se corta («Viewport size changed»).
+ */
+async function vigilarAncho(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as ConAncho;
+    w.__anchoMaximo = 0;
+    const mira = () => {
+      w.__anchoMaximo = Math.max(w.__anchoMaximo ?? 0, innerWidth, document.documentElement.scrollWidth);
+      requestAnimationFrame(mira);
+    };
+    requestAnimationFrame(mira);
+  });
+  return () => page.evaluate(() => (window as ConAncho).__anchoMaximo);
+}
+
+/** Espera a que acaben las animaciones con fin (las de entrada); las que se repiten sin parar no se esperan. */
+function esperarAnimaciones(page: Page) {
+  return page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => Number.isFinite(Number(a.effect?.getComputedTiming().endTime)))
+        .map((a) => a.finished.catch(() => {})),
+    ),
+  );
+}
+
+/**
+ * El campo del nombre del negocio. Por rol y no por etiqueta: mientras carga, Next deja un instante una copia oculta
+ * de la página, y getByLabel también la encuentra.
+ */
+const nombre = (page: Page) => page.getByRole("textbox", { name: "Nombre del negocio (opcional)" });
+
 const BASE = ["Fondos", "Transiciones de página", "Tipografía", "Letras"];
 const OPCIONALES = ["heros", "objetos", "scroll", "microinteracciones"];
 
@@ -152,7 +190,7 @@ test.describe("/crear", () => {
     await page.getByLabel("Nombre del negocio (opcional)").fill("Café Norte");
     // Una pieza por apartado: las escenas opcionales se eligen a mano.
     for (const id of OPCIONALES) await pickFirst(page, id);
-    await page.getByRole("button", { name: "Ver la vista previa de tu web en grande" }).click();
+    await page.getByRole("button", { name: "Ver en grande" }).click();
     await page.locator("[data-ver-montada]").click();
     await expect(page).toHaveURL(/\/crear\/vista\?/);
     await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -213,7 +251,7 @@ test.describe("/crear", () => {
 
     // A pantalla completa, dentro de la app: en móvil desde la barra de abajo.
     if (isMobile) await page.getByRole("button", { name: "Vista previa", exact: true }).click();
-    else await page.getByRole("button", { name: "Ver la vista previa de tu web en grande" }).click();
+    else await page.getByRole("button", { name: "Ver en grande" }).click();
     const dialog = page.getByRole("dialog", { name: "Vista previa de tu web" });
     await expect(dialog).toBeVisible();
     await expect(dialog.locator('iframe[data-vista-previa="grande"]')).toBeVisible();
@@ -279,5 +317,169 @@ test.describe("/crear", () => {
     await page.getByRole("link", { name: "Crear mi web", exact: true }).click();
     await expect(page).toHaveURL(/\/crear$/);
     await expect(page.getByRole("link", { name: "Crear web" })).toHaveAttribute("aria-current", "page");
+  });
+
+  test("recargar no pierde la web: los campos y el prompt salen iguales", async ({ page }) => {
+    const messages = watchConsole(page);
+    await page.goto("/crear");
+    await nombre(page).fill("Panadería Prueba");
+    await page.getByRole("textbox", { name: "Sector (opcional)" }).fill("Panadería artesana");
+    await page.getByRole("complementary").getByRole("button", { name: "Turquesa", exact: true }).click();
+    await page.getByRole("group", { name: "Tu proyecto" }).getByRole("button", { name: "Astro" }).click();
+    await pickFirst(page, "heros");
+    // Mientras carga, Next deja un instante una copia oculta de la página: se lee la que se ve, la del panel.
+    const aside = page.getByRole("complementary");
+    const prompt = aside.locator("[data-prompt-web]");
+    const antes = await prompt.textContent();
+    // Se guarda en la URL en cuanto se deja de tocar.
+    await expect(aside.locator("[data-guardado]")).toHaveAttribute("data-guardado", "si");
+    expect(new URL(page.url()).searchParams.get("web")).toBeTruthy();
+
+    await page.reload();
+    await expect(nombre(page)).toHaveValue("Panadería Prueba");
+    await expect(page.getByRole("textbox", { name: "Sector (opcional)" })).toHaveValue("Panadería artesana");
+    await expect(
+      page.getByRole("group", { name: "Tu proyecto" }).getByRole("button", { name: "Astro" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(await prompt.textContent()).toBe(antes);
+    expect(messages).toEqual([]);
+  });
+
+  test("el enlace de mi web la abre igual en otro navegador", async ({ page, context, browser }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/crear");
+    await nombre(page).fill("Café Norte");
+    await pickFirst(page, "scroll");
+    const aside = page.getByRole("complementary");
+    const prompt = await aside.locator("[data-prompt-web]").textContent();
+    await aside.getByRole("button", { name: "Copiar el enlace de mi web" }).click();
+    await expect(aside.locator('[data-estado="copiado"]')).toHaveCount(1);
+    const enlace = await page.evaluate(() => navigator.clipboard.readText());
+    expect(enlace).toMatch(/^http:\/\/[^/]+\/crear\?web=[\w-]+$/);
+
+    // Otro navegador: sin nada guardado, solo con el enlace.
+    const otro = await browser.newContext();
+    const otra = await otro.newPage();
+    await otra.goto(enlace);
+    await expect(nombre(otra)).toHaveValue("Café Norte");
+    expect(await otra.getByRole("complementary").locator("[data-prompt-web]").textContent()).toBe(prompt);
+    await otro.close();
+  });
+
+  test("al volver a /crear sin la web en la URL, ofrece seguir con ella o empezar de cero", async ({
+    page,
+  }) => {
+    await page.goto("/crear");
+    await nombre(page).fill("Panadería Prueba");
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem("kp-constructor")))
+      .toContain("Panadería");
+
+    // Como al entrar desde el menú: /crear a secas.
+    await page.goto("/crear");
+    const aviso = page.getByRole("region", { name: "Tu web a medias" });
+    await expect(aviso).toContainText("Panadería Prueba");
+    await expect(nombre(page)).toHaveValue("");
+    await aviso.getByRole("link", { name: "Seguir con ella" }).click();
+    await expect(nombre(page)).toHaveValue("Panadería Prueba");
+    await expect(aviso).toHaveCount(0);
+
+    // Empezar de cero: el aviso se va y no vuelve.
+    await page.goto("/crear");
+    await aviso.getByRole("button", { name: "Empezar de cero" }).click();
+    await expect(aviso).toHaveCount(0);
+    await page.reload();
+    await expect(nombre(page)).toBeVisible();
+    await expect(aviso).toHaveCount(0);
+  });
+
+  test("después de copiar el prompt, dice qué hacer y copia la revisión con cada pieza", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/crear");
+    await nombre(page).fill("Café Norte");
+    const aside = page.getByRole("complementary");
+    const guia = aside.getByRole("region", { name: "Y ahora, en tu IA" });
+    await expect(guia).toHaveCount(0);
+
+    await aside.getByRole("button", { name: "Copiar el prompt de mi web" }).click();
+    await expect(guia).toBeVisible();
+    await guia.getByRole("button", { name: "Copiar la revisión" }).click();
+    await expect(guia.locator('[data-estado="copiado"]')).toHaveCount(1);
+    const text = await page.evaluate(() => navigator.clipboard.readText());
+    expect(text.startsWith("# Revisión de mi web: Café Norte")).toBe(true);
+    for (const check of ["Consola", "375 px", "Contraste", "prefers-reduced-motion", "Teclado"])
+      expect(text).toContain(check);
+    // Nombra cada pieza elegida (segunda columna del resumen).
+    const titles = await aside.locator("[data-resumen] li > a > span:last-child").allTextContents();
+    expect(titles.length).toBeGreaterThanOrEqual(3);
+    for (const title of titles) expect(text).toContain(title);
+  });
+
+  test("en grande, la web se ve también con el ancho de una tablet y de un móvil, sin recargarse", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "En un móvil ya se ve la web de móvil: el selector de pantalla sale desde tablet.");
+    const messages = watchConsole(page);
+    await page.goto("/crear");
+    await page.getByRole("button", { name: "Ver en grande" }).click();
+    const dialog = page.getByRole("dialog", { name: "Vista previa de tu web" });
+    const pantalla = dialog.getByRole("group", { name: "Pantalla" });
+    await expect(pantalla.getByRole("button", { name: "Escritorio" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    const marco = await dialog.locator('iframe[data-vista-previa="grande"]').elementHandle();
+    const web = (await marco!.contentFrame())!;
+    await web.waitForLoadState("load");
+    type ConMarca = typeof window & { __marca?: number };
+    await web.evaluate(() => ((window as ConMarca).__marca = 1));
+    const ancho = () => web.evaluate(() => window.innerWidth);
+    expect(await ancho()).toBeGreaterThan(1000);
+
+    await pantalla.getByRole("button", { name: "Móvil" }).click();
+    await expect(pantalla.getByRole("button", { name: "Móvil" })).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(ancho).toBe(390);
+    // La web se coloca como en el móvil: nada se sale por los lados.
+    expect(await web.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await pantalla.getByRole("button", { name: "Tablet" }).click();
+    await expect.poll(ancho).toBe(768);
+    await pantalla.getByRole("button", { name: "Escritorio" }).click();
+    await expect.poll(ancho).toBeGreaterThan(1000);
+    // Es el mismo marco todo el rato: no se ha recargado al cambiar de pantalla.
+    expect(await web.evaluate(() => (window as ConMarca).__marca)).toBe(1);
+    expect(messages).toEqual([]);
+  });
+
+  test("al llegar desde el menú y al cambiar de apartado, la página no se ensancha y el paso no falla", async ({
+    page,
+  }) => {
+    const errores: string[] = [];
+    page.on("console", (m) => m.type() === "error" && errores.push(m.text()));
+    page.on("pageerror", (e) => errores.push(`pageerror: ${e.message}`));
+    const anchoMaximo = await vigilarAncho(page);
+    const ancho = page.viewportSize()!.width;
+
+    await page.goto("/");
+    await page.getByRole("button", { name: "Menú" }).click();
+    await page.getByRole("dialog").getByRole("link", { name: "Crear web", exact: true }).click();
+    await expect(page).toHaveURL(/\/crear$/);
+    await expect(page.getByRole("heading", { level: 1, name: /siente tuya/ })).toBeVisible();
+    await esperarAnimaciones(page);
+
+    // Al abrir un apartado, su panel entra de lado.
+    const index = page.getByRole("navigation", { name: "Apartados del Constructor" });
+    await expect(async () => {
+      await index.getByRole("link", { name: /^Fondos:/ }).click();
+      await expect(page.locator("#constructor")).toHaveAttribute("aria-label", "Fondos", { timeout: 1000 });
+    }).toPass();
+    await esperarAnimaciones(page);
+
+    expect(await anchoMaximo(), "la página se ha ensanchado").toBe(ancho);
+    expect(errores).toEqual([]);
   });
 });

@@ -125,6 +125,32 @@ test.describe("/animaciones", () => {
     }
   });
 
+  test("sin resultados, dice lo buscado y propone tres apartados que llevan a sus efectos", async ({
+    page,
+  }) => {
+    const messages = watchConsole(page);
+    await page.goto("/animaciones");
+    const buscador = page.getByLabel("Buscar efectos");
+    await buscador.fill("zzqxw");
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Todavía no encontramos «zzqxw»." }),
+    ).toBeVisible();
+    const sugeridos = page.getByRole("group", { name: "Apartados sugeridos" }).getByRole("button");
+    await expect(sugeridos).toHaveCount(3);
+
+    // El primero lleva a su apartado con todos sus efectos: se borra la búsqueda y se marca el apartado.
+    const texto = (await sugeridos.first().textContent()) ?? "";
+    const [, nombre, total] = texto.match(/^(.+) \((\d+)\)$/) ?? [];
+    expect(nombre, `«${texto}» no es «Apartado (n)»`).toBeTruthy();
+    await sugeridos.first().click();
+    await expect(buscador).toHaveValue("");
+    await expect(
+      page.getByRole("group", { name: "Apartado", exact: true }).getByRole("button", { name: texto }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("[data-galeria] > li")).toHaveCount(Number(total));
+    expect(messages).toEqual([]);
+  });
+
   test("el inicio lleva a la galería", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "Ver la biblioteca" }).click();

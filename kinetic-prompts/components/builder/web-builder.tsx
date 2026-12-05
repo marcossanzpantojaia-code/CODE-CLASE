@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeft, Contrast, Eye, PenLine, RotateCcw, Sparkles } from "lucide-react";
+import Link from "next/link";
 import { type CSSProperties, useEffect, useState, useSyncExternalStore } from "react";
 
 import { ParamControl } from "@/components/catalog/param-control";
@@ -15,7 +16,13 @@ import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { APARTADOS } from "@/lib/apartados";
 import { DEFAULT_BRAND } from "@/lib/brand-colors";
-import { BUILD_ORDER, composeWebPrompt, headlineContrast, paramDefaults } from "@/lib/compose";
+import {
+  BUILD_ORDER,
+  composeReviewPrompt,
+  composeWebPrompt,
+  headlineContrast,
+  paramDefaults,
+} from "@/lib/compose";
 import { CREATIVE_DIRECTIONS, type CreativeDirection, type CreativeStart } from "@/lib/creative-directions";
 import { type ParamValue, STACKS, type StackId } from "@/lib/prompt-render";
 import { DEFAULT_TEXT_STYLE, TEXT_LIMIT, type TextStyle } from "@/lib/text-style";
@@ -28,6 +35,14 @@ import {
 } from "@/lib/creative-project";
 import type { AssistantProposal } from "@/lib/creative-assistant";
 import { cn } from "@/lib/cn";
+import {
+  CLAVE_NAVEGADOR,
+  empaquetarWeb,
+  leerNavegador,
+  WEB_LIMIT,
+  WEB_PARAM,
+  type WebGuardada,
+} from "@/lib/web-guardada";
 
 import { BrandSwatches } from "./brand-swatches";
 import { DirectionPicker } from "./direction-picker";
@@ -51,6 +66,33 @@ function subscribeWorkspace(callback: () => void) {
   window.addEventListener("hashchange", callback);
   return () => window.removeEventListener("hashchange", callback);
 }
+// La última web montada, guardada en el navegador (lib/web-guardada.ts). Además del aviso «storage» (otras pestañas),
+// esta pestaña avisa a mano cuando la cambia.
+const avisosNavegador = new Set<() => void>();
+function subscribeNavegador(callback: () => void) {
+  avisosNavegador.add(callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    avisosNavegador.delete(callback);
+    window.removeEventListener("storage", callback);
+  };
+}
+function navegadorSnapshot() {
+  try {
+    return localStorage.getItem(CLAVE_NAVEGADOR);
+  } catch {
+    return null;
+  }
+}
+function guardarEnNavegador(valor: string | null) {
+  try {
+    if (valor === null) localStorage.removeItem(CLAVE_NAVEGADOR);
+    else localStorage.setItem(CLAVE_NAVEGADOR, valor);
+  } catch {
+    // Sin almacenamiento (modo privado estricto, cuota llena): queda la URL.
+  }
+  for (const avisar of avisosNavegador) avisar();
+}
 // Estas demos contienen escenas de ejemplo. Solo se incorporan si la persona las elige.
 const OPTIONAL_SCENES = new Set(["heros", "scroll", "objetos", "microinteracciones", "3d-webgl"]);
 // Base de partida fija y legible (titular claro sobre fondo oscuro). Sin ella, la base sería la pieza más reciente
@@ -63,6 +105,19 @@ const STARTER: Record<string, string> = {
 };
 
 type PieceValues = Record<string, Record<string, ParamValue>>;
+
+/** Nombre y número de piezas de una web guardada, para el aviso «Tienes una web a medias». */
+function resumirWeb(firma: string) {
+  try {
+    const web = JSON.parse(firma) as Partial<WebGuardada>;
+    return {
+      nombre: typeof web.name === "string" ? web.name.trim() : "",
+      piezas: Object.values(web.choice ?? {}).filter((slug) => slug !== NONE).length,
+    };
+  } catch {
+    return null;
+  }
+}
 type DirectionSnapshot = {
   choice: Record<string, string>;
   values: PieceValues;
@@ -105,10 +160,13 @@ export function WebBuilder({
   items,
   review = false,
   initial,
+  saved,
 }: {
   items: GalleryItem[];
   review?: boolean;
   initial?: CreativeStart;
+  /** Web guardada en la URL (?web=…): manda sobre `initial`. */
+  saved?: WebGuardada | null;
 }) {
   const steps = APARTADOS.filter((a) => items.some((i) => i.category === a.id));
   const destination = useSyncExternalStore(subscribeWorkspace, workspaceSnapshot, () => "");
@@ -141,8 +199,8 @@ export function WebBuilder({
     return () => cancelAnimationFrame(frame);
   }, [destination, panel]);
   // La base empieza preparada; las escenas de ejemplo requieren una elección explícita.
-  const [choice, setChoice] = useState<Record<string, string>>(() =>
-    Object.fromEntries(
+  const [choice, setChoice] = useState<Record<string, string>>(() => ({
+    ...Object.fromEntries(
       steps.map((s) => [
         s.id,
         initial
@@ -159,40 +217,59 @@ export function WebBuilder({
                 items.find((i) => i.category === s.id))!.slug,
       ]),
     ),
-  );
-  const [stack, setStack] = useState<StackId>("auto");
-  const [name, setName] = useState("");
-  const [sector, setSector] = useState("");
-  const [customText, setCustomText] = useState(initial?.text ?? "");
+    ...saved?.choice,
+  }));
+  const [stack, setStack] = useState<StackId>(saved?.stack ?? "auto");
+  const [name, setName] = useState(saved?.name ?? "");
+  const [sector, setSector] = useState(saved?.sector ?? "");
+  const [customText, setCustomText] = useState(saved?.text ?? initial?.text ?? "");
   const [textStyle, setTextStyle] = useState<TextStyle>(
-    initial
-      ? {
-          color: initial.direction.color,
-          motion: initial.direction.motion,
-          alignment: initial.direction.alignment,
-        }
-      : DEFAULT_TEXT_STYLE,
+    saved
+      ? saved.textStyle
+      : initial
+        ? {
+            color: initial.direction.color,
+            motion: initial.direction.motion,
+            alignment: initial.direction.alignment,
+          }
+        : DEFAULT_TEXT_STYLE,
   );
   // Opciones de cada pieza (empiezan con sus valores por defecto) y color de marca.
   const [values, setValues] = useState<PieceValues>(() => {
     const defaults = Object.fromEntries(items.map((item) => [item.slug, paramDefaults(item.params)]));
+    if (saved) {
+      // Las piezas elegidas recuperan sus opciones; las demás, las de por defecto con el nombre del negocio, como
+      // si se hubiera escrito ahora (changeName).
+      const out = { ...defaults };
+      for (const item of items) {
+        const guardadas = saved.values[item.slug];
+        if (guardadas) out[item.slug] = { ...defaults[item.slug], ...guardadas };
+        else if (item.nameParam && saved.name.trim())
+          out[item.slug] = { ...defaults[item.slug], [item.nameParam]: saved.name.trim() };
+      }
+      return out;
+    }
     return initial ? directionValues(items, defaults, initial.direction) : defaults;
   });
-  const [brand, setBrand] = useState<string>(initial?.direction.accent ?? DEFAULT_BRAND);
+  const [brand, setBrand] = useState<string>(saved?.brand || (initial?.direction.accent ?? DEFAULT_BRAND));
   const [brandApplied, setBrandApplied] = useState<string[]>(() =>
-    initial
-      ? items
-          .filter((item) =>
-            [initial.direction.fondo, initial.direction.transition, "typography-pairs"].includes(item.slug),
-          )
-          .map((item) => item.title)
-      : [],
+    saved
+      ? saved.brandApplied
+      : initial
+        ? items
+            .filter((item) =>
+              [initial.direction.fondo, initial.direction.transition, "typography-pairs"].includes(item.slug),
+            )
+            .map((item) => item.title)
+        : [],
   );
   const [previewOpen, setPreviewOpen] = useState(false);
-  const [directionId, setDirectionId] = useState<string | undefined>(initial?.direction.id);
+  const [directionId, setDirectionId] = useState<string | undefined>(
+    saved ? saved.directionId : initial?.direction.id,
+  );
   const [beforeDirection, setBeforeDirection] = useState<DirectionSnapshot>();
-  const [adaptation, setAdaptation] = useState<Adaptation>(EMPTY_ADAPTATION);
-  const [board, setBoard] = useState<BoardDesign>(() => createBoard());
+  const [adaptation, setAdaptation] = useState<Adaptation>(saved?.adaptation ?? EMPTY_ADAPTATION);
+  const [board, setBoard] = useState<BoardDesign>(() => saved?.board ?? createBoard());
 
   function applyDirection(direction: CreativeDirection) {
     setBeforeDirection({ choice, values, textStyle, brand, brandApplied, directionId });
@@ -428,10 +505,91 @@ export function WebBuilder({
     })),
   });
 
+  // Lo que se guarda de la web (lib/web-guardada.ts): en la URL, para recargar y compartir, y en el navegador.
+  const guardada: WebGuardada = {
+    choice,
+    values: Object.fromEntries(chosen.map((i) => [i.slug, values[i.slug] ?? {}])),
+    stack,
+    name,
+    sector,
+    text: customText,
+    textStyle,
+    brand,
+    brandApplied,
+    directionId,
+    adaptation,
+    board,
+  };
+  const firma = JSON.stringify(guardada);
+  const [firmaInicial] = useState(firma);
+  const tocada = firma !== firmaInicial;
+  // Lo último que ya está en la URL: mientras no coincide con lo que se ve, se está guardando.
+  const [firmaGuardada, setFirmaGuardada] = useState(firma);
+  const guardando = firma !== firmaGuardada;
+  useEffect(() => {
+    // Sin cambios y sin web en la URL no hay nada que guardar: la dirección se queda como llegó.
+    if (!tocada && !new URLSearchParams(window.location.search).has(WEB_PARAM)) return;
+    let vigente = true;
+    // Se espera a que se deje de escribir: Chrome frena las páginas que cambian su URL muchas veces seguidas.
+    const espera = window.setTimeout(async () => {
+      const web = await empaquetarWeb(JSON.parse(firma) as WebGuardada);
+      if (!vigente) return;
+      const url = new URL(window.location.href);
+      // La dirección visual y la idea de la portada ya van dentro de la web guardada.
+      url.searchParams.delete("direccion");
+      url.searchParams.delete("idea");
+      if (web.length <= WEB_LIMIT) url.searchParams.set(WEB_PARAM, web);
+      else url.searchParams.delete(WEB_PARAM);
+      window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+      // Si se ha vuelto justo al principio, el navegador conserva la última web montada.
+      if (tocada) guardarEnNavegador(JSON.stringify({ web, firma }));
+      setFirmaGuardada(firma);
+    }, 250);
+    return () => {
+      vigente = false;
+      window.clearTimeout(espera);
+    };
+  }, [firma, tocada]);
+  // Al llegar sin web en la URL, se ofrece la última que se montó en este navegador (hasta que se toque algo).
+  const enNavegador = useSyncExternalStore(subscribeNavegador, navegadorSnapshot, () => null);
+  const borrador = !saved && !initial && !tocada ? leerNavegador(enNavegador) : null;
+  const resumenBorrador = borrador && borrador.firma !== firma ? resumirWeb(borrador.firma) : null;
+
+  // Después de copiar el prompt: qué hacer con él y la revisión para cuando la IA termine.
+  const [copiado, setCopiado] = useState(false);
+  const revision = composeReviewPrompt({ name, pieces: chosen });
+  const guia = copiado ? (
+    <section
+      aria-labelledby="y-ahora"
+      className="flex flex-col gap-3 rounded-card border border-border bg-surface-2 p-4"
+      data-guia
+    >
+      <h3 id="y-ahora" className="font-sans text-16 font-semibold tracking-normal">
+        Y ahora, en tu IA
+      </h3>
+      <ol className="flex list-decimal flex-col gap-2 pl-6 text-14 text-text-muted">
+        <li>Abre tu proyecto con tu IA (Claude Code, Cursor u otra) y pega el prompt.</li>
+        <li>Deja que construya la web entera y ábrela en el navegador.</li>
+        <li>
+          Copia la revisión y pégasela: comprobará la consola, el móvil, el contraste y el movimiento
+          reducido, y arreglará lo que falle.
+        </li>
+      </ol>
+      <CopyButton
+        source={revision}
+        variant="secundario"
+        label="Copiar la revisión"
+        what="Revisión de tu web"
+        className="w-full"
+      />
+    </section>
+  ) : null;
+
   // En la barra de móvil, más corto para que quepa junto a «Vista previa».
   const copyCompact = (
     <CopyButton
       source={prompt}
+      onCopied={() => setCopiado(true)}
       size="lg"
       label="Copiar prompt"
       what="Prompt de tu web"
@@ -443,6 +601,7 @@ export function WebBuilder({
   const copy = (
     <CopyButton
       source={prompt}
+      onCopied={() => setCopiado(true)}
       size="lg"
       label="Copiar el prompt de mi web"
       what="Prompt de tu web"
@@ -453,6 +612,30 @@ export function WebBuilder({
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
+      {borrador && resumenBorrador ? (
+        <section
+          aria-label="Tu web a medias"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-surface px-4 py-4"
+        >
+          <div className="flex flex-col gap-1">
+            <p className="text-14 font-medium">Tienes una web a medias</p>
+            <p className="text-12 text-text-muted">
+              {resumenBorrador.nombre || "Sin nombre"} · {resumenBorrador.piezas}{" "}
+              {resumenBorrador.piezas === 1 ? "pieza" : "piezas"}. Se guarda sola en este navegador.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="secundario">
+              <Link href={`${review ? "/revision" : "/crear"}?${WEB_PARAM}=${borrador.web}`} replace>
+                Seguir con ella
+              </Link>
+            </Button>
+            <Button variant="fantasma" onClick={() => guardarEnNavegador(null)}>
+              Empezar de cero
+            </Button>
+          </div>
+        </section>
+      ) : null}
       {initial ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-surface px-4 py-4">
           <div className="flex flex-col gap-1">
@@ -514,6 +697,7 @@ export function WebBuilder({
                 Vista previa de mi diseño
               </Button>
               {copy}
+              {guia ? <div className="w-full">{guia}</div> : null}
               <details className="w-full rounded-card border border-border bg-surface-2 p-4">
                 <summary className="cursor-pointer text-14 font-medium">Ver prompt de la Pizarra</summary>
                 <pre
@@ -847,7 +1031,7 @@ export function WebBuilder({
                 type="button"
                 onClick={() => setPreviewOpen(true)}
                 className="group absolute inset-0 flex items-end justify-end p-3 outline-none kp-focus:outline-(length:--focus-w) kp-focus:-outline-offset-2 kp-focus:outline-accent kp-focus:outline-solid"
-                aria-label="Ver la vista previa de tu web en grande"
+                aria-label="Ver en grande la vista previa de tu web"
               >
                 <span className="inline-flex items-center gap-2 rounded-control border border-border bg-bg/80 px-3 py-2 text-14 font-medium text-text backdrop-blur-header kp-hover:border-border-strong">
                   <Icon icon={Eye} />
@@ -855,7 +1039,26 @@ export function WebBuilder({
                 </span>
               </button>
             </div>
-            {copy}
+            <div className="flex flex-col gap-2">
+              {copy}
+              <CopyButton
+                source={async () => {
+                  const web = await empaquetarWeb(guardada);
+                  return new URL(`${window.location.pathname}?${WEB_PARAM}=${web}`, window.location.origin)
+                    .href;
+                }}
+                variant="secundario"
+                label="Copiar el enlace de mi web"
+                what="Enlace de tu web"
+                className="w-full"
+              />
+              <p className="text-12 text-text-muted" data-guardado={guardando ? "no" : "si"}>
+                {guardando
+                  ? "Guardando…"
+                  : "Se guarda sola: al recargar sigue aquí. Con el enlace, la abres tal cual en otro navegador."}
+              </p>
+            </div>
+            {guia}
             <div className="flex flex-col gap-2">
               <h3 className="font-sans text-16 font-semibold tracking-normal">Piezas</h3>
               <ol className="flex flex-col gap-1 text-14" data-resumen>
