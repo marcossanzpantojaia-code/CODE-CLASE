@@ -7,6 +7,7 @@ import {
   portadasDescargadas,
   vigilarConsola,
 } from "./portadas-premium";
+import { abrirMenu } from "./menu";
 
 test.describe("Premium y sus portadas", () => {
   test("en carga directa, la respuesta precarga las portadas y se ven", async ({ page, request }) => {
@@ -50,7 +51,7 @@ test.describe("Premium y sus portadas", () => {
     await page.goto("/");
     expect(await portadasDescargadas(page)).toBe(0);
 
-    await page.getByRole("button", { name: "Menú" }).click();
+    await abrirMenu(page);
     await expect.poll(() => portadasDescargadas(page)).toBe(portadas.length);
     await expect(page.locator('link[rel="preload"][href^="/contenido/webs/"]')).toHaveCount(0);
 

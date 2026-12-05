@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import type { Param } from "@/lib/content";
-import type { ParamValue } from "@/lib/prompt-render";
+import { OPCION_TEXTO_LIMIT, type ParamValue } from "@/lib/prompt-render";
 
 /** Control de un parámetro de item.json (lo usan el panel de la galería y el constructor). */
 export function ParamControl({
@@ -42,7 +42,14 @@ export function ParamControl({
         />
       );
     case "text":
-      return <Input label={param.label} value={value as string} onChange={(e) => onChange(e.target.value)} />;
+      return (
+        <Input
+          label={param.label}
+          value={value as string}
+          maxLength={OPCION_TEXTO_LIMIT}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      );
     default:
       return null;
   }

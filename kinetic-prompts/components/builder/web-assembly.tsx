@@ -4,10 +4,12 @@ import Link from "next/link";
 import { type CSSProperties, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import type { GalleryItem } from "@/components/catalog/types";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { headlineContrast } from "@/lib/compose";
 import type { ParamValue } from "@/lib/prompt-render";
 import { readTextStyle, TEXT_LIMIT, type TextStyle } from "@/lib/text-style";
+import { seleccionDeLaVista, VISTA_LISTA, VISTA_NO_ESTA } from "@/lib/vista-previa";
 
 import { CustomHeadline } from "./custom-headline";
 import { BoardCanvas } from "./board-canvas";
@@ -127,15 +129,37 @@ function subscribeSelection(onChange: () => void) {
   return () => window.removeEventListener(SELECTION_EVENT, onChange);
 }
 
+/**
+ * «Abrir como página» con una web que no cabía en la dirección, en un navegador que no la tiene guardada (otro
+ * navegador, o una de las que ya se borraron): en vez de una web vacía, se dice qué pasa y cómo volver a verla.
+ */
+function VistaNoEsta({ review }: { review: boolean }) {
+  return (
+    <div className="mx-auto flex max-w-page flex-col gap-6 px-4 pt-12 pb-24 md:px-6" data-vista-no-esta>
+      <div className="flex max-w-measure flex-col gap-4">
+        <h1 className="text-28 md:text-40">Esta web no está guardada en este navegador.</h1>
+        <p className="text-16 text-text-muted">
+          Era demasiado grande para ir en la dirección, así que se guardó en el navegador desde el que la
+          abriste. Vuelve al constructor y ábrela otra vez desde «Ver en grande».
+        </p>
+      </div>
+      <Button asChild className="w-fit">
+        <Link href={review ? "/revision" : "/crear"}>Volver al constructor</Link>
+      </Button>
+    </div>
+  );
+}
+
 /** La web montada: las piezas elegidas en el constructor, juntas en una misma página de ejemplo. */
 export function WebAssembly({ items, review = false }: { items: GalleryItem[]; review?: boolean }) {
-  // La selección viene en la dirección; en el servidor no hay dirección (null) y se pinta al hidratar.
+  // La selección viene en la dirección, o guardada en el navegador si no cabía, o por mensaje dentro del constructor
+  // (lib/vista-previa.ts). Mientras no la hay (en el servidor, o esperando el mensaje) no se pinta nada.
   const search = useSyncExternalStore(
     subscribeSelection,
-    () => window.location.search,
+    () => seleccionDeLaVista(window.location.search),
     () => null,
   );
-  const sel = search === null ? null : parseSelection(search);
+  const sel = search === null || search === VISTA_NO_ESTA ? null : parseSelection(search);
   const [page, setPage] = useState<"inicio" | "proyectos">("inicio");
   const overlay = useRef<HTMLDivElement>(null);
   const pending = useRef<null | (() => void)>(null);
@@ -170,9 +194,12 @@ export function WebAssembly({ items, review = false }: { items: GalleryItem[]; r
       }
     };
     window.addEventListener("message", onMessage);
+    // Dentro del constructor: ya escucha, que le manden la selección.
+    if (window.parent !== window) window.parent.postMessage({ type: VISTA_LISTA }, window.location.origin);
     return () => window.removeEventListener("message", onMessage);
   }, []);
 
+  if (search === VISTA_NO_ESTA) return <VistaNoEsta review={review} />;
   if (!sel) return null;
   const find = (slug?: string) => items.find((i) => i.slug === slug);
   const fondo = find(sel.f),

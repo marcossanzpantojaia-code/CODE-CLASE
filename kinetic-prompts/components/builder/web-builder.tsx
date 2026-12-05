@@ -35,12 +35,14 @@ import {
 import type { AssistantProposal } from "@/lib/creative-assistant";
 import { cn } from "@/lib/cn";
 import { CopyBlockedError } from "@/lib/clipboard";
+import { direccionVista, guardarVista } from "@/lib/vista-previa";
 import {
   CLAVE_NAVEGADOR,
   CLAVE_PENDIENTE,
   empaquetarWeb,
   leerNavegador,
   leerPendiente,
+  NOMBRE_LIMIT,
   WEB_LIMIT,
   WEB_PARAM,
   webDeFirma,
@@ -559,7 +561,13 @@ function Constructor({
     qs.set("v", JSON.stringify(Object.fromEntries(chosen.map((i) => [i.slug, values[i.slug] ?? {}]))));
     return qs.toString();
   })();
-  const assemblyHref = `${review ? "/revision/vista" : "/crear/vista"}?${assemblySearch}`;
+  // «Abrir como página»: si la selección no cabe en la dirección, la dirección lleva su huella y la selección se
+  // guarda en el navegador en cuanto se abre la vista previa: antes de pulsar, así vale también para el Ctrl+clic y el
+  // clic central, que la abren en una pestaña nueva (lib/vista-previa.ts).
+  const assemblyHref = direccionVista(review ? "/revision/vista" : "/crear/vista", assemblySearch);
+  useEffect(() => {
+    if (previewOpen) guardarVista(assemblySearch);
+  }, [previewOpen, assemblySearch]);
   // Dentro de la app (miniatura y pantalla completa) la web va en un marco, sin el enlace de volver.
   const previewSearch = `${assemblySearch}&marco=1`;
 
@@ -1178,12 +1186,14 @@ function Constructor({
               <Input
                 label="Nombre del negocio (opcional)"
                 value={name}
+                maxLength={NOMBRE_LIMIT}
                 onChange={(e) => changeName(e.target.value)}
                 placeholder="Estudio Horizonte"
               />
               <Input
                 label="Sector (opcional)"
                 value={sector}
+                maxLength={NOMBRE_LIMIT}
                 onChange={(e) => setSector(e.target.value)}
                 placeholder="Diseño, servicios, comercio…"
               />

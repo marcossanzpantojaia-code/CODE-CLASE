@@ -1,5 +1,7 @@
 import { type Page, expect, test } from "@playwright/test";
 
+import { abrirMenu } from "./menu";
+
 function watchConsole(page: Page) {
   const messages: string[] = [];
   page.on("console", (m) => (m.type() === "error" || m.type() === "warning") && messages.push(m.text()));
@@ -55,6 +57,21 @@ function inflarGuardado(page: Page) {
       }
     } as unknown as typeof CompressionStream;
   });
+}
+
+/** Texto en chino escogido al azar: en una dirección ocupa mucho (cada carácter, 9) y apenas se comprime. */
+function chino(n: number) {
+  return Array.from({ length: n }, () =>
+    String.fromCharCode(0x4e00 + Math.floor(Math.random() * 0x5000)),
+  ).join("");
+}
+
+/** Cambia de espacio de trabajo (Constructor, Pizarra o Arquitecto final). */
+function espacio(page: Page, nombre: string) {
+  return page
+    .getByRole("navigation", { name: "Espacios de trabajo" })
+    .getByRole("link", { name: nombre })
+    .click();
 }
 
 /** Elige una pieza (no «Ninguna») en un apartado de escena opcional. */
@@ -384,6 +401,122 @@ test.describe("/crear", () => {
     expect(messages).toEqual([]);
   });
 
+  test("los campos no dejan escribir más de lo que guarda la web: al recargar, el prompt sale igual", async ({
+    page,
+  }) => {
+    await page.goto("/crear");
+    const aside = page.getByRole("complementary");
+    const sector = page.getByRole("textbox", { name: "Sector (opcional)" });
+    // Se pegan textos larguísimos: cada campo se queda en lo que guarda la web (nombre y sector, 120 caracteres;
+    // una opción de texto de una pieza, 300).
+    await nombre(page).fill("Panadería de barrio ".repeat(10));
+    await sector.fill("Pan de masa madre ".repeat(12));
+    await openStep(page, "heros");
+    await page
+      .locator('input[type="radio"][value="hero-editorial-reveal"]')
+      .locator("xpath=ancestor::label[1]")
+      .click();
+    const opciones = page.getByText("Opciones de «Revelado editorial»");
+    const titular = page.getByRole("textbox", { name: "Titular de portada" });
+    await opciones.click();
+    await titular.fill("Materia y luz. ".repeat(30));
+    const valores = async () => [
+      await nombre(page).inputValue(),
+      await sector.inputValue(),
+      await titular.inputValue(),
+    ];
+    expect((await valores()).map((v) => v.length)).toEqual([120, 120, 300]);
+    await expect(aside.locator("[data-guardado]")).toHaveAttribute("data-guardado", "si");
+    const antes = await valores();
+    const prompt = await aside.locator("[data-prompt-web]").textContent();
+
+    await page.reload();
+    await openStep(page, "heros");
+    await opciones.click();
+    expect(await valores()).toEqual(antes);
+    expect(await aside.locator("[data-prompt-web]").textContent()).toBe(prompt);
+  });
+
+  test("con textos muy largos, la vista previa, «Ver en grande» y «Abrir como página» siguen funcionando", async ({
+    page,
+    isMobile,
+  }) => {
+    const messages = watchConsole(page);
+    const fallos: string[] = [];
+    page.on("response", (r) => {
+      if (r.url().includes("/vista") && r.status() >= 400) fallos.push(`${r.status()} (${r.url().length})`);
+    });
+    page.on("requestfailed", (r) => {
+      if (r.url().includes("/vista")) fallos.push(`${r.failure()?.errorText} (${r.url().length})`);
+    });
+    await page.goto("/crear");
+    await nombre(page).fill("Café Norte");
+    // El Arquitecto final lleno de texto en chino: la selección, escrita en una dirección, pasaría de 30 KB (los
+    // servidores no admiten más de unos 14 KB). La petición nombra una pieza en 2D, que la guía elige.
+    await espacio(page, "Arquitecto final");
+    await page
+      .getByRole("textbox", { name: "Tu idea y los cambios que quieres" })
+      .fill(`Cortina con borde curvo. ${chino(1900)}`);
+    await page.getByRole("button", { name: "Preparar propuesta" }).click();
+    await page.getByRole("textbox", { name: "Objeto o contenido que quieres" }).fill(chino(160));
+    await page.getByRole("textbox", { name: "Cambios y condiciones" }).fill(chino(1600));
+    await page.getByRole("button", { name: "Aplicar idea y estructura" }).click();
+    // Al cambiar de espacio, la miniatura se vuelve a montar con la web ya enorme (que ya no cabe en un enlace).
+    await espacio(page, "Pizarra");
+    await espacio(page, "Constructor");
+    await expect(page.getByRole("complementary").locator("[data-enlace]")).toHaveAttribute(
+      "data-enlace",
+      "no",
+    );
+    // Con la idea aplicada, la web montada sigue la Pizarra (sin la navegación de ejemplo): se mira su contenido.
+    const web = (marco: string) =>
+      page.frameLocator(`iframe[data-vista-previa="${marco}"]`).getByRole("main");
+    await expect(web("miniatura")).toContainText("Café Norte");
+
+    if (isMobile) await page.getByRole("button", { name: "Vista previa", exact: true }).click();
+    else await page.getByRole("button", { name: "Ver en grande" }).click();
+    await expect(web("grande")).toContainText("Café Norte");
+
+    // Como página: la selección se guarda en el navegador y la dirección solo lleva su huella. Con el clic central
+    // se abre en una pestaña nueva: por eso no vale guardarla solo en la pestaña (sessionStorage), que la nueva no ve.
+    const abrirComoPagina = page
+      .getByRole("dialog", { name: "Vista previa de tu web" })
+      .locator("[data-ver-montada]");
+    const [nueva] = await Promise.all([
+      page.context().waitForEvent("page"),
+      abrirComoPagina.click({ button: "middle" }),
+    ]);
+    const mensajesNueva = watchConsole(nueva);
+    await expect(nueva).toHaveURL(/\/crear\/vista\?desde=navegador&id=\w+$/);
+    await expect(nueva.getByRole("main")).toContainText("Café Norte");
+    await nueva.close();
+    expect(mensajesNueva).toEqual([]);
+
+    // Con un clic, en la misma pestaña. Sigue al recargar.
+    await abrirComoPagina.click();
+    await expect(page).toHaveURL(/\/crear\/vista\?desde=navegador&id=\w+$/);
+    const pagina = page.getByRole("main");
+    await expect(pagina).toContainText("Café Norte");
+    await page.reload();
+    await expect(pagina).toContainText("Café Norte");
+    expect(fallos).toEqual([]);
+    expect(messages).toEqual([]);
+  });
+
+  test("como página, una web que este navegador no tiene guardada no sale vacía: lo dice y lleva al constructor", async ({
+    page,
+  }) => {
+    const messages = watchConsole(page);
+    await page.goto("/crear/vista?desde=navegador&id=otra");
+    await expect(
+      page.getByRole("heading", { name: "Esta web no está guardada en este navegador." }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Volver al constructor" }).click();
+    await expect(page).toHaveURL(/\/crear$/);
+    await expect(nombre(page)).toBeVisible();
+    expect(messages).toEqual([]);
+  });
+
   test("el enlace de mi web la abre igual en otro navegador", async ({ page, context, browser }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/crear");
@@ -515,6 +648,7 @@ test.describe("/crear", () => {
 
   test("una web que ya no cabe en un enlace se recupera del navegador, sigue al recargar y lo explica", async ({
     page,
+    context,
   }) => {
     const messages = watchConsole(page);
     await page.goto("/crear");
@@ -563,7 +697,22 @@ test.describe("/crear", () => {
     await page.reload();
     await expect(nombre(page)).toHaveValue("Panadería Enorme");
     await expect(aside.locator("[data-enlace]")).toHaveAttribute("data-enlace", "no");
+
+    // En otra pestaña (lo de la pestaña no pasa de una a otra), el aviso la ofrece y «Seguir con ella» la trae.
+    const otra = await context.newPage();
+    const mensajesOtra = watchConsole(otra);
+    await otra.goto("/crear");
+    await otra
+      .getByRole("region", { name: "Tu web a medias" })
+      .getByRole("button", { name: "Seguir con ella" })
+      .click();
+    await expect(nombre(otra)).toHaveValue("Panadería Enorme");
+    await expect(otra.getByRole("complementary").locator("[data-enlace]")).toHaveAttribute(
+      "data-enlace",
+      "no",
+    );
     expect(messages).toEqual([]);
+    expect(mensajesOtra).toEqual([]);
   });
 
   test("después de copiar el prompt, dice qué hacer y copia la revisión con cada pieza", async ({
@@ -638,7 +787,7 @@ test.describe("/crear", () => {
     const ancho = page.viewportSize()!.width;
 
     await page.goto("/");
-    await page.getByRole("button", { name: "Menú" }).click();
+    await abrirMenu(page);
     await page.getByRole("dialog").getByRole("link", { name: "Crear web", exact: true }).click();
     await expect(page).toHaveURL(/\/crear$/);
     await expect(page.getByRole("heading", { level: 1, name: /siente tuya/ })).toBeVisible();
@@ -697,7 +846,7 @@ test.describe("/crear", () => {
     });
 
     await page.goto("/");
-    await page.getByRole("button", { name: "Menú" }).click();
+    await abrirMenu(page);
     await page.getByRole("dialog").getByRole("link", { name: "Crear web", exact: true }).click();
     await expect(page).toHaveURL(/\/crear$/);
     await expect(page.getByRole("heading", { level: 1, name: /siente tuya/ })).toBeVisible();

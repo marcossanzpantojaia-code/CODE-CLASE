@@ -7,7 +7,7 @@ import type { GalleryItem } from "@/components/catalog/types";
 import type { Param } from "@/lib/content";
 import { CREATIVE_DIRECTIONS } from "@/lib/creative-directions";
 import { readAdaptation, readBoard, type Adaptation, type BoardDesign } from "@/lib/creative-project";
-import { type ParamValue, STACKS, type StackId } from "@/lib/prompt-render";
+import { OPCION_TEXTO_LIMIT, type ParamValue, STACKS, type StackId } from "@/lib/prompt-render";
 import { readTextStyle, TEXT_LIMIT, type TextStyle } from "@/lib/text-style";
 
 export type WebGuardada = {
@@ -34,6 +34,11 @@ export const WEB_PARAM = "web";
  * frente a los servidores (Node admite 16 KB de cabeceras; Vercel, 14 KB de URL).
  */
 export const WEB_LIMIT = 12_000;
+/**
+ * Lo más largo del nombre y del sector del negocio. Sus campos no dejan escribir más: si dejaran, al recargar o al
+ * abrir el enlace el texto saldría cortado y el prompt, distinto.
+ */
+export const NOMBRE_LIMIT = 120;
 /** Lo más que puede ocupar una web ya descomprimida: frena los enlaces hechos a mano para inflarse sin fin. */
 const JSON_LIMIT = 64_000;
 const VERSION = 1;
@@ -123,7 +128,7 @@ function valorDeParam(param: Param, value: unknown): ParamValue | undefined {
     case "select":
       return typeof value === "string" && param.options.includes(value) ? value : undefined;
     case "text":
-      return typeof value === "string" ? value.slice(0, 300) : undefined;
+      return typeof value === "string" ? value.slice(0, OPCION_TEXTO_LIMIT) : undefined;
     case "palette":
       return Array.isArray(value) && value.length > 0 && value.length <= 12 && value.every(esColor)
         ? value
@@ -175,8 +180,8 @@ export function leerWeb(raw: unknown, items: GalleryItem[]): WebGuardada | null 
     choice,
     values,
     stack: STACKS.find((s) => s.id === web.stack)?.id ?? "auto",
-    name: texto(web.name, 120),
-    sector: texto(web.sector, 120),
+    name: texto(web.name, NOMBRE_LIMIT),
+    sector: texto(web.sector, NOMBRE_LIMIT),
     text: texto(web.text, TEXT_LIMIT),
     textStyle: readTextStyle(objeto(web.textStyle) as Parameters<typeof readTextStyle>[0]),
     brand: esColor(web.brand) ? web.brand : "",

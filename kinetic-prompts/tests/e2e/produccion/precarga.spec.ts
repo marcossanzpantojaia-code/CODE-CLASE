@@ -7,6 +7,7 @@ import {
   portadasDescargadas,
   vigilarConsola,
 } from "../portadas-premium";
+import { abrirMenu } from "../menu";
 
 /**
  * Contra el build de producción (proyecto «produccion» de playwright.config.ts): solo ahí precarga Next las rutas
@@ -61,7 +62,7 @@ test.describe("Producción: Inicio precarga Premium sin avisos y sus portadas ll
 
   test("desde el menú", async ({ page }) => {
     await comprobarDesde(page, async () => {
-      await page.getByRole("button", { name: "Menú" }).click();
+      await abrirMenu(page);
       return page.getByRole("link", { name: "Ver Premium" });
     });
   });

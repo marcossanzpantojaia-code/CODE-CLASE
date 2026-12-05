@@ -36,9 +36,11 @@ Lo que pide el dueño del proyecto, con sus palabras:
 - Nombre y sector del negocio; el nombre llega a los textos de las piezas (`nameParam`). Color de marca con botones (`brandParam`). «Tu proyecto»: Next.js, Astro o HTML.
 - Miniatura en vivo, «Ver en grande» y «Copiar el prompt de mi web». Aviso si el titular no llega a 4,5:1 sobre el fondo, con arreglo de un clic.
 - «Ver en grande» enseña la web como en escritorio, tablet (768 px) o móvil (390 px): el marco toma el ancho del aparato, sin recargarse.
+- La miniatura y «Ver en grande» cargan `/crear/vista?marco=1&espera=1` y reciben lo elegido por mensaje, no en la dirección: la web montada avisa cuando ya escucha (`kp:lista`) y el constructor se lo manda. «Abrir como página» lo lleva en la dirección hasta 8 000 caracteres; con más, el constructor lo guarda en el navegador (`localStorage`, las 5 últimas) en cuanto se abre la vista previa y la dirección solo lleva su huella (`?desde=navegador&id=…`): así se abre igual con un clic, con Ctrl+clic o con el clic central (pestaña nueva). En otro navegador sale un aviso que lleva al constructor. Ver `lib/vista-previa.ts`.
 - **La web se guarda sola** (`lib/web-guardada.ts`): comprimida en la URL (`/crear?web=…`), así que recargar la conserva y el servidor la pinta desde el primer momento, y en el navegador (`localStorage`, clave `kp-constructor`). Al volver a `/crear` sin la web en la URL, el aviso «Tienes una web a medias» ofrece «Seguir con ella» (la carga del navegador, quepa o no en un enlace) o «Empezar de cero». «Copiar el enlace de mi web» la abre igual en otro navegador. Lo que llega por la URL o del navegador se comprueba con lo publicado (`leerWeb`, `webDeFirma`).
   - La URL se pone al día un cuarto de segundo después del último cambio. Mientras tanto, lo que le falta queda en la pestaña (`sessionStorage`, clave `kp-constructor-pendiente`, con la dirección en la que estaba): si se recarga antes, el constructor lo recupera al montar. Al ir a otro apartado se olvida.
-  - Si la web pasa de `WEB_LIMIT` (12 000 caracteres; pasa con la Pizarra y el asistente llenos de texto que no se comprime), la URL se queda sin ella y la guarda entera la pestaña: sigue al recargar. El botón del enlace se desactiva y una nota dice cómo hacerla caber; si se pulsa justo antes de saberse, avisa en vez de copiar un enlace roto (`CopyBlockedError` con `reason: "aviso"`).
+  - Si la web pasa de `WEB_LIMIT` (12 000 caracteres), la URL se queda sin ella y la guarda entera la pestaña: sigue al recargar. El botón del enlace se desactiva y una nota dice cómo hacerla caber; si se pulsa justo antes de saberse, avisa en vez de copiar un enlace roto (`CopyBlockedError` con `reason: "aviso"`). Medido a mano (2026-12-05): en español, con todo lleno (Arquitecto final y 12 elementos en la Pizarra), el enlace ocupa unos 6 100 caracteres y cabe; en chino deja de caber en cuanto se llena el Arquitecto final.
+  - Cada campo deja escribir lo mismo que se guarda (nombre y sector, `NOMBRE_LIMIT` = 120; opciones de texto de las piezas, `OPCION_TEXTO_LIMIT` = 300; el resto lleva su `maxLength`): si dejara más, al recargar o abrir el enlace el texto saldría cortado.
 - Después de copiar el prompt, «Y ahora, en tu IA» explica qué hacer con él y «Copiar la revisión» copia un prompt de revisión (consola, móvil, contraste, movimiento reducido, teclado y cada pieza; `composeReviewPrompt`).
 - `lib/compose.ts` compone el prompt: brief, orden de montaje, reglas de convivencia y una sección por pieza.
 
@@ -160,7 +162,7 @@ Cada pieza vive en `content/animaciones/<slug>/`:
 4. Escribe `validar.mjs` con comprobaciones de lo que hace especial a la pieza (medidas reales, no solo que «se ve»).
 5. `npm run contenido` y `node scripts/validar-animacion.mjs <slug>`. Arregla hasta que todo pase. Mira las capturas.
 6. Escribe `CONSULTA_BIBLIOTECA.md` y añade una línea a la tabla de validaciones de `knowledge/RESEARCH_PROGRESS.md`.
-7. Si la pieza tiene que verse en la web montada, añade su clave en `assemblyHref` (`components/builder/web-builder.tsx`) y su sección en `components/builder/web-assembly.tsx`.
+7. Si la pieza tiene que verse en la web montada, añade su clave en `assemblySearch` (`components/builder/web-builder.tsx`) y su sección en `components/builder/web-assembly.tsx`.
 8. `npm run lint`, `npm run typecheck`, `npm run test`, `npm run test:e2e` y `npm run build` en verde. Comprueba los totales (cuántos pasan y cuántos fallan), no solo la última línea.
 
 ## 7. Sistema de diseño de la app
@@ -214,6 +216,8 @@ Es la base de todo lo que hace la app: **cada pieza nace de una o varias fichas*
 
 - En producción, el HTML del constructor llega tarde (detrás de los datos de todas las piezas). Si mientras tanto cambia el valor de un contexto que lo envuelve, React no lo hidrata: tira el HTML del servidor y lo vuelve a montar en el navegador. Por eso `ToastProvider` deja la app fuera del proveedor de Radix, cuyo contexto cambia al montar la zona de avisos. Lo vigila `tests/e2e/produccion/hidratacion.spec.ts`.
 - En desarrollo, React simula desmontar cada componente nada más montarlo. No guardes datos para después de recargar confiando en que la limpieza de un efecto no se ejecute: léelos al montar, antes que cualquier efecto (así lo hace `WebBuilder` con lo pendiente de la pestaña).
+- No metas en una dirección texto de la persona sin tope: los servidores rechazan las peticiones de más de unos 14-16 KB (error 431) y, en chino o japonés, cada carácter ocupa 9 en la dirección. Así fallaba la vista previa con el Arquitecto final lleno (48 KB).
+- Todo está probado solo en Chromium: en este entorno no están instalados Firefox ni WebKit (hace falta permiso del dueño para descargarlos).
 
 ## 9. Forma de trabajar
 

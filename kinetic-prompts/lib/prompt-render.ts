@@ -5,6 +5,12 @@
 
 export type ParamValue = string | number | string[];
 
+/**
+ * Lo más largo de una opción de texto («Titular de portada», por ejemplo): lo que guarda la web del constructor
+ * (lib/web-guardada.ts), y por eso lo más que deja escribir su campo.
+ */
+export const OPCION_TEXTO_LIMIT = 300;
+
 const VARIABLE = /\{\{\s*([a-zA-Z][\w-]*)\s*\}\}/g;
 
 const decimal = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 3 });
