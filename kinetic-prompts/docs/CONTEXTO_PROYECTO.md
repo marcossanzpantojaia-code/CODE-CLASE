@@ -66,7 +66,11 @@ Cada slug, su nivel y sus fichas están en `content/animaciones/<slug>/item.json
 - **Next.js 16.4.6** (App Router, `cacheComponents`, Turbopack), **React 19.3** con React Compiler, **Tailwind 4** (`@theme` en `app/globals.css`), Radix UI, lucide-react.
 - **Esta versión de Next.js tiene cambios que no conoces.** Lee la guía que toque en `node_modules/next/dist/docs/` antes de escribir código (lo dice `AGENTS.md`).
 - El linter (React Compiler) prohíbe `useMemo` innecesarios y `setState` dentro de efectos.
-- Tests: Vitest (unitarios) y Playwright 1.63 (proyectos `escritorio` y `movil`).
+- Tests: Vitest (unitarios) y Playwright 1.63. Los proyectos `escritorio` y `movil` prueban contra `next dev`; el
+  proyecto `produccion` prueba `tests/e2e/produccion/` contra un build recién hecho (`next build` + `next start` en el
+  puerto 3001, o el de `PORT_PRODUCCION`), porque hay cosas que solo pasan en producción, como la precarga de las rutas
+  de los enlaces. `npm run test:e2e` corre los tres; `E2E_SIN_PRODUCCION=1 npx playwright test …` se salta el build
+  para una pasada rápida.
 - Imágenes y vídeos: `sharp` y `ffmpeg`.
 
 ```bash

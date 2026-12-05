@@ -16,6 +16,7 @@ Antes de tocar nada, lee `docs/CONTEXTO_PROYECTO.md`: qué es la app, qué hay h
 
 Lo esencial:
 
+- **Primordial: todo lo que se añada tiene que funcionar.** Nada se sube ni se da por hecho sin haberlo visto funcionar en la app (con Playwright) y sin la batería del final en verde. Un test nuevo tiene que fallar sin el cambio y pasar con él. Lo que no se haya podido probar queda como propuesta, y se dice.
 - Todo en español. El botón de copiar (`CopyButton`) es el cimiento de la app.
 - Solo tokens de `styles/tokens.css`; nada de colores ni tamaños sueltos en la interfaz.
 - Cada pieza nace de fichas de `knowledge/`: empieza por `knowledge/KNOWLEDGE_INDEX.md`, no modifiques las fichas existentes y no copies código de las fuentes.
