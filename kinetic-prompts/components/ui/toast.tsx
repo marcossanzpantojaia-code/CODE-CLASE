@@ -81,8 +81,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   return (
     <ToastContext.Provider value={value}>
+      {/* La app va fuera del proveedor de Radix: su contexto cambia al montar la zona de avisos, justo después de
+          hidratar, y si envolviera la página React volvería a montar en el navegador lo que aún no ha hidratado
+          (el constructor, que llega tarde del servidor). Ver tests/e2e/produccion/hidratacion.spec.ts. */}
+      {children}
       <RadixToast.Provider label="Avisos" duration={4000} swipeDirection="right">
-        {children}
         {items.map((item) => (
           <RadixToast.Root
             key={item.id}

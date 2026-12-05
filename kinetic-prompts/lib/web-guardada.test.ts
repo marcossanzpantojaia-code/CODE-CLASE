@@ -7,8 +7,10 @@ import {
   desempaquetarWeb,
   empaquetarWeb,
   leerNavegador,
+  leerPendiente,
   leerWeb,
   WEB_LIMIT,
+  webDeFirma,
   type WebGuardada,
 } from "./web-guardada";
 
@@ -115,11 +117,36 @@ describe("leerWeb", () => {
   });
 });
 
-describe("leerNavegador", () => {
-  test("lee lo guardado y descarta lo que no lo es", () => {
-    expect(leerNavegador(JSON.stringify({ web: "abc", firma: "{}" }))).toEqual({ web: "abc", firma: "{}" });
+describe("webDeFirma", () => {
+  test("recupera la web de su JSON (lo que guarda el navegador), comprobada como si llegara por la URL", () => {
+    expect(webDeFirma(JSON.stringify(web()), items)).toEqual(web());
+    const conPiezaVieja = { ...web(), choice: { ...web().choice, [pieza.category]: "ya-no-existe" } };
+    expect(webDeFirma(JSON.stringify(conPiezaVieja), items)?.choice).not.toHaveProperty(pieza.category);
+  });
+
+  test("lo que no es una web da null", () => {
+    expect(webDeFirma("{", items)).toBeNull();
+    expect(webDeFirma('"hola"', items)).toBeNull();
+    expect(webDeFirma("[1,2]", items)).toBeNull();
+    expect(webDeFirma("null", items)).toBeNull();
+  });
+});
+
+describe("leerNavegador y leerPendiente", () => {
+  test("leen lo guardado y descartan lo que no lo es", () => {
+    expect(leerNavegador(JSON.stringify({ firma: "{}" }))).toEqual({ firma: "{}" });
+    // Lo que guardaba la versión anterior (con la web empaquetada) sigue sirviendo.
+    expect(leerNavegador(JSON.stringify({ web: "abc", firma: "{}" }))).toEqual({ firma: "{}" });
     expect(leerNavegador(null)).toBeNull();
     expect(leerNavegador("{")).toBeNull();
-    expect(leerNavegador(JSON.stringify({ web: 1, firma: "{}" }))).toBeNull();
+    expect(leerNavegador(JSON.stringify({ firma: 1 }))).toBeNull();
+
+    expect(leerPendiente(JSON.stringify({ desde: "/crear?web=abc", firma: "{}" }))).toEqual({
+      desde: "/crear?web=abc",
+      firma: "{}",
+    });
+    expect(leerPendiente(JSON.stringify({ firma: "{}" }))).toBeNull();
+    expect(leerPendiente(null)).toBeNull();
+    expect(leerPendiente("[")).toBeNull();
   });
 });

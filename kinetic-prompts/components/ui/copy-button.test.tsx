@@ -108,6 +108,25 @@ describe("CopyButton", () => {
     expect(screen.getAllByText(/Se renueva el 1 de diciembre/).length).toBeGreaterThan(0);
   });
 
+  test("algo que arreglar (p. ej. no cabe en un enlace): dice qué y cómo, y vuelve a reposo", async () => {
+    const aviso = { title: "Tu web ya no cabe en un enlace", description: "Acorta algún texto largo." };
+    render(
+      <UIProviders>
+        <CopyButton
+          label="Copiar el enlace"
+          source={() => Promise.reject(new CopyBlockedError({ reason: "aviso", ...aviso }))}
+        />
+      </UIProviders>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Copiar el enlace" }));
+    await flush();
+    expect(screen.getAllByText(aviso.title).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(aviso.description).length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "Copiar el enlace" }).getAttribute("data-estado")).toBe(
+      "reposo",
+    );
+  });
+
   test("error del portapapeles: pasa a «Reintentar» y explica qué falló", async () => {
     writeText.mockRejectedValue(new Error("bloqueado"));
     document.execCommand = vi.fn().mockReturnValue(false);

@@ -189,18 +189,52 @@ export function leerWeb(raw: unknown, items: GalleryItem[]): WebGuardada | null 
   };
 }
 
+/**
+ * La web a partir de su firma (el JSON que guarda el constructor), comprobada con lo publicado como si llegara por la
+ * URL. Sirve para recuperarla del navegador aunque no quepa en un enlace. Si no es una web, `null`.
+ */
+export function webDeFirma(firma: string, items: GalleryItem[]): WebGuardada | null {
+  try {
+    const raw: unknown = JSON.parse(firma);
+    return raw && typeof raw === "object" && !Array.isArray(raw)
+      ? leerWeb({ ...raw, version: VERSION }, items)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Clave del navegador (localStorage) para la última web montada. */
 export const CLAVE_NAVEGADOR = "kp-constructor";
 
-/** Lo que se guarda en el navegador: la web empaquetada (para el enlace) y su JSON (para compararla y resumirla). */
-export type WebEnNavegador = { web: string; firma: string };
+/** Lo que se guarda en el navegador: el JSON de la web (su firma), para ofrecerla al volver y recuperarla entera. */
+export type WebEnNavegador = { firma: string };
 
 export function leerNavegador(valor: string | null): WebEnNavegador | null {
   if (!valor) return null;
   try {
     const raw = objeto(JSON.parse(valor));
-    return typeof raw.web === "string" && typeof raw.firma === "string"
-      ? { web: raw.web, firma: raw.firma }
+    return typeof raw.firma === "string" ? { firma: raw.firma } : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Clave de la pestaña (sessionStorage) para lo que la URL todavía no tiene: el último cambio, mientras se guarda, o
+ * la web entera si ya no cabe en un enlace. Al recargar esa misma dirección, el constructor lo recupera.
+ */
+export const CLAVE_PENDIENTE = "kp-constructor-pendiente";
+
+/** Lo pendiente y la dirección (ruta y parámetros, sin #) en la que estaba la página al apuntarlo. */
+export type WebPendiente = { desde: string; firma: string };
+
+export function leerPendiente(valor: string | null): WebPendiente | null {
+  if (!valor) return null;
+  try {
+    const raw = objeto(JSON.parse(valor));
+    return typeof raw.desde === "string" && typeof raw.firma === "string"
+      ? { desde: raw.desde, firma: raw.firma }
       : null;
   } catch {
     return null;

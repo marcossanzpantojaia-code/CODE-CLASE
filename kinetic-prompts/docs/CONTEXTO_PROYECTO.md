@@ -36,7 +36,9 @@ Lo que pide el dueño del proyecto, con sus palabras:
 - Nombre y sector del negocio; el nombre llega a los textos de las piezas (`nameParam`). Color de marca con botones (`brandParam`). «Tu proyecto»: Next.js, Astro o HTML.
 - Miniatura en vivo, «Ver en grande» y «Copiar el prompt de mi web». Aviso si el titular no llega a 4,5:1 sobre el fondo, con arreglo de un clic.
 - «Ver en grande» enseña la web como en escritorio, tablet (768 px) o móvil (390 px): el marco toma el ancho del aparato, sin recargarse.
-- **La web se guarda sola** (`lib/web-guardada.ts`): comprimida en la URL (`/crear?web=…`), así que recargar la conserva y el servidor la pinta desde el primer momento, y en el navegador (`localStorage`, clave `kp-constructor`). Al volver a `/crear` sin la web en la URL, el aviso «Tienes una web a medias» ofrece «Seguir con ella» o «Empezar de cero». «Copiar el enlace de mi web» la abre igual en otro navegador. Lo que llega por la URL se comprueba con lo publicado (`leerWeb`).
+- **La web se guarda sola** (`lib/web-guardada.ts`): comprimida en la URL (`/crear?web=…`), así que recargar la conserva y el servidor la pinta desde el primer momento, y en el navegador (`localStorage`, clave `kp-constructor`). Al volver a `/crear` sin la web en la URL, el aviso «Tienes una web a medias» ofrece «Seguir con ella» (la carga del navegador, quepa o no en un enlace) o «Empezar de cero». «Copiar el enlace de mi web» la abre igual en otro navegador. Lo que llega por la URL o del navegador se comprueba con lo publicado (`leerWeb`, `webDeFirma`).
+  - La URL se pone al día un cuarto de segundo después del último cambio. Mientras tanto, lo que le falta queda en la pestaña (`sessionStorage`, clave `kp-constructor-pendiente`, con la dirección en la que estaba): si se recarga antes, el constructor lo recupera al montar. Al ir a otro apartado se olvida.
+  - Si la web pasa de `WEB_LIMIT` (12 000 caracteres; pasa con la Pizarra y el asistente llenos de texto que no se comprime), la URL se queda sin ella y la guarda entera la pestaña: sigue al recargar. El botón del enlace se desactiva y una nota dice cómo hacerla caber; si se pulsa justo antes de saberse, avisa en vez de copiar un enlace roto (`CopyBlockedError` con `reason: "aviso"`).
 - Después de copiar el prompt, «Y ahora, en tu IA» explica qué hacer con él y «Copiar la revisión» copia un prompt de revisión (consola, móvil, contraste, movimiento reducido, teclado y cada pieza; `composeReviewPrompt`).
 - `lib/compose.ts` compone el prompt: brief, orden de montaje, reglas de convivencia y una sección por pieza.
 
@@ -69,6 +71,7 @@ Cada slug, su nivel y sus fichas están en `content/animaciones/<slug>/item.json
 - **Next.js 16.4.6** (App Router, `cacheComponents`, Turbopack), **React 19.3** con React Compiler, **Tailwind 4** (`@theme` en `app/globals.css`), Radix UI, lucide-react.
 - **Esta versión de Next.js tiene cambios que no conoces.** Lee la guía que toque en `node_modules/next/dist/docs/` antes de escribir código (lo dice `AGENTS.md`).
 - El linter (React Compiler) prohíbe `useMemo` innecesarios y `setState` dentro de efectos.
+- `instrumentation-client.ts` (corre antes de hidratar) calla en la consola las transiciones de página que el navegador cancela al girar el móvil o esconder la pestaña: con Next 16.4.6 salían como «Uncaught». Solo esas: los demás errores de transición siguen saliendo. El React de Next 16.5 ya las ignora; al actualizar, el archivo sobra.
 - Tests: Vitest (unitarios) y Playwright 1.63. Los proyectos `escritorio` y `movil` prueban contra `next dev`; el
   proyecto `produccion` prueba `tests/e2e/produccion/` contra un build recién hecho (`next build` + `next start` en el
   puerto 3001, o el de `PORT_PRODUCCION`), porque hay cosas que solo pasan en producción, como la precarga de las rutas
@@ -206,6 +209,11 @@ Es la base de todo lo que hace la app: **cada pieza nace de una o varias fichas*
 - No pongas `will-change: transform` en algo que se escala mucho (×40): se rasteriza una vez y deja restos.
 - El suavizado de un borde redondo cae medio píxel fuera de la caja que se repinta: `outline: 1px solid transparent` lo evita.
 - Divide el texto por líneas después de `document.fonts.ready`, y con límites de `clamp()` en `rem` para que funcione el zoom.
+
+**Hallazgos de la app:**
+
+- En producción, el HTML del constructor llega tarde (detrás de los datos de todas las piezas). Si mientras tanto cambia el valor de un contexto que lo envuelve, React no lo hidrata: tira el HTML del servidor y lo vuelve a montar en el navegador. Por eso `ToastProvider` deja la app fuera del proveedor de Radix, cuyo contexto cambia al montar la zona de avisos. Lo vigila `tests/e2e/produccion/hidratacion.spec.ts`.
+- En desarrollo, React simula desmontar cada componente nada más montarlo. No guardes datos para después de recargar confiando en que la limpieza de un efecto no se ejecute: léelos al montar, antes que cualquier efecto (así lo hace `WebBuilder` con lo pendiente de la pestaña).
 
 ## 9. Forma de trabajar
 

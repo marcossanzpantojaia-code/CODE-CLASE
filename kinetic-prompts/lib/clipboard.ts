@@ -18,15 +18,23 @@ export class ClipboardError extends Error {
   }
 }
 
-export type CopyBlock = { reason: "sesion" } | { reason: "limite"; renewsAt?: string };
+export type CopyBlock =
+  | { reason: "sesion" }
+  | { reason: "limite"; renewsAt?: string }
+  /** Ahora no se puede copiar por algo que la persona puede arreglar; el aviso dice qué y cómo. */
+  | { reason: "aviso"; title: string; description: string };
 
-/** La copia no se permite todavía: falta iniciar sesión o se ha alcanzado el límite del mes. */
+/** La copia no se permite todavía: falta iniciar sesión, se ha alcanzado el límite del mes o hay que cambiar algo. */
 export class CopyBlockedError extends Error {
   readonly block: CopyBlock;
 
   constructor(block: CopyBlock) {
     super(
-      block.reason === "sesion" ? "Hace falta iniciar sesión para copiar." : "Límite de copias alcanzado.",
+      block.reason === "sesion"
+        ? "Hace falta iniciar sesión para copiar."
+        : block.reason === "limite"
+          ? "Límite de copias alcanzado."
+          : block.title,
     );
     this.name = "CopyBlockedError";
     this.block = block;

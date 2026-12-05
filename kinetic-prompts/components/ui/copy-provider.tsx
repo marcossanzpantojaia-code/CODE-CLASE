@@ -44,6 +44,10 @@ export function CopyProvider({
         onBlocked(block, retry);
         return;
       }
+      if (block.reason === "aviso") {
+        toast({ title: block.title, description: block.description, tone: "aviso" });
+        return;
+      }
       if (block.reason === "sesion") {
         toast({
           title: "Inicia sesión con Google para copiar",

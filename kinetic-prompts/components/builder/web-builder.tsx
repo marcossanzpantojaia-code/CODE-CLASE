@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowLeft, Contrast, Eye, PenLine, RotateCcw, Sparkles } from "lucide-react";
-import Link from "next/link";
 import { type CSSProperties, useEffect, useState, useSyncExternalStore } from "react";
 
 import { ParamControl } from "@/components/catalog/param-control";
@@ -35,13 +34,18 @@ import {
 } from "@/lib/creative-project";
 import type { AssistantProposal } from "@/lib/creative-assistant";
 import { cn } from "@/lib/cn";
+import { CopyBlockedError } from "@/lib/clipboard";
 import {
   CLAVE_NAVEGADOR,
+  CLAVE_PENDIENTE,
   empaquetarWeb,
   leerNavegador,
+  leerPendiente,
   WEB_LIMIT,
   WEB_PARAM,
+  webDeFirma,
   type WebGuardada,
+  type WebPendiente,
 } from "@/lib/web-guardada";
 
 import { BrandSwatches } from "./brand-swatches";
@@ -84,15 +88,42 @@ function navegadorSnapshot() {
     return null;
   }
 }
-function guardarEnNavegador(valor: string | null) {
+/** Guarda (o borra, con `null`) la última web montada. Con `avisar`, se repinta el aviso «Tienes una web a medias». */
+function guardarEnNavegador(valor: string | null, avisar = true) {
   try {
     if (valor === null) localStorage.removeItem(CLAVE_NAVEGADOR);
     else localStorage.setItem(CLAVE_NAVEGADOR, valor);
   } catch {
     // Sin almacenamiento (modo privado estricto, cuota llena): queda la URL.
   }
-  for (const avisar of avisosNavegador) avisar();
+  if (avisar) for (const aviso of avisosNavegador) aviso();
 }
+/** La dirección de la página sin el #: con ella se sabe si lo pendiente de la pestaña es de esta misma página. */
+function direccionActual() {
+  return `${window.location.pathname}${window.location.search}`;
+}
+function guardarPendiente(valor: WebPendiente | null) {
+  try {
+    if (valor === null) sessionStorage.removeItem(CLAVE_PENDIENTE);
+    else sessionStorage.setItem(CLAVE_PENDIENTE, JSON.stringify(valor));
+  } catch {
+    // Sin almacenamiento: al recargar se pierde lo que no llegó a la URL.
+  }
+}
+function pendienteDeLaPestana() {
+  try {
+    return leerPendiente(sessionStorage.getItem(CLAVE_PENDIENTE));
+  } catch {
+    return null;
+  }
+}
+const subscribeNada = () => () => {};
+/** Lo que dice el botón del enlace (y la nota de debajo) cuando la web ya no cabe en una URL. */
+const NO_CABE = {
+  title: "Tu web ya no cabe en un enlace",
+  description:
+    "Acorta algún texto largo (de la Pizarra o del asistente, por ejemplo) para compartirla. Mientras, sigue guardada en este navegador.",
+};
 // Estas demos contienen escenas de ejemplo. Solo se incorporan si la persona las elige.
 const OPTIONAL_SCENES = new Set(["heros", "scroll", "objetos", "microinteracciones", "3d-webgl"]);
 // Base de partida fija y legible (titular claro sobre fondo oscuro). Sin ella, la base sería la pieza más reciente
@@ -106,17 +137,9 @@ const STARTER: Record<string, string> = {
 
 type PieceValues = Record<string, Record<string, ParamValue>>;
 
-/** Nombre y número de piezas de una web guardada, para el aviso «Tienes una web a medias». */
-function resumirWeb(firma: string) {
-  try {
-    const web = JSON.parse(firma) as Partial<WebGuardada>;
-    return {
-      nombre: typeof web.name === "string" ? web.name.trim() : "",
-      piezas: Object.values(web.choice ?? {}).filter((slug) => slug !== NONE).length,
-    };
-  } catch {
-    return null;
-  }
+/** Piezas elegidas de una web guardada, para el aviso «Tienes una web a medias». */
+function piezasDe(web: WebGuardada) {
+  return Object.values(web.choice).filter((slug) => slug !== NONE).length;
 }
 type DirectionSnapshot = {
   choice: Record<string, string>;
@@ -155,18 +178,66 @@ function directionValues(items: GalleryItem[], current: PieceValues, d: Creative
   return next;
 }
 
-/** Constructor de webs por partes: una pieza (o ninguna) por apartado y un solo prompt para la web entera. */
-export function WebBuilder({
-  items,
-  review = false,
-  initial,
-  saved,
-}: {
+type BuilderProps = {
   items: GalleryItem[];
   review?: boolean;
   initial?: CreativeStart;
   /** Web guardada en la URL (?web=…): manda sobre `initial`. */
   saved?: WebGuardada | null;
+};
+
+/**
+ * Constructor de webs por partes: una pieza (o ninguna) por apartado y un solo prompt para la web entera.
+ *
+ * La web suele llegar por la URL, pero también se puede cargar aquí sin pasar por ella: la de «Seguir con ella»
+ * (guardada en el navegador, quepa o no en un enlace) y, al recargar, lo que la URL todavía no tenía: el último
+ * cambio, si se recarga antes de que se guarde, o la web entera, si ya no cabe en un enlace.
+ */
+export function WebBuilder(props: BuilderProps) {
+  // Lo pendiente de esta pestaña: si es de esta misma dirección, es que se ha vuelto a cargar (al recargar, por
+  // ejemplo) antes de que la URL se pusiera al día, o que la web no cabe en ella. Al salir del constructor a otro
+  // apartado, en cambio, se olvida. Se lee al montar, antes que cualquier efecto: en desarrollo React simula
+  // desmontar el constructor nada más montarlo, y eso lo borraría antes de tiempo.
+  const [pendiente] = useState(() => {
+    if (typeof window === "undefined") return null;
+    const guardado = pendienteDeLaPestana();
+    return guardado && guardado.desde === direccionActual() ? webDeFirma(guardado.firma, props.items) : null;
+  });
+  // Se aplica ya hidratado: hasta entonces se pinta lo mismo que en el servidor (la web de la URL).
+  const enCliente = useSyncExternalStore(
+    subscribeNada,
+    () => true,
+    () => false,
+  );
+  const [cargada, setCargada] = useState<{ web: WebGuardada; vez: number } | null>(null);
+  const [revisado, setRevisado] = useState(false);
+  if (enCliente && !revisado) {
+    setRevisado(true);
+    if (pendiente) setCargada({ web: pendiente, vez: 1 });
+  }
+  return (
+    <Constructor
+      key={cargada ? `cargada-${cargada.vez}` : "url"}
+      {...props}
+      initial={cargada ? undefined : props.initial}
+      saved={cargada ? cargada.web : props.saved}
+      cargada={cargada !== null}
+      onCargar={(web) => setCargada((antes) => ({ web, vez: (antes?.vez ?? 0) + 1 }))}
+    />
+  );
+}
+
+function Constructor({
+  items,
+  review = false,
+  initial,
+  saved,
+  cargada = false,
+  onCargar,
+}: BuilderProps & {
+  /** La web se ha cargado aquí y la URL todavía no la tiene: se guarda enseguida. */
+  cargada?: boolean;
+  onCargar: (web: WebGuardada) => void;
 }) {
   const steps = APARTADOS.filter((a) => items.some((i) => i.category === a.id));
   const destination = useSyncExternalStore(subscribeWorkspace, workspaceSnapshot, () => "");
@@ -522,10 +593,26 @@ export function WebBuilder({
   };
   const firma = JSON.stringify(guardada);
   const [firmaInicial] = useState(firma);
-  const tocada = firma !== firmaInicial;
-  // Lo último que ya está en la URL: mientras no coincide con lo que se ve, se está guardando.
-  const [firmaGuardada, setFirmaGuardada] = useState(firma);
-  const guardando = firma !== firmaGuardada;
+  // Tocada desde el primer cambio, aunque luego se deshaga (volver a como estaba también hay que guardarlo), o desde
+  // que se carga aquí: entonces se lleva enseguida a la URL y al navegador.
+  const [tocadaAntes, setTocadaAntes] = useState(cargada);
+  const tocada = tocadaAntes || firma !== firmaInicial;
+  if (tocada && !tocadaAntes) setTocadaAntes(true);
+  // Lo último que se ha llevado a la URL y si cabía en ella. Una web cargada aquí todavía no está en la URL.
+  const [ultimoGuardado, setUltimoGuardado] = useState({ firma: cargada ? "" : firma, cabe: true });
+  const guardando = firma !== ultimoGuardado.firma;
+  const cabe = ultimoGuardado.cabe;
+  // En cuanto se toca algo, la web queda en el navegador (para ofrecerla al volver) y, mientras la URL no la tenga,
+  // también en esta pestaña: si se recarga antes de que la URL se ponga al día, no se pierde (WebBuilder). Si la URL
+  // ya la tiene (también al deshacer un cambio a tiempo), no queda nada pendiente.
+  useEffect(() => {
+    if (!tocada) return;
+    guardarEnNavegador(JSON.stringify({ firma }), false);
+    guardarPendiente(guardando || !cabe ? { desde: direccionActual(), firma } : null);
+  }, [firma, tocada, guardando, cabe]);
+  // Al salir del constructor (a otro apartado de la web), lo pendiente se olvida y al volver se ofrece con el aviso.
+  // Al recargar la página esto no llega a ejecutarse: por eso se recupera.
+  useEffect(() => () => guardarPendiente(null), []);
   useEffect(() => {
     // Sin cambios y sin web en la URL no hay nada que guardar: la dirección se queda como llegó.
     if (!tocada && !new URLSearchParams(window.location.search).has(WEB_PARAM)) return;
@@ -534,16 +621,17 @@ export function WebBuilder({
     const espera = window.setTimeout(async () => {
       const web = await empaquetarWeb(JSON.parse(firma) as WebGuardada);
       if (!vigente) return;
+      const cabeAhora = web.length <= WEB_LIMIT;
       const url = new URL(window.location.href);
       // La dirección visual y la idea de la portada ya van dentro de la web guardada.
       url.searchParams.delete("direccion");
       url.searchParams.delete("idea");
-      if (web.length <= WEB_LIMIT) url.searchParams.set(WEB_PARAM, web);
+      // Si no cabe, la URL se queda sin web y la guarda entera lo pendiente de la pestaña.
+      if (cabeAhora) url.searchParams.set(WEB_PARAM, web);
       else url.searchParams.delete(WEB_PARAM);
       window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
-      // Si se ha vuelto justo al principio, el navegador conserva la última web montada.
-      if (tocada) guardarEnNavegador(JSON.stringify({ web, firma }));
-      setFirmaGuardada(firma);
+      if (cabeAhora) guardarPendiente(null);
+      setUltimoGuardado({ firma, cabe: cabeAhora });
     }, 250);
     return () => {
       vigente = false;
@@ -553,7 +641,7 @@ export function WebBuilder({
   // Al llegar sin web en la URL, se ofrece la última que se montó en este navegador (hasta que se toque algo).
   const enNavegador = useSyncExternalStore(subscribeNavegador, navegadorSnapshot, () => null);
   const borrador = !saved && !initial && !tocada ? leerNavegador(enNavegador) : null;
-  const resumenBorrador = borrador && borrador.firma !== firma ? resumirWeb(borrador.firma) : null;
+  const webBorrador = borrador && borrador.firma !== firma ? webDeFirma(borrador.firma, items) : null;
 
   // Después de copiar el prompt: qué hacer con él y la revisión para cuando la IA termine.
   const [copiado, setCopiado] = useState(false);
@@ -612,7 +700,7 @@ export function WebBuilder({
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      {borrador && resumenBorrador ? (
+      {webBorrador ? (
         <section
           aria-label="Tu web a medias"
           className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-surface px-4 py-4"
@@ -620,15 +708,13 @@ export function WebBuilder({
           <div className="flex flex-col gap-1">
             <p className="text-14 font-medium">Tienes una web a medias</p>
             <p className="text-12 text-text-muted">
-              {resumenBorrador.nombre || "Sin nombre"} · {resumenBorrador.piezas}{" "}
-              {resumenBorrador.piezas === 1 ? "pieza" : "piezas"}. Se guarda sola en este navegador.
+              {webBorrador.name.trim() || "Sin nombre"} · {piezasDe(webBorrador)}{" "}
+              {piezasDe(webBorrador) === 1 ? "pieza" : "piezas"}. Se guarda sola en este navegador.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button asChild variant="secundario">
-              <Link href={`${review ? "/revision" : "/crear"}?${WEB_PARAM}=${borrador.web}`} replace>
-                Seguir con ella
-              </Link>
+            <Button variant="secundario" onClick={() => onCargar(webBorrador)}>
+              Seguir con ella
             </Button>
             <Button variant="fantasma" onClick={() => guardarEnNavegador(null)}>
               Empezar de cero
@@ -1044,6 +1130,8 @@ export function WebBuilder({
               <CopyButton
                 source={async () => {
                   const web = await empaquetarWeb(guardada);
+                  // Puede pasar justo después de un cambio, antes de que se sepa que ya no cabe.
+                  if (web.length > WEB_LIMIT) throw new CopyBlockedError({ reason: "aviso", ...NO_CABE });
                   return new URL(`${window.location.pathname}?${WEB_PARAM}=${web}`, window.location.origin)
                     .href;
                 }}
@@ -1051,11 +1139,17 @@ export function WebBuilder({
                 label="Copiar el enlace de mi web"
                 what="Enlace de tu web"
                 className="w-full"
+                disabled={!cabe}
               />
-              <p className="text-12 text-text-muted" data-guardado={guardando ? "no" : "si"}>
-                {guardando
-                  ? "Guardando…"
-                  : "Se guarda sola: al recargar sigue aquí. Con el enlace, la abres tal cual en otro navegador."}
+              {/* data-guardado: si la URL ya tiene la web tal como se ve. */}
+              <p
+                className="text-12 text-text-muted"
+                data-guardado={guardando ? "no" : "si"}
+                data-enlace={cabe ? "si" : "no"}
+              >
+                {cabe
+                  ? "Se guarda sola: al recargar sigue aquí. Con el enlace, la abres tal cual en otro navegador."
+                  : `${NO_CABE.title}: acorta algún texto largo (de la Pizarra o del asistente, por ejemplo) para poder compartirla. Se sigue guardando en este navegador.`}
               </p>
             </div>
             {guia}
